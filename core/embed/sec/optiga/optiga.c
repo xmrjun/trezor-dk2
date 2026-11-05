@@ -20,6 +20,7 @@
 #include "sec/optiga_common.h"
 #ifdef SECURE_MODE
 
+#include <trezor_bsp.h>
 #include <trezor_rtl.h>
 
 #include <sec/optiga.h>
@@ -38,7 +39,12 @@
 
 // Counter-protected PIN secret and reset key for OID_STRETCHED_PIN_CTR (OID
 // 0xF1D0).
+#ifdef OPTIGA_EXPRESS_UNPAIRED
+// dk2: 0xF1D0 is locked on Trust M Express, use the last free data object.
+#define OID_PIN_SECRET (OPTIGA_OID_DATA + 11)
+#else
 #define OID_PIN_SECRET (OPTIGA_OID_DATA + 0)
+#endif
 
 // Counter-protected key for HMAC-SHA256 PIN stretching step (OID 0xF1D8).
 #define OID_PIN_HMAC (OPTIGA_OID_DATA + 8)

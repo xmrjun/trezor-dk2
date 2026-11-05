@@ -60,6 +60,9 @@ pub struct DeviceMenuParams {
     pub auto_lock: Option<[TString<'static>; 2]>,
     pub wipe_code_enabled: Option<bool>,
     pub backup_check_allowed: bool,
+    pub wallet_setup: bool,
+    pub passphrase_enabled: Option<bool>,
+    pub fido_credentials: bool,
     pub device_name: Option<TString<'static>>,
     pub brightness: Option<TString<'static>>,
     pub tap_to_wake_enabled: Option<bool>,
@@ -114,6 +117,11 @@ impl TryFrom<Obj> for DeviceMenuParams {
                 .get(Qstr::MP_QSTR_wipe_code_enabled)?
                 .try_into_option()?,
             backup_check_allowed: kwargs.get(Qstr::MP_QSTR_backup_check_allowed)?.try_into()?,
+            wallet_setup: kwargs.get(Qstr::MP_QSTR_wallet_setup)?.try_into()?,
+            passphrase_enabled: kwargs
+                .get(Qstr::MP_QSTR_passphrase_enabled)?
+                .try_into_option()?,
+            fido_credentials: kwargs.get(Qstr::MP_QSTR_fido_credentials)?.try_into()?,
             device_name: kwargs.get(Qstr::MP_QSTR_device_name)?.try_into_option()?,
             brightness: kwargs.get(Qstr::MP_QSTR_brightness)?.try_into_option()?,
             tap_to_wake_enabled: kwargs

@@ -17,7 +17,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifdef USE_POWER_MANAGER
+// The fixed-supply power manager (DK2) has no PMIC, battery or backup RAM
+#if defined(USE_POWER_MANAGER) && defined(USE_PMIC)
 
 #include <trezor_rtl.h>
 
@@ -529,4 +530,4 @@ PRODTEST_CLI_CMD(
   .args = "[<tested_samples>]"
 )
 
-#endif /* USE_POWER_MANAGER */
+#endif /* USE_POWER_MANAGER && USE_PMIC */

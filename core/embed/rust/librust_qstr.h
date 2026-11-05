@@ -27,6 +27,7 @@ static void _librust_qstrs(void) {
   MP_QSTR_CONFIRMED;
   MP_QSTR_CheckBackup;
   MP_QSTR_Close;
+  MP_QSTR_CreateWallet;
   MP_QSTR_DANGER;
   MP_QSTR_DIM;
   MP_QSTR_DONE;
@@ -49,6 +50,7 @@ static void _librust_qstrs(void) {
   MP_QSTR_MESSAGE_READY;
   MP_QSTR_MESSAGE_READY_ACK;
   MP_QSTR_MESSAGE_WIRE_TYPE;
+  MP_QSTR_ManageFido;
   MP_QSTR_MenuItemIntent;
   MP_QSTR_MessageType;
   MP_QSTR_Msg;
@@ -61,6 +63,7 @@ static void _librust_qstrs(void) {
   MP_QSTR_RX_PACKET_LEN;
   MP_QSTR_Reboot;
   MP_QSTR_RebootToBootloader;
+  MP_QSTR_RecoverWallet;
   MP_QSTR_RemovePin;
   MP_QSTR_RemoveWipeCode;
   MP_QSTR_ReviewFailedBackup;
@@ -84,6 +87,7 @@ static void _librust_qstrs(void) {
   MP_QSTR_ToggleBluetooth;
   MP_QSTR_ToggleHaptics;
   MP_QSTR_ToggleLed;
+  MP_QSTR_TogglePassphrase;
   MP_QSTR_ToggleTapToWake;
   MP_QSTR_TranslationsHeader;
   MP_QSTR_TurnOff;
@@ -380,6 +384,7 @@ static void _librust_qstrs(void) {
   MP_QSTR_fee;
   MP_QSTR_fee_label;
   MP_QSTR_fee_rate_amount;
+  MP_QSTR_fido_credentials;
   MP_QSTR_fingerprint;
   MP_QSTR_firmware_update__restart;
   MP_QSTR_firmware_update__title;
@@ -562,6 +567,7 @@ static void _librust_qstrs(void) {
   MP_QSTR_passphrase__turn_off;
   MP_QSTR_passphrase__turn_on;
   MP_QSTR_passphrase__wallet;
+  MP_QSTR_passphrase_enabled;
   MP_QSTR_path;
   MP_QSTR_peer_count;
   MP_QSTR_pin__cancel_description;
@@ -1000,6 +1006,7 @@ static void _librust_qstrs(void) {
   MP_QSTR_version;
   MP_QSTR_version_matches_firmware;
   MP_QSTR_wait_ble_host_confirmation;
+  MP_QSTR_wallet_setup;
   MP_QSTR_warning;
   MP_QSTR_wipe__info;
   MP_QSTR_wipe__start_again;

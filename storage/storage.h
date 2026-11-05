@@ -69,7 +69,8 @@ extern const uint8_t *PIN_EMPTY;
 // without Optiga, even though more attempts could be supported.
 #define PIN_MAX_TRIES 10
 #else
-#define PIN_MAX_TRIES 16
+// dk2: 10 failed attempts wipe the device (stock: 16).
+#define PIN_MAX_TRIES 10
 #endif
 
 // The number of slots configured as stretched PINs.

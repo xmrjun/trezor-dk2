@@ -140,9 +140,41 @@ void prodtest_optiga_pair(cli_t* cli) {
     if (OPTIGA_SUCCESS != optiga_set_data_object(OID_KEY_PAIRING, false,
                                                  pairing_secret,
                                                  sizeof(pairing_secret))) {
-      cli_error(cli, PRODTEST_ERR_OPTIGA_PAIR_SET_DATA,
-                "`optiga_set_data_object` failed.");
-      goto cleanup;
+      // dk2: retail OPTIGA Trust M V3 (SLS32AIA010MK) ships with 0xE140
+      // already in the operational state, holding Infineon's public default
+      // platform binding secret (01 02 .. 40, 64 bytes, as in Infineon's host
+      // library pal_os_datastore.c) and changeable only over a shielded
+      // connection keyed with it. Open that connection and replace the secret
+      // inside it (erase & write, so the used size becomes 32 bytes).
+      static const uint8_t ifx_default_secret[64] = {
+          0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B,
+          0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16,
+          0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x21,
+          0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2C,
+          0x2D, 0x2E, 0x2F, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37,
+          0x38, 0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F, 0x40};
+      optiga_soft_reset();
+      if (OPTIGA_SUCCESS != optiga_sec_chan_handshake(
+                                ifx_default_secret, sizeof(ifx_default_secret))) {
+        optiga_soft_reset();
+        optiga_open_application();
+        cli_error(cli, PRODTEST_ERR_OPTIGA_PAIR_SET_DATA,
+                  "`optiga_set_data_object` failed, and the Infineon default "
+                  "binding secret was rejected too.");
+        goto cleanup;
+      }
+      optiga_open_application();
+      if (OPTIGA_SUCCESS != optiga_set_data_object(OID_KEY_PAIRING, false,
+                                                   pairing_secret,
+                                                   sizeof(pairing_secret))) {
+        optiga_soft_reset();
+        optiga_open_application();
+        cli_error(cli, PRODTEST_ERR_OPTIGA_PAIR_SET_DATA,
+                  "`optiga_set_data_object` failed over the default-secret "
+                  "shielded connection.");
+        goto cleanup;
+      }
+      optiga_soft_reset();
     }
 
     // Execute the handshake to verify that the secret is stored in Optiga.

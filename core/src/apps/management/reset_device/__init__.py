@@ -46,7 +46,12 @@ async def reset_device(msg: ResetDevice) -> Success:
         prompt_backup,
         show_wallet_created_success,
     )
-    from trezor.wire.context import call, continue_on_errors, try_get_ctx_ids
+    from trezor.wire.context import (
+        CURRENT_CONTEXT,
+        call,
+        continue_on_errors,
+        try_get_ctx_ids,
+    )
 
     from apps.common.request_pin import request_pin_confirm
 
@@ -102,13 +107,19 @@ async def reset_device(msg: ResetDevice) -> Success:
         )
 
         # request external entropy and compute the master secret
-        entropy_ack = await call(
-            EntropyRequest(
-                entropy_commitment=entropy_commitment, prev_entropy=prev_int_entropy
-            ),
-            EntropyAck,
-        )
-        ext_entropy = entropy_ack.entropy
+        if CURRENT_CONTEXT is None:
+            # dk2: started from the device menu, no host to ask. Use a second,
+            # independent draw from the hardware RNG instead.
+            ext_entropy = random.bytes(_ENTROPY_SIZE, True)
+        else:
+            entropy_ack = await call(
+                EntropyRequest(
+                    entropy_commitment=entropy_commitment,
+                    prev_entropy=prev_int_entropy,
+                ),
+                EntropyAck,
+            )
+            ext_entropy = entropy_ack.entropy
 
         if len(ext_entropy) * 8 < msg.strength:
             raise ProcessError("Insufficient external entropy")
@@ -137,7 +148,12 @@ async def reset_device(msg: ResetDevice) -> Success:
         perform_backup = await prompt_backup()
 
     # avoid failing backup process due to I/O-related errors
-    with continue_on_errors("Backup in progress"):
+    # (dk2: no host when started from the device menu, nothing to ignore then)
+    with (
+        continue_on_errors("Backup in progress")
+        if CURRENT_CONTEXT is not None
+        else _NoHostErrors()
+    ):
         # generate and display backup information for the master secret
         if perform_backup:
             # choose backup handler (prompt the user if method is `None`)
@@ -163,6 +179,14 @@ async def reset_device(msg: ResetDevice) -> Success:
             await layout.show_backup_success()
 
     return Success(message="Initialized")  # TODO: Why "Initialized?"
+
+
+class _NoHostErrors:
+    def __enter__(self) -> None:
+        pass
+
+    def __exit__(self, *args: object) -> None:
+        pass
 
 
 async def _entropy_check(secret: bytes) -> bool:

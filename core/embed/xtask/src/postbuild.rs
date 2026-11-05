@@ -71,6 +71,16 @@ pub fn elf_to_bin(
                 sign_binary(&body_bin, project, model_config, use_dev_keys)?;
                 let header_bin =
                     objcopy_ex(source, "header.bin", header_sections, [] as [&str; 0])?;
+                // The secmon header is linked at IMAGE_CODE_ALIGN(vendor header +
+                // image header), CODE_ALIGNMENT = 0x400; objcopy doesn't pad the
+                // gap, so a vendor header whose size leaves one (e.g. 0x1200)
+                // would put the secmon header at the wrong offset and the
+                // bootloader rejects it ("Invalid secmon header").
+                {
+                    let mut hdr = fs::read(&header_bin)?;
+                    hdr.resize(hdr.len().div_ceil(0x400) * 0x400, 0);
+                    fs::write(&header_bin, hdr)?;
+                }
                 concat_files(source.with_extension("bin"), [header_bin, body_bin])
             } else {
                 objcopy(source, &project_config.elf_sections)

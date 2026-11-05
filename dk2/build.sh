@@ -4,6 +4,7 @@
 # own key set instead of the public development keys (dk2/keys/README.md):
 #   XW_KEYS=<keys.json> dk2/build.sh            -> boardloader, bootloader, firmware
 #   XW_KEYS=<keys.json> dk2/build.sh firmware   -> just one part
+#   XW_KEYS=<keys.json> dk2/build.sh prodtest   -> production test firmware (pairs the OPTIGA)
 # Native build without Nix, tools as in flake.nix (see dk2/README.md).
 # Output: core/build/artifacts/D002/{boardloader,bootloader,firmware}.bin
 set -e
@@ -20,7 +21,12 @@ cd core/embed
 parts="${@:-boardloader bootloader firmware}"
 for p in $parts; do
   echo "=== building $p (d002, devel, own keys) ==="
-  cargo xtask build "$p" -m d002 -b dk2 --bootloader-devel
+  if [ "$p" = prodtest ]; then
+    VENDOR_HEADER="$PWD/../../dk2/keys/build/vendorheader_xw_prodtest_signed.bin" \
+      cargo xtask build "$p" -m d002 -b dk2 --bootloader-devel
+  else
+    cargo xtask build "$p" -m d002 -b dk2 --bootloader-devel
+  fi
   if [ "$p" = bootloader ]; then
     # The firmware embeds a bootloader image (installed by PRODUCTION builds only); make it
     # ours instead of the stock one signed with the public development keys.

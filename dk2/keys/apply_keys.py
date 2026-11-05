@@ -8,6 +8,8 @@ Writes (all git-ignored, regenerated on every build by dk2/build.sh):
   core/embed/rust/src/translations/xw_public_keys.rs  language blob keys
   dk2/keys/build/vendorheader_xw_signed.bin         vendor header with our firmware
                                                     keys, signed with our bootloader keys
+  dk2/keys/build/vendorheader_xw_prodtest_signed.bin  the same for prodtest, which may
+                                                    provision the secret sector
 """
 
 import json
@@ -22,8 +24,15 @@ KEYS_H = ROOT / "core/embed/sec/image/inc/sec/xw_keys.h"
 KEYS_RS = ROOT / "core/embed/rust/src/translations/xw_public_keys.rs"
 OUT = HERE / "build"
 VH_SPEC = HERE / "vendor_xw.json"
-VH_TOIF = ROOT / "core/embed/models/D002/vendorheader/vendor_dev_DO_NOT_SIGN.toif"
+# D002's (and D003's) vendor_dev_DO_NOT_SIGN.toif are corrupted upstream (UTF-8
+# replacement bytes in the zlib stream): the bootloader RSODs "Invalid TOIF" as soon
+# as it draws one. D001's copy of the same dev image is intact.
+VH_TOIF = ROOT / "core/embed/models/D001/vendorheader/vendor_dev_DO_NOT_SIGN.toif"
 VH_BIN = OUT / "vendorheader_xw_signed.bin"
+# prodtest (secrets-init, optiga-pair): may provision the secret sector
+VH_PRODTEST_SPEC = HERE / "vendor_xw_prodtest.json"
+VH_PRODTEST_BIN = OUT / "vendorheader_xw_prodtest_signed.bin"
+VH_PRODTEST_TOIF = ROOT / "core/embed/models/D002/vendorheader/vendor_prodtest_DO_NOT_SIGN.toif"
 
 
 def c_keys(name: str, keys: list[dict]) -> str:
@@ -60,17 +69,20 @@ def main() -> None:
         "pub const PUBLIC_KEYS_DEVEL: [ed25519::PublicKey; 3] = [\n" + rs_keys + "];\n"
     )
 
-    # vendor header: our spec with our firmware keys, then signed with our bootloader keys
+    # vendor headers: our specs with our firmware keys, then signed with our bootloader keys
     OUT.mkdir(exist_ok=True)
-    spec = json.loads(VH_SPEC.read_text())
-    spec["pubkeys"] = [k["pub"] for k in keys["vendor"]]
-    spec_out = OUT / "vendor_xw.json"
-    spec_out.write_text(json.dumps(spec, indent=4) + "\n")
     bindir = Path(sys.executable).parent
-    subprocess.run([sys.executable, ROOT / "core/tools/build_vendorheader", "-q",
-                    "-i", VH_TOIF, "-o", VH_BIN, spec_out], check=True)
-    subprocess.run([bindir / "headertool", "-q", "-D", VH_BIN], check=True)
-    print(f"keys \"{keys['name']}\" applied: {KEYS_H.name}, {KEYS_RS.name}, {VH_BIN.name}")
+    for spec_in, vh_bin, toif in ((VH_SPEC, VH_BIN, VH_TOIF),
+                                  (VH_PRODTEST_SPEC, VH_PRODTEST_BIN, VH_PRODTEST_TOIF)):
+        spec = json.loads(spec_in.read_text())
+        spec["pubkeys"] = [k["pub"] for k in keys["vendor"]]
+        spec_out = OUT / spec_in.name
+        spec_out.write_text(json.dumps(spec, indent=4) + "\n")
+        subprocess.run([sys.executable, ROOT / "core/tools/build_vendorheader", "-q",
+                        "-i", toif, "-o", vh_bin, spec_out], check=True)
+        subprocess.run([bindir / "headertool", "-q", "-D", vh_bin], check=True)
+    print(f"keys \"{keys['name']}\" applied: {KEYS_H.name}, {KEYS_RS.name}, "
+          f"{VH_BIN.name}, {VH_PRODTEST_BIN.name}")
 
 
 if __name__ == "__main__":

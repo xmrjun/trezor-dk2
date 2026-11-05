@@ -1,4 +1,5 @@
 import utime
+from micropython import const
 from typing import TYPE_CHECKING
 
 import storage.device as storage_device
@@ -20,6 +21,9 @@ if TYPE_CHECKING:
 
 
 # Idicates that menu should be closed and return to homescreen.
+_FIDO_PAGE = const(5)
+
+
 class ExitDeviceMenu(Exception):
     pass
 
@@ -160,6 +164,12 @@ def _menu_params(
             config.has_wipe_code() if (is_initialized and config.has_pin()) else None
         ),
         "backup_check_allowed": backup_finished,
+        # dk2: wallet setup, passphrase and FIDO2 credentials from the device
+        "wallet_setup": not is_initialized,
+        "passphrase_enabled": (
+            storage_device.is_passphrase_enabled() if is_initialized else None
+        ),
+        "fido_credentials": is_initialized and not utils.BITCOIN_ONLY,
         "device_name": (
             (storage_device.get_label() or utils.MODEL_FULL_NAME)
             if is_initialized
@@ -493,6 +503,87 @@ async def handle_ToggleLed() -> None:
     utils.notify_send(utils.NOTIFY_SETTING_CHANGE)
 
 
+async def handle_CreateWallet() -> None:
+    from trezor.enums import BackupType
+    from trezor.messages import ResetDevice
+
+    from apps.management.reset_device import reset_device
+
+    await reset_device(
+        ResetDevice(strength=256, backup_type=BackupType.Bip39, pin_protection=True)
+    )
+    raise ExitDeviceMenu  # return to homescreen
+
+
+async def handle_RecoverWallet() -> None:
+    from trezor.enums import RecoveryType
+    from trezor.messages import RecoveryDevice
+
+    from apps.management.recovery_device import recovery_device
+
+    await recovery_device(
+        RecoveryDevice(type=RecoveryType.NormalRecovery, pin_protection=True)
+    )
+    raise ExitDeviceMenu  # return to homescreen
+
+
+async def handle_TogglePassphrase() -> None:
+    from trezor.messages import ApplySettings
+
+    from apps.management.apply_settings import apply_settings
+
+    enable = not storage_device.is_passphrase_enabled()
+    await apply_settings(ApplySettings(use_passphrase=enable))
+
+
+async def handle_ManageFido() -> None:
+    """List the FIDO2 resident credentials (passkeys), remove one on request."""
+    import storage.resident_credentials
+    from trezor.ui.layouts import show_success, show_warning
+    from trezor.ui.layouts.fido import confirm_fido
+
+    from apps.webauthn.resident_credentials import find_all
+
+    page = 0
+    while True:
+        creds = list(find_all())
+        if not creds:
+            await show_warning(
+                "fido_no_credentials",
+                f"{TR.fido__title_list_credentials}: 0",
+                button=TR.buttons__continue,
+            )
+            return
+
+        # select_menu shows at most 6 entries: 5 credentials + "next page"
+        pages = (len(creds) + _FIDO_PAGE - 1) // _FIDO_PAGE
+        page %= pages
+        shown = creds[page * _FIDO_PAGE : (page + 1) * _FIDO_PAGE]
+        items = [(f"{c.app_name()} · {c.account_name() or ''}", 0) for c in shown]
+        if pages > 1:
+            items.append((f">> {page + 1}/{pages}", 0))
+
+        with trezorui_api.select_menu(items=items, current=0) as layout:
+            choice = await interact(layout, None, raise_on_cancel=None)
+        if not isinstance(choice, int):
+            return  # closed
+        if choice >= len(shown):
+            page += 1
+            continue
+
+        cred = shown[choice]
+        # shows the credential and asks to confirm the removal
+        await confirm_fido(
+            TR.fido__title_remove_credential,
+            cred.app_name(),
+            cred.icon_name(),
+            [cred.account_name()],
+        )
+        assert cred.index is not None
+        storage.resident_credentials.delete(cred.index)
+        await show_success("fido_removed", TR.fido__title_remove_credential)
+
+
 async def handle_WipeDevice() -> None:
     from trezor.messages import WipeDevice
 
@@ -552,6 +643,10 @@ _MENU_HANDLERS = {
     DeviceMenuResult.ToggleHaptics: handle_ToggleHaptics,
     DeviceMenuResult.ToggleLed: handle_ToggleLed,
     DeviceMenuResult.WipeDevice: handle_WipeDevice,
+    DeviceMenuResult.CreateWallet: handle_CreateWallet,
+    DeviceMenuResult.RecoverWallet: handle_RecoverWallet,
+    DeviceMenuResult.TogglePassphrase: handle_TogglePassphrase,
+    DeviceMenuResult.ManageFido: handle_ManageFido,
     DeviceMenuResult.TurnOff: handle_TurnOff,
     DeviceMenuResult.Reboot: handle_Reboot,
     DeviceMenuResult.RebootToBootloader: handle_RebootToBootloader,

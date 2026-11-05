@@ -12,3 +12,5 @@ driver = "io/touch_gt911"
 
 [power_manager]
 driver = "io/power_manager_fixed"
+
+[optiga]

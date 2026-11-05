@@ -22,7 +22,10 @@ _bss_section_end = ADDR(.bss) + SIZEOF(.bss);
 _bootargs_ram_start = BOOTARGS_START;
 _bootargs_ram_end = BOOTARGS_START + BOOTARGS_SIZE;
 
-_codelen = _image_flash_end - ADDR(.secmon_header);
+/* dk2: from the end of the image header, so that it also covers the gap up to
+   the CODE_ALIGNMENT-aligned secmon header (non-zero with a 0x1200 vendor
+   header); the bootloader takes the code to start right after the header. */
+_codelen = _image_flash_end - (ADDR(.header) + SIZEOF(.header));
 _secmon_codelen = _image_flash_end - ADDR(.padding);
 
 SECTIONS {

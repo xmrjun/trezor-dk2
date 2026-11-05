@@ -663,6 +663,9 @@ class DeviceMenuParams(TypedDict):
     auto_lock: tuple[str, str] | None
     wipe_code_enabled: bool | None
     backup_check_allowed: bool
+    wallet_setup: bool
+    passphrase_enabled: bool | None
+    fido_credentials: bool
     device_name: str | None
     brightness: str | None
     tap_to_wake_enabled: bool | None
@@ -946,6 +949,10 @@ class DeviceMenuResult:
     ToggleHaptics: ClassVar[str]
     ToggleLed: ClassVar[str]
     WipeDevice: ClassVar[str]
+    CreateWallet: ClassVar[str]
+    RecoverWallet: ClassVar[str]
+    TogglePassphrase: ClassVar[str]
+    ManageFido: ClassVar[str]
     Reboot: ClassVar[str]
     RebootToBootloader: ClassVar[str]
     TurnOff: ClassVar[str]

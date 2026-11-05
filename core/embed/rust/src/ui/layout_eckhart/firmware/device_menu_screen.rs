@@ -88,6 +88,10 @@ impl DeviceMenuScreen {
             DeviceMenuMsg::ToggleHaptics => DeviceMenuId::Device,
             DeviceMenuMsg::ToggleLed => DeviceMenuId::Device,
             DeviceMenuMsg::WipeDevice => DeviceMenuId::Device,
+            DeviceMenuMsg::CreateWallet => DeviceMenuId::Root,
+            DeviceMenuMsg::RecoverWallet => DeviceMenuId::Root,
+            DeviceMenuMsg::TogglePassphrase => DeviceMenuId::Security,
+            DeviceMenuMsg::ManageFido => DeviceMenuId::Security,
         }
     }
 
@@ -294,6 +298,9 @@ impl DeviceMenuScreen {
             auto_lock,
             wipe_code_enabled,
             backup_check_allowed,
+            wallet_setup,
+            passphrase_enabled,
+            fido_credentials,
             device_name,
             brightness,
             tap_to_wake_enabled,
@@ -318,12 +325,16 @@ impl DeviceMenuScreen {
             || auto_lock.is_some()
             || wipe_code_enabled.is_some()
             || backup_check_allowed
+            || passphrase_enabled.is_some()
+            || fido_credentials
         {
             screen.register_security_menu(
                 pin_enabled,
                 auto_lock,
                 wipe_code_enabled,
                 backup_check_allowed,
+                passphrase_enabled,
+                fido_credentials,
             );
         }
         screen.register_device_menu(
@@ -390,7 +401,13 @@ impl DeviceMenuScreen {
 
         screen.register_pair_and_connect_menu(paired_devices, submenu_indices, connected_idx);
         let pin_unset = pin_enabled == Some(false);
-        screen.register_root_menu(backup_failed, backup_needed, pin_unset, connected_subtext);
+        screen.register_root_menu(
+            backup_failed,
+            backup_needed,
+            pin_unset,
+            wallet_setup,
+            connected_subtext,
+        );
 
         // Activate the init submenu
         let init_submenu_id = init_submenu_idx
@@ -582,6 +599,8 @@ impl DeviceMenuScreen {
         auto_lock_delay: Option<[TString<'static>; 2]>,
         wipe_code: Option<bool>,
         check_backup: bool,
+        passphrase: Option<bool>,
+        fido_credentials: bool,
     ) {
         let mut items: Vec<MenuItem, MEDIUM_MENU_ITEMS> = Vec::new();
 
@@ -630,6 +649,30 @@ impl DeviceMenuScreen {
             items.add(MenuItem::return_msg(
                 TR::reset__check_backup_title.into(),
                 DeviceMenuMsg::CheckBackup,
+            ));
+        }
+
+        if let Some(passphrase) = passphrase {
+            let subtext = match passphrase {
+                true => (
+                    TR::words__on.into(),
+                    Some(&theme::TEXT_MENU_ITEM_SUBTITLE_GREEN),
+                ),
+                _ => (TR::words__off.into(), None),
+            };
+            items.add(
+                MenuItem::return_msg(
+                    TR::passphrase__wallet.into(),
+                    DeviceMenuMsg::TogglePassphrase,
+                )
+                .with_subtext(Some(subtext)),
+            );
+        }
+
+        if fido_credentials {
+            items.add(MenuItem::return_msg(
+                TR::fido__title_list_credentials.into(),
+                DeviceMenuMsg::ManageFido,
             ));
         }
 
@@ -727,9 +770,21 @@ impl DeviceMenuScreen {
         backup_failed: bool,
         backup_needed: bool,
         pin_unset: bool,
+        wallet_setup: bool,
         connected_subtext: Option<TString<'static>>,
     ) {
         let mut items: Vec<MenuItem, MEDIUM_MENU_ITEMS> = Vec::new();
+
+        if wallet_setup {
+            items.add(MenuItem::return_msg(
+                TR::reset__title_create_wallet.into(),
+                DeviceMenuMsg::CreateWallet,
+            ));
+            items.add(MenuItem::return_msg(
+                TR::recovery__title.into(),
+                DeviceMenuMsg::RecoverWallet,
+            ));
+        }
 
         if backup_failed {
             let item = MenuItem::return_msg(

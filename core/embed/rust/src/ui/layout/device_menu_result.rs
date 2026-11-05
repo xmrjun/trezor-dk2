@@ -40,6 +40,11 @@ pub enum DeviceMenuMsg {
     ToggleHaptics,
     ToggleLed,
     WipeDevice,
+    // dk2
+    CreateWallet,
+    RecoverWallet,
+    TogglePassphrase,
+    ManageFido,
 }
 
 impl DeviceMenuMsg {
@@ -68,6 +73,10 @@ impl DeviceMenuMsg {
             Self::ToggleHaptics => Qstr::MP_QSTR_ToggleHaptics,
             Self::ToggleLed => Qstr::MP_QSTR_ToggleLed,
             Self::WipeDevice => Qstr::MP_QSTR_WipeDevice,
+            Self::CreateWallet => Qstr::MP_QSTR_CreateWallet,
+            Self::RecoverWallet => Qstr::MP_QSTR_RecoverWallet,
+            Self::TogglePassphrase => Qstr::MP_QSTR_TogglePassphrase,
+            Self::ManageFido => Qstr::MP_QSTR_ManageFido,
         }
         .to_obj()
     }
@@ -107,6 +116,10 @@ static DEVICE_MENU_RESULT_TYPE: FullType = obj_type! {
         Qstr::MP_QSTR_ToggleHaptics => Qstr::MP_QSTR_ToggleHaptics.to_obj(),
         Qstr::MP_QSTR_ToggleLed => Qstr::MP_QSTR_ToggleLed.to_obj(),
         Qstr::MP_QSTR_WipeDevice => Qstr::MP_QSTR_WipeDevice.to_obj(),
+        Qstr::MP_QSTR_CreateWallet => Qstr::MP_QSTR_CreateWallet.to_obj(),
+        Qstr::MP_QSTR_RecoverWallet => Qstr::MP_QSTR_RecoverWallet.to_obj(),
+        Qstr::MP_QSTR_TogglePassphrase => Qstr::MP_QSTR_TogglePassphrase.to_obj(),
+        Qstr::MP_QSTR_ManageFido => Qstr::MP_QSTR_ManageFido.to_obj(),
     }),
 };
 

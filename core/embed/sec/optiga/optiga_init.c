@@ -19,6 +19,7 @@
 
 #ifdef SECURE_MODE
 
+#include <trezor_bsp.h>
 #include <trezor_rtl.h>
 
 #include <sec/optiga.h>
@@ -47,6 +48,7 @@ void optiga_power_down() { optiga_transport_power_down(); }
 void optiga_init_and_configure(void) {
   optiga_init();
 
+#ifndef OPTIGA_EXPRESS_UNPAIRED
   uint8_t secret[OPTIGA_PAIRING_SECRET_SIZE] = {0};
   secbool secret_ok = secret_key_optiga_pairing(secret);
 
@@ -59,6 +61,11 @@ void optiga_init_and_configure(void) {
     }
   }
   memzero(secret, sizeof(secret));
+#else
+  // dk2: Trust M Express, pairing secret unknown; a failing handshake would
+  // only raise the security event counter (and slow the chip down) each boot.
+  (void)secret_key_optiga_pairing;
+#endif
   ensure(sectrue * (optiga_open_application() == OPTIGA_SUCCESS),
          "Cannot initialize optiga.");
 }

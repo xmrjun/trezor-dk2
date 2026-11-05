@@ -1,5 +1,7 @@
 # Trezor 固件移植到 STM32U5G9J-DK2（Safe 7 界面 + 中文）
 
+> 2026-11-05 接续开发入口：[DK2 / xw1 资料与当前状态索引](/Users/apple/esp/hw/wallet/DEVELOPMENT_CONTEXT.md)。本页部分“无安全芯片”等描述是早期状态；先看索引，区分 Express 兼容模式、标准配对方案与未完成的 xw1 移植。
+
 把 Trezor 官方固件（2.13.1，基于提交 `6f320a4`）移植到 ST 的开发板 **STM32U5G9J-DK2**：
 
 - 5 寸 800×480 RGB 屏竖着用，跑 **Trezor Safe 7 的界面**（eckhart），带设备上的设置菜单

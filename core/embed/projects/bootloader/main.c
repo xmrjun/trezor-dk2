@@ -603,6 +603,22 @@ int bootloader_main(void) {
   // delay to detect touch or skip if we know we are staying in bootloader
   // anyway
   uint32_t touched = 0;
+#ifdef BOOTLOADER_BUTTON_PIN
+  {
+    BOOTLOADER_BUTTON_CLK_ENA();
+    GPIO_InitTypeDef gpio = {0};
+    gpio.Pin = BOOTLOADER_BUTTON_PIN;
+    gpio.Mode = GPIO_MODE_INPUT;
+    gpio.Pull = GPIO_NOPULL;  // external pull-down on the board
+    gpio.Speed = GPIO_SPEED_FREQ_LOW;
+    HAL_GPIO_Init(BOOTLOADER_BUTTON_PORT, &gpio);
+    hal_delay(1);
+    if (HAL_GPIO_ReadPin(BOOTLOADER_BUTTON_PORT, BOOTLOADER_BUTTON_PIN) ==
+        BOOTLOADER_BUTTON_PRESSED) {
+      touched = 1;
+    }
+  }
+#endif
 #if !defined(USE_POWER_MANAGER) || !defined(USE_BUTTON)
 #ifdef USE_TOUCH
   if (fw.firmware_present == sectrue && stay_in_bootloader != sectrue) {
