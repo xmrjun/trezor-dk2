@@ -1,6 +1,8 @@
 # Trezor 固件移植到 STM32U5G9J-DK2（Safe 7 界面 + 中文）
 
 > 2026-11-05 接续开发入口：[DK2 / xw1 资料与当前状态索引](/Users/apple/esp/hw/wallet/DEVELOPMENT_CONTEXT.md)。本页部分“无安全芯片”等描述是早期状态；先看索引，区分 Express 兼容模式、标准配对方案与未完成的 xw1 移植。
+>
+> 2026-11-26 起 DK2 的 OPTIGA 扩展板换成标准 Trust M V3（SLS32AIA010MKUSON10XTMA2），已用 prodtest `optiga-pair` 配对：屏蔽连接、PIN 密钥在 0xF1D0，不再用 Express 兼容模式。
 
 把 Trezor 官方固件（2.13.1，基于提交 `6f320a4`）移植到 ST 的开发板 **STM32U5G9J-DK2**：
 

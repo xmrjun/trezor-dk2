@@ -78,12 +78,11 @@
 #define OPTIGA_RST_PIN GPIO_PIN_11
 #define OPTIGA_RST_CLK_EN __HAL_RCC_GPIOB_CLK_ENABLE
 
-// The shield currently carries an OPTIGA Trust M *Express* (SLS32AIA010MK...
-// XTMA3): 0xE140 (pairing secret) and 0xF1D0 are locked at the factory to
-// chip-unique secrets we don't have. So: no shielded connection (plain I2C),
-// and the PIN secret lives in the free 0xF1DB instead of 0xF1D0. Remove this
-// once the shield has a standard Trust M V3 (MK...XTMB2), then optiga-pair.
-#define OPTIGA_EXPRESS_UNPAIRED 1
+// Since 2026-11-26 the shield carries a standard OPTIGA Trust M V3
+// (SLS32AIA010MKUSON10XTMA2, certificate "Trust M CA 300", 0xE140 and 0xF1D0
+// in Creation state): shielded connection with the pairing secret written by
+// prodtest optiga-pair, PIN secret in 0xF1D0. The earlier Trust M *Express*
+// (MK...XTMA3) needed OPTIGA_EXPRESS_UNPAIRED instead.
 
 // GT911 control lines (RST is shared with the red user LED LD2)
 #define TOUCH_RST_PORT GPIOD
