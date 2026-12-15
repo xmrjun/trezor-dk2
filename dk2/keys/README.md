@@ -59,9 +59,18 @@ boot before step 3.
 Locked: debugger can attach (hotplug) and read OPTR, but not flash; firmware updates
 signed with our keys work over USB; dev-key-signed images are refused.
 
-Ways back to RDP 0 (both erase the whole flash; both tested):
-- bootloader menu (≡) → **Factory reset** → restart: the bootloader wipes, then regresses
-  RDP itself (`option_bytes_rdp_regression()`; only this on-device path, not the
-  WipeDevice host message). Power-cycle before attaching the debugger.
-- debugger: `STM32_Programmer_CLI -c port=SWD mode=HOTPLUG -ob RDP=0xAA TZEN=0`.
-Afterwards TZEN is 0 (`-ob TZEN=1` again before flashing); SECBOOTADD0/BOOT_LOCK survive.
+Ways back to RDP 0 (erases the whole flash):
+- DK2 (2026-10-26): bootloader menu Factory reset, or the debugger
+  (`STM32_Programmer_CLI -c port=SWD mode=HOTPLUG -ob RDP=0xAA TZEN=0`).
+- **xw1 (TZEN=1 + BOOT_LOCK=1, tested 2026-12-06): neither works.** Any debugger
+  attach crashes the CPU into a Secure lockup and every system-bus access faults
+  (ST-Link, CubeProgrammer, openocd, NRST or hot plug alike); BOOT0 to the ST
+  bootloader is blocked by BOOT_LOCK; the menu Factory reset (which also clears
+  TZEN) did nothing. What works: build a one-off firmware with
+  `#define XW_RDP_REGRESS 1` (secmon calls `option_bytes_xw_rdp_regress()`: RDP byte
+  0xAA only, TZEN kept, flash errors shown on screen), install it over USB from the
+  bootloader, then unplug the debugger and power-cycle (power key > 10 s, nPM1300
+  long-press reset). The regression only takes effect on that power-on reset.
+  Afterwards TZEN/SECBOOTADD0/BOOT_LOCK are unchanged and the flash is empty:
+  reflash loaders + prodtest over SWD. Needs our signing keys and a working
+  bootloader.

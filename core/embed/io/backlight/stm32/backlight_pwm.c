@@ -31,6 +31,17 @@
 // strings have to be driven with the *same* timer in lockstep (one channel per
 // string, identical duty cycle). Because the pins sink the cathodes, the
 // channels are driven active-low: the LED conducts while the output is low.
+//
+// A board whose pin instead feeds the enable/dimming input of an LED driver IC
+// (e.g. SGM3732 CTRL on xw1) defines BACKLIGHT_PWM_ACTIVE_HIGH: push-pull
+// output, high = on.
+#ifdef BACKLIGHT_PWM_ACTIVE_HIGH
+#define BACKLIGHT_PWM_OC_POLARITY TIM_OCPOLARITY_HIGH
+#define BACKLIGHT_PWM_GPIO_MODE GPIO_MODE_AF_PP
+#else
+#define BACKLIGHT_PWM_OC_POLARITY TIM_OCPOLARITY_LOW
+#define BACKLIGHT_PWM_GPIO_MODE GPIO_MODE_AF_OD
+#endif
 
 // PWM frequency [Hz] - high enough to be flicker- and audible-noise-free.
 #define BACKLIGHT_PWM_FREQ 10000
@@ -114,11 +125,11 @@ bool backlight_init(backlight_action_t action, float gamma_exp) {
     return false;
   }
 
-  // Configure all channels: PWM mode 1, active-low (cathode sink), off.
+  // Configure all channels: PWM mode 1, off.
   TIM_OC_InitTypeDef oc_init = {0};
   oc_init.OCMode = TIM_OCMODE_PWM1;
   oc_init.Pulse = 0;
-  oc_init.OCPolarity = TIM_OCPOLARITY_LOW;
+  oc_init.OCPolarity = BACKLIGHT_PWM_OC_POLARITY;
   oc_init.OCFastMode = TIM_OCFAST_DISABLE;
   for (size_t i = 0; i < BACKLIGHT_PWM_CH_COUNT; i++) {
     if (HAL_TIM_PWM_ConfigChannel(&drv->tim, &oc_init, g_pwm_channels[i]) !=
@@ -129,7 +140,7 @@ bool backlight_init(backlight_action_t action, float gamma_exp) {
 
   // Route the GPIO pins to the timer
   GPIO_InitTypeDef GPIO_PwmInit = {0};
-  GPIO_PwmInit.Mode = GPIO_MODE_AF_OD;
+  GPIO_PwmInit.Mode = BACKLIGHT_PWM_GPIO_MODE;
   GPIO_PwmInit.Pull = GPIO_NOPULL;
   GPIO_PwmInit.Speed = GPIO_SPEED_FREQ_LOW;
   GPIO_PwmInit.Alternate = BACKLIGHT_PWM_TIM_AF;

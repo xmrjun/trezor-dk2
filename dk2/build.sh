@@ -5,6 +5,7 @@
 #   XW_KEYS=<keys.json> dk2/build.sh            -> boardloader, bootloader, firmware
 #   XW_KEYS=<keys.json> dk2/build.sh firmware   -> just one part
 #   XW_KEYS=<keys.json> dk2/build.sh prodtest   -> production test firmware (pairs the OPTIGA)
+#   BOARD=xw1 XW_KEYS=<keys.json> dk2/build.sh  -> the same for our xw1 board (default: dk2)
 # Native build without Nix, tools as in flake.nix (see dk2/README.md).
 # Output: core/build/artifacts/D002/{boardloader,bootloader,firmware}.bin
 set -e
@@ -19,13 +20,14 @@ python dk2/keys/apply_keys.py
 export VENDOR_HEADER="$PWD/dk2/keys/build/vendorheader_xw_signed.bin"
 cd core/embed
 parts="${@:-boardloader bootloader firmware}"
+BOARD="${BOARD:-dk2}"
 for p in $parts; do
-  echo "=== building $p (d002, devel, own keys) ==="
+  echo "=== building $p (d002, board $BOARD, devel, own keys) ==="
   if [ "$p" = prodtest ]; then
     VENDOR_HEADER="$PWD/../../dk2/keys/build/vendorheader_xw_prodtest_signed.bin" \
-      cargo xtask build "$p" -m d002 -b dk2 --bootloader-devel
+      cargo xtask build "$p" -m d002 -b "$BOARD" --bootloader-devel
   else
-    cargo xtask build "$p" -m d002 -b dk2 --bootloader-devel
+    cargo xtask build "$p" -m d002 -b "$BOARD" --bootloader-devel
   fi
   if [ "$p" = bootloader ]; then
     # The firmware embeds a bootloader image (installed by PRODUCTION builds only); make it

@@ -1,12 +1,27 @@
-# Trezor 固件 · STM32U5G9J-DK2 移植版（Safe 7 界面 + 中文）
+# Trezor 固件移植版 · xw1 自制硬件钱包 & STM32U5G9J-DK2（Safe 7 界面 + 简体中文）
 
-把 Trezor 官方开源固件（2.13.1）移植到 ST 开发板 **STM32U5G9J-DK2**：Safe 7 界面竖屏显示、GT911 触摸、全中文界面，可通过 Trezor Connect 连接 MetaMask 等钱包。
+本仓库基于 Trezor 官方开源固件（2.13.1）修改，支持两款基于 **STM32U5G9** 的硬件（型号 `D002`），运行 **Trezor Safe 7 界面（eckhart）+ 简体中文**：
 
-👉 **复现步骤、改动说明、踩坑记录见 [dk2/README.md](dk2/README.md)**
+- **`xw1`（`-b xw1`）**：从零设计的开源 DIY 硬件钱包（2.8 寸 MIPI 屏 + FT5436 触摸 + nPM1300 电池管理 + OPTIGA Trust M 安全芯片 + nRF52832 蓝牙 THP）。
+  - 👉 **硬件原理图、PCB、打板文件、V5 外壳模型与完整复现教程见独立主仓库：[xmrjun/xw1](https://github.com/xmrjun/xw1)**
+- **`dk2`（`-b dk2`）**：ST 官方开发板 **STM32U5G9J-DK2**（5 寸 RGB 竖屏 + GT911 触摸 + 可选外接 OPTIGA 扩展板）。
+  - 👉 **DK2 编译、刷机与踩坑记录见：[dk2/README.md](dk2/README.md)**
 
-> ⚠️ 仅供学习测试：使用 Trezor 公开开发密钥、芯片未锁（RDP Level 0）、没有安全芯片，**不要放真钱**。
+### 快速编译（必须使用自生成密钥）
 
-Port of the Trezor firmware to the STM32U5G9J-DK2 (eckhart UI in portrait, GT911 touch, Chinese UI) — see [dk2/README.md](dk2/README.md). For testing only. Original README below.
+```bash
+# 1. 生成属于你自己的主控签名密钥（切勿放进仓库目录）
+.venv/bin/python dk2/keys/gen_keys.py ~/xw1-keys/keys.json xw1
+
+# 2. 编译 xw1 固件（编 DK2 将 BOARD 改为 dk2）
+BOARD=xw1 XW_KEYS=~/xw1-keys/keys.json dk2/build.sh
+```
+
+> ⚠️ **安全提示**：本分支已禁止静默使用公开开发密钥签名，也禁止自动锁定不可逆的 RDP Level 2。复现者请务必先通过 `dk2/keys/` 和 `dk2/nrf/` 生成并离线保管自己的签名密钥，详见 [xmrjun/xw1](https://github.com/xmrjun/xw1) 中的[固件与加固指南](https://github.com/xmrjun/xw1/blob/main/docs/firmware-and-hardening.md)与 [dk2/keys/README.md](dk2/keys/README.md)。
+
+---
+
+以下为 Trezor 上游原版 README：
 
 ---
 

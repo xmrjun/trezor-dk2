@@ -1,19 +1,17 @@
-# Trezor 固件移植到 STM32U5G9J-DK2（Safe 7 界面 + 中文）
+# Trezor 固件移植：STM32U5G9J-DK2 与 xw1（Safe 7 界面 + 中文）
 
-> 2026-11-05 接续开发入口：[DK2 / xw1 资料与当前状态索引](/Users/apple/esp/hw/wallet/DEVELOPMENT_CONTEXT.md)。本页部分“无安全芯片”等描述是早期状态；先看索引，区分 Express 兼容模式、标准配对方案与未完成的 xw1 移植。
+> **相关项目**：本项目已延伸出自制完整硬件钱包 **xw1**（含 4 层 PCB、nPM1300、OPTIGA Trust M、nRF52832 蓝牙和 V5 3D 打印外壳）。xw1 的硬件资料、BOM、外壳与完整刷机加固文档见独立仓库 **[xmrjun/xw1](https://github.com/xmrjun/xw1)**。
 >
-> 2026-11-26 起 DK2 的 OPTIGA 扩展板换成标准 Trust M V3（SLS32AIA010MKUSON10XTMA2），已用 prodtest `optiga-pair` 配对：屏蔽连接、PIN 密钥在 0xF1D0，不再用 Express 兼容模式。
+> **OPTIGA 说明**：DK2 外接扩展板换成标准 Trust M V3（`SLS32AIA010MKUSON10XTMA2` / `XTMB2`）后，可直接用 prodtest `optiga-pair` 配对（屏蔽连接、PIN 密钥在 `0xF1D0`），不再依赖 Express 兼容模式。
 
-把 Trezor 官方固件（2.13.1，基于提交 `6f320a4`）移植到 ST 的开发板 **STM32U5G9J-DK2**：
+把 Trezor 官方固件（2.13.1，基于提交 `6f320a4`）移植到 ST 开发板 **STM32U5G9J-DK2**（`-b dk2`）及自制硬件钱包板 **xw1**（`-b xw1`）：
 
-- 5 寸 800×480 RGB 屏竖着用，跑 **Trezor Safe 7 的界面**（eckhart），带设备上的设置菜单
-- GT911 电容触摸
+- **DK2**：5 寸 800×480 RGB 屏竖着用 + GT911 电容触摸，跑 **Trezor Safe 7 的界面**（eckhart）
+- **xw1**：2.8 寸 480×640 MIPI-DSI 屏（KD028VGFID080）+ FT5436 触摸 + nPM1300 电池管理 + nRF52832 蓝牙（THP）+ OPTIGA Trust M
 - **简体中文界面**（944 条翻译，汉字点阵编进固件）
-- 通过 USB 连接 Trezor Suite、MetaMask（Trezor Connect）等
+- 通过 USB（xw1 还支持蓝牙）连接 Trezor Suite、MetaMask（Trezor Connect）、Rabby、OKX 等
 
-> ⚠️ **仅供学习和测试，只放小额。** 签名用的是**你自己生成的密钥**（不再是 Trezor 公开的开发密钥），芯片可以锁到 RDP Level 1，但板子上没有安全芯片：拿到板子、又有能力做芯片毛刺攻击的人，仍有可能读出种子。
-
-English summary: port of Trezor firmware to the STM32U5G9J-DK2 (D002 model, new board `dk2`) with the eckhart (Safe 7) UI rotated to portrait, GT911 touch and a Chinese translation whose CJK glyphs are compiled into the firmware. Signed with your own key set instead of the public development keys, and lockable to RDP Level 1 (reversible), see `dk2/keys/README.md`. No secure element — small amounts only.
+> ⚠️ **安全提示**：固件使用**你自己生成的密钥**签名（不再接受 Trezor 公开开发密钥），芯片支持锁定到**可逆的 RDP Level 1**（详见 `dk2/keys/README.md`）。若在没有安全芯片的开发板上测试，仅限小额学习使用。
 
 ## 为什么是 DK2
 
@@ -23,7 +21,9 @@ Trezor 官方的 D002 配置是给 **STM32U5G9J-DK1**（DSI 屏 + Sitronix 触�
 
 | 部分 | 文件 |
 |---|---|
-| DK2 板级配置（新板 `-b dk2`） | `core/embed/models/D002/boards/dk2.toml`、`stm32u5g9j-dk2.h` |
+| DK2 板级配置（`-b dk2`） | `core/embed/models/D002/boards/dk2.toml`、`stm32u5g9j-dk2.h` |
+| xw1 板级配置（`-b xw1`）与驱动（MIPI 屏、FT5436、nPM1300、电池模型、背光 PWM） | `core/embed/models/D002/boards/xw1.{toml,h}`、`panels/kd028vgfid080/`、`battery_data/zs303450t.h` |
+| xw1 nRF52832 蓝牙板级配置与自签名脚本 | `nordic/trezor/boards/arm/xw1_nrf52832/`、`dk2/nrf/`、`nordic/trezor/scripts/build_sign_flash.sh` |
 | RGB 并口屏驱动（跳过 DSI，LTDC 直驱），竖屏旋转 + 1.25 倍放大 | `core/embed/io/display/ltdc_dsi/panels/stm32u5g9j-dk2/`、`display_driver.c`、`display_fb.c` |
 | GT911 触摸驱动（坐标随旋转/放大换算） | `core/embed/io/touch/gt911/gt911.c` |
 | "固定 USB 供电" 电源管理（DK2 无电池/PMIC） | `core/embed/io/power_manager/fixed/` |
@@ -52,7 +52,8 @@ uv sync
 export PATH="<arm-gnu-toolchain>/bin:$PATH"
 # 第一次：生成自己的密钥（私钥文件，放在仓库外面，离线备份）
 .venv/bin/python dk2/keys/gen_keys.py ~/keys/dk2/keys.json dk2
-XW_KEYS=~/keys/dk2/keys.json dk2/build.sh   # 生成 core/build/artifacts/D002/{boardloader,bootloader,firmware}.bin
+XW_KEYS=~/keys/dk2/keys.json dk2/build.sh             # 默认编译 dk2
+BOARD=xw1 XW_KEYS=~/keys/xw1/keys.json dk2/build.sh   # 编译 xw1（完整加固与蓝牙配对步骤见 xmrjun/xw1）
 .venv/bin/python dk2/keys/verify_images.py ~/keys/dk2/keys.json   # 只用公钥核对：全是我们的签名，没有开发密钥
 ```
 

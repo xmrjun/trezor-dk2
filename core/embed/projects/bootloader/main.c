@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <trezor_bsp.h>
 #include <trezor_model.h>
 #include <trezor_rtl.h>
 
@@ -160,6 +161,10 @@ static void display_touch_init(secbool manufacturing_mode,
 #endif
 }
 
+#ifndef BOOTLOADER_ENTRY_HOLD_MS
+#define BOOTLOADER_ENTRY_HOLD_MS 2000
+#endif
+
 static secbool boot_sequence(void) {
   secbool stay_in_bootloader = secfalse;
 
@@ -220,6 +225,9 @@ static secbool boot_sequence(void) {
 #ifdef USE_HAPTIC
   bool haptic_played = false;
 #endif
+#ifdef BOOTLOADER_POWER_ON_LOGO
+  bool logo_shown = false;
+#endif
 
   while (!turn_on) {
     bool btn_down = button_is_down(BTN_POWER);
@@ -231,7 +239,7 @@ static secbool boot_sequence(void) {
       }
 
       uint32_t elapsed = systick_ms() - press_start;
-      if (elapsed >= 2000) {
+      if (elapsed >= BOOTLOADER_ENTRY_HOLD_MS) {
         bld_locked = true;
         break;
       }
@@ -239,6 +247,15 @@ static secbool boot_sequence(void) {
       if (elapsed >= 500 && !haptic_played) {
         haptic_play(HAPTIC_POWER_ON);
         haptic_played = true;
+      }
+#endif
+#ifdef BOOTLOADER_POWER_ON_LOGO
+      // Boards without a haptic motor light the screen instead, so the user
+      // knows the device is turning on and can release the button.
+      if (elapsed >= 500 && !logo_shown) {
+        display_touch_init(secfalse, NULL);
+        screen_boot_empty();
+        logo_shown = true;
       }
 #endif
     } else if (press_start != 0) {
@@ -609,7 +626,11 @@ int bootloader_main(void) {
     GPIO_InitTypeDef gpio = {0};
     gpio.Pin = BOOTLOADER_BUTTON_PIN;
     gpio.Mode = GPIO_MODE_INPUT;
+#ifdef BOOTLOADER_BUTTON_PULL
+    gpio.Pull = BOOTLOADER_BUTTON_PULL;
+#else
     gpio.Pull = GPIO_NOPULL;  // external pull-down on the board
+#endif
     gpio.Speed = GPIO_SPEED_FREQ_LOW;
     HAL_GPIO_Init(BOOTLOADER_BUTTON_PORT, &gpio);
     hal_delay(1);

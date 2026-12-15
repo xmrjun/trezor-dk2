@@ -316,6 +316,21 @@ void battery_model_init(battery_model_t* model) {
   // todo: this is model specific, should probably be handled somewhere outside
   //  of this module but since we currently only have one model we can live with
   //  this for a while
+#ifdef BATTERY_MODEL_ZS303450T
+  // Board with a fixed 4.2 V Li-Po cell (xw1), no battery type in OTP
+  (void)props;
+  model->soc_breakpoint_1 = BATTERY_ZS303450T_SOC_BREAKPOINT_1;
+  model->soc_breakpoint_2 = BATTERY_ZS303450T_SOC_BREAKPOINT_2;
+  model->num_temp_points = BATTERY_ZS303450T_NUM_TEMP_POINTS;
+  model->temp_points_charge = BATTERY_ZS303450T_TEMP_POINTS_CHG;
+  model->temp_points_discharge = BATTERY_ZS303450T_TEMP_POINTS_DISCHG;
+  model->r_int_params = BATTERY_ZS303450T_R_INT_PARAMS;
+  model->ocv_charge_params = BATTERY_ZS303450T_OCV_CHARGE_PARAMS;
+  model->ocv_discharge_params = BATTERY_ZS303450T_OCV_DISCHARGE_PARAMS;
+  model->capacity = BATTERY_ZS303450T_CAPACITY;
+  return;
+#endif
+
   switch (props.battery_type) {
     case 0:
     default:

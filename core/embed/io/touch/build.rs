@@ -60,6 +60,10 @@ fn set_panel_lx154a2422cpt23(lib: &mut CLibrary) {
     lib.add_define("TOUCH_PANEL_LX154A2422CPT23", Some("1"));
 }
 
+fn set_panel_kd028vgfid080(lib: &mut CLibrary) {
+    lib.add_define("TOUCH_PANEL_KD028VGFID080", Some("1"));
+}
+
 fn set_panel_lx250a2410a(lib: &mut CLibrary) {
     lib.add_define("TOUCH_PANEL_LX250A2410A", Some("1"));
 }
@@ -87,6 +91,10 @@ fn add_driver_ft3168(lib: &mut CLibrary) -> Result<()> {
     if cfg!(feature = "touch_panel_lx250a2410a") {
         set_panel_lx250a2410a(lib);
         lib.add_source("touch/ft3168/panels/lx250a2410a.c");
+    } else if cfg!(feature = "touch_panel_kd028vgfid080") {
+        // FT5436 on the KD028VGFID080 (xw1): same register map as the FT3168
+        set_panel_kd028vgfid080(lib);
+        lib.add_source("touch/ft3168/panels/kd028vgfid080.c");
     } else {
         bail_unsupported!();
     }

@@ -1,0 +1,7 @@
+# XW1 NRF52832 (E73 module) board configuration
+
+# Copyright (c) 2019 Nordic Semiconductor ASA
+# SPDX-License-Identifier: Apache-2.0
+
+config BOARD_XW1_NRF52832
+	select SOC_NRF52832_CIAA

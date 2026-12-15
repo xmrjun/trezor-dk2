@@ -21,15 +21,62 @@
 // battery or PMIC (STM32U5G9J-DK2). It always reports external power and a
 // full battery; the board cannot switch itself off.
 
+#include <trezor_bsp.h>
 #include <trezor_rtl.h>
 
 #include <io/power_manager.h>
 
 #include "../power_manager_poll.h"
 
+#ifdef FIXED_PM_NPM1300_I2C_INSTANCE
+#include <sys/i2c_bus.h>
+#endif
+
 #ifdef KERNEL_MODE
 
+#ifdef FIXED_PM_NPM1300_I2C_INSTANCE
+// Raises the nPM1300 VBUS input current limit from its 100 mA power-up default
+// to 500 mA (the same values as the full npm1300 driver). Charging and every
+// other PMIC setting stay at their defaults.
+static void npm1300_raise_vbus_limit(void) {
+  // NPM1300_VBUSINILIM0, NPM1300_VBUSINILIMSTARTUP = 500 mA, then
+  // NPM1300_TASKUPDATEILIMSW = SELVBUSILIM0 to apply it
+  static const uint8_t regs[][3] = {
+      {0x02, 0x01, 5},
+      {0x02, 0x02, 5},
+      {0x02, 0x00, 1},
+  };
+
+  i2c_bus_t* bus = i2c_bus_open(FIXED_PM_NPM1300_I2C_INSTANCE);
+  if (bus == NULL) {
+    return;
+  }
+
+  for (size_t i = 0; i < ARRAY_LENGTH(regs); i++) {
+    i2c_op_t ops[] = {
+        {
+            .flags = I2C_FLAG_TX | I2C_FLAG_EMBED,
+            .size = 3,
+            .data = {regs[i][0], regs[i][1], regs[i][2]},
+        },
+    };
+    i2c_packet_t pkt = {
+        .address = 0x6B,
+        .timeout = 10,
+        .op_count = ARRAY_LENGTH(ops),
+        .ops = ops,
+    };
+    i2c_bus_submit_and_wait(bus, &pkt);
+  }
+
+  i2c_bus_close(bus);
+}
+#endif
+
 pm_status_t pm_init(bool inherit_state) {
+#ifdef FIXED_PM_NPM1300_I2C_INSTANCE
+  npm1300_raise_vbus_limit();
+#endif
   if (!pm_poll_init()) {
     return PM_ERROR;
   }

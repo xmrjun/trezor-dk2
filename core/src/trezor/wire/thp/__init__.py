@@ -74,7 +74,12 @@ def _get_device_properties(iface: WireInterface) -> ThpDeviceProperties:
     # fits MAX_DEVICE_PROPERTIES_LEN
     return ThpDeviceProperties(
         pairing_methods=get_enabled_pairing_methods(iface),
-        internal_model=utils.INTERNAL_MODEL,
+        # xw1 / D002 reports itself as a Safe 7 here too, matching Features
+        # (apps/base.py); a host that sees two different models gets confused.
+        # The build folds this comparison to True on D002 builds.
+        internal_model=(
+            "T3W1" if utils.INTERNAL_MODEL == "D002" else utils.INTERNAL_MODEL
+        ),
         model_variant=model_variant,
         protocol_version_major=2,
         protocol_version_minor=1,

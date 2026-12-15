@@ -46,6 +46,16 @@ def _get_production_year() -> str | None:
     return f"({year})"
 
 
+def _paired_hostnames() -> dict:
+    # Host names are remembered by THP pairing. Builds without THP
+    # (xw1: BLE over codec v1) have no such cache, so show bare addresses.
+    if not utils.USE_THP:
+        return {}
+    from trezor.wire.thp import paired_cache
+
+    return {e.mac_addr: e for e in paired_cache.load()}
+
+
 def _find_device(connected_addr: bytes | None, bonds: list[bytes]) -> int | None:
     if connected_addr is None:
         return None
@@ -100,8 +110,6 @@ def _menu_params(
     )
 
     if utils.USE_BLE:
-        from trezor.wire.thp import paired_cache
-
         bonds = ble.get_bonds()
         if __debug__:
             log.debug(__name__, "bonds: %s", bonds)
@@ -110,7 +118,7 @@ def _menu_params(
         connected_idx = _find_device(connected_addr, bonds) if ble_enabled else None
         if __debug__:
             log.debug(__name__, "connected: %s (%s)", connected_addr, connected_idx)
-        hostname_map = {e.mac_addr: e for e in paired_cache.load()}
+        hostname_map = _paired_hostnames()
         paired_devices = [_get_hostinfo(bond, hostname_map) for bond in bonds]
     else:
         # Boards without Bluetooth (e.g. the D002 discovery kit)
@@ -269,7 +277,6 @@ async def handle_DisconnectDevice() -> None:
 
 async def handle_PairDevice() -> None:
     from trezor.ui.layouts import show_warning
-    from trezor.wire.thp import paired_cache
 
     from apps.management.ble.pair_new_device import pair_new_device
 
@@ -285,7 +292,7 @@ async def handle_PairDevice() -> None:
             await interact(layout, "enable_bluetooth")
         ble_enable(True)
 
-    hostname_map = {e.mac_addr: e for e in paired_cache.load()}
+    hostname_map = _paired_hostnames()
     paired_devices = [_get_hostinfo(bond, hostname_map) for bond in ble.get_bonds()]
     if len(paired_devices) < ble.MAX_BONDS:
         await pair_new_device()

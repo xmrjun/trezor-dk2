@@ -58,6 +58,7 @@
 // DISPLAY_UPSCALE_NUM / DISPLAY_UPSCALE_DEN (board header). The UI draws into
 // frame buffer 1; display_refresh() rotates and scales it into frame buffer 0,
 // which is the only buffer scanned by LTDC.
+#define PANEL_UPSCALED 1
 #define PANEL_ROTATED_90 1
 
 // LTDC layer: the rotated, enlarged UI, centered on the panel

@@ -54,6 +54,51 @@
 // Minimum battery voltage that counts as valid data
 #define NPM1300_BATT_VOLTAGE_VALID_MIN (0.5f)
 
+// Battery chemistry. Default is the 3.65 V LiFePO4 cell of Safe 7; boards
+// with a regular 4.2 V Li-Po/Li-ion cell define NPM1300_BATTERY_LIPO_4V2.
+#ifdef NPM1300_BATTERY_LIPO_4V2
+#define NPM1300_CHG_VTERM NPM1300_BCHGVTERM_4V20
+// JEITA warm region (45..60 C): charge only to 4.10 V
+#define NPM1300_CHG_VTERMR NPM1300_BCHGVTERM_4V10
+#define NPM1300_CHG_VTRICKLE NPM1300_BCHGVTRICKLESEL_2V9
+#else
+#define NPM1300_CHG_VTERM NPM1300_BCHGVTERM_3V65
+#define NPM1300_CHG_VTERMR NPM1300_BCHGVTERM_3V60
+#define NPM1300_CHG_VTRICKLE NPM1300_BCHGVTRICKLESEL_2V5
+#endif
+
+// Battery discharge current limit [mA] (268..1340, 3.23 mA steps)
+#ifndef NPM1300_DISCHARGE_LIMIT_MA
+#define NPM1300_DISCHARGE_LIMIT_MA 500
+#endif
+
+// Beta of the battery NTC thermistor (10 kOhm at 25 C)
+#ifndef NPM1300_NTC_BETA
+#define NPM1300_NTC_BETA 3380.0f
+#endif
+
+// Buck regulator that powers the MCU (Safe 7: BUCK1, set to 2.9 V by
+// software). The other buck is left alone.
+#ifndef NPM1300_MAIN_BUCK
+#define NPM1300_MAIN_BUCK 1
+#endif
+
+#if NPM1300_MAIN_BUCK == 1
+#define NPM1300_MAIN_BUCK_NORMVOUT_REG NPM1300_BUCK1NORMVOUT
+#define NPM1300_MAIN_BUCK_NORMVOUT 19  // 2.9 V (1.0 V + n * 0.1 V)
+#define NPM1300_MAIN_BUCK_PWMSET NPM1300_BUCK1PWMSET
+#define NPM1300_MAIN_BUCK_PWMCLR NPM1300_BUCK1PWMCLR
+#elif NPM1300_MAIN_BUCK == 2
+#define NPM1300_MAIN_BUCK_NORMVOUT_REG NPM1300_BUCK2NORMVOUT
+#define NPM1300_MAIN_BUCK_NORMVOUT 23  // 3.3 V (1.0 V + n * 0.1 V)
+#define NPM1300_MAIN_BUCK_PWMSET NPM1300_BUCK2PWMSET
+#define NPM1300_MAIN_BUCK_PWMCLR NPM1300_BUCK2PWMCLR
+#else
+#error "NPM1300_MAIN_BUCK must be 1 or 2"
+#endif
+// BUCKSWCTRLSEL / BUCKCTRL0 bit of the main buck (bit 0 = BUCK1, 1 = BUCK2)
+#define NPM1300_MAIN_BUCK_BIT (1 << (NPM1300_MAIN_BUCK - 1))
+
 // NPM1300 FSM states
 typedef enum {
   NPM1300_STATE_IDLE = 0,
@@ -270,8 +315,10 @@ static bool npm1300_initialize(i2c_bus_t* bus, uint16_t i_charge,
       // NOTE: NPM1300 ERRATA #27
       // this settings adds 900uA on VBAT in case the BUCK1NORMVOUT selected
       // the same voltage as it is selected by external resistor.
-      {NPM1300_BUCK1NORMVOUT, 19},  // 2.9V
-      {NPM1300_BUCKSWCTRLSEL, 1},
+      // Applied to the buck that powers the MCU, with the same voltage the
+      // VSET resistor selects (xw1: BUCK2, 3.3 V)
+      {NPM1300_MAIN_BUCK_NORMVOUT_REG, NPM1300_MAIN_BUCK_NORMVOUT},
+      {NPM1300_BUCKSWCTRLSEL, NPM1300_MAIN_BUCK_BIT},
 
       // Buck auto mode, Pull downs disabled
       {NPM1300_BUCKCTRL0, 0},  // Auto mode
@@ -282,9 +329,9 @@ static bool npm1300_initialize(i2c_bus_t* bus, uint16_t i_charge,
       {NPM1300_ADCCONFIG, 0x00},
       {NPM1300_ADCIBATMEASEN, NPM1300_ADCIBATMEASEN_IBATMEASENABLE},
       // Charger settings
-      {NPM1300_BCHGVTERM, NPM1300_BCHGVTERM_3V65},
-      {NPM1300_BCHGVTERMR, NPM1300_BCHGVTERM_3V60},
-      {NPM1300_BCHGVTRICKLESEL, NPM1300_BCHGVTRICKLESEL_2V5},
+      {NPM1300_BCHGVTERM, NPM1300_CHG_VTERM},
+      {NPM1300_BCHGVTERMR, NPM1300_CHG_VTERMR},
+      {NPM1300_BCHGVTRICKLESEL, NPM1300_CHG_VTRICKLE},
       {NPM1300_BCHGITERMSEL, NPM1300_BCHGITERMSEL_SEL10},
       {NPM1300_BCHGISETMSB, bchg_iset >> 1},
       {NPM1300_BCHGISETLSB, bchg_iset & 1},
@@ -372,7 +419,7 @@ bool pmic_init(void) {
   memset(drv, 0, sizeof(npm1300_driver_t));
 
   drv->i_charge = PMIC_CHARGING_LIMIT_DEFAULT;  // mA
-  drv->i_limit = 500;                           // mA  (268mA-1340mA)
+  drv->i_limit = NPM1300_DISCHARGE_LIMIT_MA;    // mA  (268mA-1340mA)
 
   drv->i_charge_set = drv->i_charge;
   drv->i_charge_requested = drv->i_charge;
@@ -702,9 +749,9 @@ static void npm1300_calculate_report(npm1300_driver_t* drv,
       (report->vbat < NPM1300_BATT_VOLTAGE_VALID_MIN);
 
   // Calculate the temperature from the NTC (thermistor).
-  // Beta value for the thermistor is specified as 3380.
+  // Beta value of the thermistor (Safe 7: 3380).
   // The equation is derived from the NPM1300 datasheet.
-  float beta = 3380.0f;
+  float beta = NPM1300_NTC_BETA;
   report->ntc_temp =
       1 / (1 / 298.15f - (1 / beta) * logf(1024.0f / ntc_adc - 1)) - 298.15f +
       25.0f;
@@ -787,17 +834,17 @@ static const i2c_op_t npm1300_ops_charging_limit[] = {
 
 static const i2c_op_t npm1300_ops_buck_auto[] = {
     NPM_WRITE_CONST(NPM1300_BUCKCTRL0, 0),
-    NPM_WRITE_CONST(NPM1300_BUCK1PWMCLR, 1),
+    NPM_WRITE_CONST(NPM1300_MAIN_BUCK_PWMCLR, 1),
 };
 
 static const i2c_op_t npm1300_ops_buck_pwm[] = {
     NPM_WRITE_CONST(NPM1300_BUCKCTRL0, 0),
-    NPM_WRITE_CONST(NPM1300_BUCK1PWMSET, 1),
+    NPM_WRITE_CONST(NPM1300_MAIN_BUCK_PWMSET, 1),
 };
 
 static const i2c_op_t npm1300_ops_buck_pfm[] = {
-    NPM_WRITE_CONST(NPM1300_BUCK1PWMCLR, 1),
-    NPM_WRITE_CONST(NPM1300_BUCKCTRL0, 1),  // Auto mode
+    NPM_WRITE_CONST(NPM1300_MAIN_BUCK_PWMCLR, 1),
+    NPM_WRITE_CONST(NPM1300_BUCKCTRL0, NPM1300_MAIN_BUCK_BIT),
 };
 
 static const i2c_op_t npm1300_ops_enter_shipmode[] = {

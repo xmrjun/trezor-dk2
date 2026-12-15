@@ -151,6 +151,18 @@ static bool display_dsi_init(display_driver_t *drv) {
     goto cleanup;
   }
 
+#ifdef PANEL_DSI_SWAP_LANE_PINS
+  // The board routes every lane with P and N crossed
+  if (HAL_DSI_SetLanePinsConfiguration(&drv->hlcd_dsi, DSI_SWAP_LANE_PINS,
+                                       DSI_CLK_LANE, ENABLE) != HAL_OK ||
+      HAL_DSI_SetLanePinsConfiguration(&drv->hlcd_dsi, DSI_SWAP_LANE_PINS,
+                                       DSI_DATA_LANE0, ENABLE) != HAL_OK ||
+      HAL_DSI_SetLanePinsConfiguration(&drv->hlcd_dsi, DSI_SWAP_LANE_PINS,
+                                       DSI_DATA_LANE1, ENABLE) != HAL_OK) {
+    goto cleanup;
+  }
+#endif
+
   /* Configure the DSI for Video mode */
   drv->DSIVidCfg.VirtualChannelID = 0;
   drv->DSIVidCfg.HSPolarity = DSI_HSYNC_ACTIVE_HIGH;
@@ -242,7 +254,7 @@ static bool display_ltdc_config_layer(LTDC_HandleTypeDef *hltdc,
   LTDC_LayerCfgTypeDef LayerCfg = {0};
 
   /* LTDC layer configuration */
-#ifdef PANEL_ROTATED_90
+#ifdef PANEL_UPSCALED
   LayerCfg.WindowX0 = LCD_X_OFFSET;
   LayerCfg.WindowX1 = LAYER_WIDTH + LCD_X_OFFSET;
   LayerCfg.WindowY0 = LCD_Y_OFFSET;
@@ -261,7 +273,7 @@ static bool display_ltdc_config_layer(LTDC_HandleTypeDef *hltdc,
   LayerCfg.BlendingFactor2 =
       LTDC_BLENDING_FACTOR2_PAxCA; /* Not Used: default value */
   LayerCfg.FBStartAdress = fb_addr;
-#ifdef PANEL_ROTATED_90
+#ifdef PANEL_UPSCALED
   LayerCfg.ImageWidth = LAYER_WIDTH;
   LayerCfg.ImageHeight = LAYER_HEIGHT;
 #else

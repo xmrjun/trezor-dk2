@@ -76,6 +76,17 @@ fn set_panel_stm32u5g9j_dk2(lib: &mut CLibrary) {
     ]);
 }
 
+// KD028VGFID080 (ST7701S, 480x640, 2-lane MIPI DSI) on the xw1 board: the
+// Safe 7 sized UI (380x520) is enlarged on the panel, see the panel header.
+fn set_panel_kd028vgfid080(lib: &mut CLibrary) {
+    lib.add_defines([
+        ("DISPLAY_PANEL_KD028VGFID080", Some("1")),
+        ("USE_RGB_COLORS", Some("1")),
+        ("DISPLAY_RESX", Some("380")),
+        ("DISPLAY_RESY", Some("520")),
+    ]);
+}
+
 fn set_panel_dem240320b1(lib: &mut CLibrary) {
     lib.add_defines([
         ("DISPLAY_PANEL_DEM240320B1", Some("1")),
@@ -150,7 +161,9 @@ fn add_driver_ltdc_dsi(lib: &mut CLibrary) -> Result<()> {
             "display/ltdc_dsi/display_fb.c",
             "display/fb_queue/fb_queue.c",
         ]);
-        if cfg!(feature = "display_panel_stm32u5g9j_dk2") {
+        if cfg!(feature = "display_panel_stm32u5g9j_dk2")
+            || cfg!(feature = "display_panel_kd028vgfid080")
+        {
             lib.add_source("display/ltdc_dsi/display_fb_rgb565.c");
         } else {
             lib.add_source("display/ltdc_dsi/display_fb_rgb888.c");
@@ -167,6 +180,9 @@ fn add_driver_ltdc_dsi(lib: &mut CLibrary) -> Result<()> {
         } else if cfg!(feature = "display_panel_stm32u5g9j_dk2") {
             set_panel_stm32u5g9j_dk2(lib);
             lib.add_source("display/ltdc_dsi/panels/stm32u5g9j-dk2/stm32u5g9j-dk2.c");
+        } else if cfg!(feature = "display_panel_kd028vgfid080") {
+            set_panel_kd028vgfid080(lib);
+            lib.add_source("display/ltdc_dsi/panels/kd028vgfid080/kd028vgfid080.c");
         } else {
             bail_unsupported!();
         }

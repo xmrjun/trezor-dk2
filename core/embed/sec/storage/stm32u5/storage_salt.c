@@ -44,7 +44,8 @@ void storage_salt_get(storage_salt_t* salt) {
   _Static_assert(SECRET_KEY_STORAGE_SALT_SIZE <= sizeof(salt->bytes));
   secbool retval = secret_key_storage_salt(vhdr.fw_type, salt->bytes);
 
-#if PRODUCTION
+#if PRODUCTION || defined(XW_HARDEN)
+  // dk2/xw1 (XW_HARDEN): refuse to run on an all-zero salt
   ensure(retval, "Failed to get storage salt");
 #else
   // In non-production builds, we allow failure to retrieve the storage salt,

@@ -1,0 +1,9 @@
+# Copyright (c) 2024 Nordic Semiconductor ASA
+# SPDX-License-Identifier: Apache-2.0
+
+board:
+  name: xw1_nrf52832
+  full_name: xw1_nrf52832
+  vendor: trezor
+  socs:
+    - name: nrf52832

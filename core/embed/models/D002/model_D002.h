@@ -30,6 +30,9 @@
 #define MODEL_INTERNAL_NAME_QSTR MP_QSTR_D001
 #define MODEL_USB_MANUFACTURER "Trezor DIY"
 #define MODEL_USB_PRODUCT MODEL_FULL_NAME
+// Device code in the BLE advertisement (only boards with [ble], i.e. xw1).
+// 6 is Safe 7 (T3W1), the device xw1 copies pin for pin.
+#define MODEL_BLE_CODE 6
 #define MODEL_HOMESCREEN_MAXSIZE 65536
 
 /*** Discovery uses DEV keys in any build variant ***/

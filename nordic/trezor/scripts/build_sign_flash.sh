@@ -125,7 +125,7 @@ verify_environment() {
     local board="$1"
     local required_major expected_manifest
     case "$board" in
-        t3w1*)   required_major=2; expected_manifest="west-ncs2.9.yml" ;;
+        t3w1*|xw1*) required_major=2; expected_manifest="west-ncs2.9.yml" ;;
         t3t2_dk*) required_major=3; expected_manifest="west.yml" ;;
         *)
             echo "verify: board '$board' has no known SDK pairing; skipping SDK/toolchain check."
@@ -206,6 +206,7 @@ resolve_board() {
     case "$1" in
         t3t2)  echo "t3t2_dk/nrf54ls05b/cpuapp" ;;
         t3w1)  echo "t3w1_revA_nrf52832" ;;
+        xw1)   echo "xw1_nrf52832" ;;
         *)     echo "$1" ;;
     esac
 }
@@ -309,8 +310,15 @@ if [ "$SIGN" -eq 1 ]; then
          ../bootloader/mcuboot/scripts/imgtool.py dumpinfo ./build/$APP_DIR/zephyr/zephyr.prep.bin > ./build/$APP_DIR/zephyr/dump.txt"
 
     HASH=$(python ./scripts/extract_hash.py ./build/$APP_DIR/zephyr/dump.txt)
-    SIGNATURE0=$(hash_signer -d "$HASH" -s0)
-    SIGNATURE1=$(hash_signer -d "$HASH" -s1)
+    if [ -n "$XW_NRF_KEYS" ]; then
+        # dk2/xw1: sign with our own keys (dk2/nrf, private part outside the repo)
+        # instead of the public Trezor dev keys; MCUboot carries our public keys.
+        SIGNATURE0=$(python ../../dk2/nrf/xw_hash_signer.py "$HASH" 0) || fatal "xw signing failed"
+        SIGNATURE1=$(python ../../dk2/nrf/xw_hash_signer.py "$HASH" 1) || fatal "xw signing failed"
+    else
+        SIGNATURE0=$(hash_signer -d "$HASH" -s0)
+        SIGNATURE1=$(hash_signer -d "$HASH" -s1)
+    fi
     echo "Signed hash $HASH, signature0 $SIGNATURE0, signature1 $SIGNATURE1"
 
     run_native \

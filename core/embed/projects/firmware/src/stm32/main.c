@@ -18,6 +18,7 @@
  */
 
 #include <trezor_model.h>
+#include <trezor_bsp.h>  // XW_HARDEN (board header)
 #include <trezor_rtl.h>
 
 #include "py/builtin.h"
@@ -130,7 +131,8 @@ int main_func(uint32_t cmd, void *arg) {
 #endif
 
 #ifdef USE_NRF
-#if PRODUCTION
+#if PRODUCTION || defined(XW_HARDEN)
+  // dk2/xw1 (XW_HARDEN): the nRF must prove it holds our pairing secret
   if (!nrf_authenticate()) {
     error_shutdown("Bluetooth authentication failed");
   }

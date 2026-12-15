@@ -37,7 +37,8 @@ async def unpair(msg: BleUnpair) -> None:
         await ctx.write(Success(message="Erasing..."))
 
     if msg.all:
-        from apps.thp.credential_manager import invalidate_cred_auth_key
+        if utils.USE_THP:
+            from apps.thp.credential_manager import invalidate_cred_auth_key
 
         if ble.is_connected():
             utils.notify_send(utils.NOTIFY_UNPAIR)
@@ -45,7 +46,8 @@ async def unpair(msg: BleUnpair) -> None:
 
         # THP credentials should be invalidated when "Forget all" is handled.
         # Otherwise, the device will not ask for THP confirmation after reconnecting.
-        invalidate_cred_auth_key()
+        if utils.USE_THP:
+            invalidate_cred_auth_key()
         ble.erase_bonds()
     else:
         if msg.addr == ble.connected_addr():

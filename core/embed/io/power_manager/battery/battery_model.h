@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <trezor_bsp.h>
 #include <trezor_types.h>
 
 /**
@@ -27,6 +28,9 @@
  */
 #include "battery_data/hcf343837ncz.h"
 #include "battery_data/jyhpfl333838.h"
+#ifdef BATTERY_MODEL_ZS303450T
+#include "battery_data/zs303450t.h"
+#endif
 
 typedef struct {
   uint8_t num_temp_points;

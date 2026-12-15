@@ -1,0 +1,259 @@
+#ifndef XW1_H_
+#define XW1_H_
+
+// xw1 v0.1: our own wallet board (hw/wallet/xw1). STM32U5G9ZJT6Q (LQFP-144),
+// KD028VGFID080 2.8" 480x640 MIPI DSI panel (ST7701S) with FT5436 touch,
+// nPM1300 PMIC, OPTIGA Trust M, E73 (nRF52832) module.
+//
+// Every function sits on the same MCU pin as on Safe 7 (T3W1 revC, see
+// trezor_t3w1_revC.h), only the backlight driver and the panel differ.
+//
+// In use: display, backlight, touch, OPTIGA, USB, nPM1300 (charging, fuel
+// gauge, power button), nRF/BLE (E73 runs the xw1_nrf52832 build of
+// trezor-ble, SPI CS/MOSI on P0.05/P0.04). Not yet: case-open tamper.
+
+// The MCU runs from 3.3 V (BUCK2)
+#define VDD_3V3 1
+
+// Core supply from the internal SMPS: VLXSMPS (pin 64) -> L2 -> V11 (VDD11
+// pins 14/20/67/142), as on Safe 7. The dk2 kit has no SMPS inductor and
+// stays on the LDO.
+#define USE_SMPS 1
+
+// The UI (380x520) is enlarged by 6/5 to 456x624 on the 480x640 panel
+#define DISPLAY_UPSCALE_NUM 6
+#define DISPLAY_UPSCALE_DEN 5
+
+// Display: reset (shared with the touch controller reset) and power switch
+// (P-MOS, low = on), as on Safe 7
+#define DISPLAY_RESET_PIN GPIO_PIN_2
+#define DISPLAY_RESET_PORT GPIOE
+#define DISPLAY_RESET_CLK_ENA __HAL_RCC_GPIOE_CLK_ENABLE
+#define DISPLAY_PWREN_PIN GPIO_PIN_1
+#define DISPLAY_PWREN_PORT GPIOG
+#define DISPLAY_PWREN_CLK_ENA __HAL_RCC_GPIOG_CLK_ENABLE
+
+// Backlight: SGM3732 CTRL (through 1 kOhm) on PE3 = TIM3_CH1, PWM dimming,
+// high = on. 20 mA LED current at full duty.
+#define BACKLIGHT_PWM_ACTIVE_HIGH 1
+#define BACKLIGHT_PWM_TIM TIM3
+#define BACKLIGHT_PWM_TIM_CLK_EN __HAL_RCC_TIM3_CLK_ENABLE
+#define BACKLIGHT_PWM_TIM_CLK_DIS __HAL_RCC_TIM3_CLK_DISABLE
+#define BACKLIGHT_PWM_TIM_FORCE_RESET __HAL_RCC_TIM3_FORCE_RESET
+#define BACKLIGHT_PWM_TIM_RELEASE_RESET __HAL_RCC_TIM3_RELEASE_RESET
+#define BACKLIGHT_PWM_TIM_AF GPIO_AF2_TIM3
+#define BACKLIGHT_PWM_CHANNELS {TIM_CHANNEL_1}
+#define BACKLIGHT_PWM_PORT GPIOE
+#define BACKLIGHT_PWM_PORT_CLK_EN __HAL_RCC_GPIOE_CLK_ENABLE
+#define BACKLIGHT_PWM_PINS GPIO_PIN_3
+
+// Power button PE5 (pressed = low through BAT54, internal pull-up), the same
+// key also drives the nPM1300 SHPHLD (wakes it from ship mode), as Safe 7.
+#define BTN_POWER_PIN GPIO_PIN_5
+#define BTN_POWER_PORT GPIOE
+#define BTN_POWER_CLK_ENA __HAL_RCC_GPIOE_CLK_ENABLE
+#define BTN_EXTI_INTERRUPT_GPIOSEL EXTI_GPIOE
+#define BTN_EXTI_INTERRUPT_LINE EXTI_LINE_5
+#define BTN_EXTI_INTERRUPT_PIN GPIO_PIN_5
+#define BTN_EXTI_INTERRUPT_NUM EXTI5_IRQn
+#define BTN_EXTI_INTERRUPT_HANDLER EXTI5_IRQHandler
+// Power button PE5 (pressed = low through BAT54, internal pull-up). Held at
+// power-on, the bootloader stays instead of starting the firmware.
+#define BOOTLOADER_BUTTON_PORT GPIOE
+#define BOOTLOADER_BUTTON_PIN GPIO_PIN_5
+#define BOOTLOADER_BUTTON_CLK_ENA __HAL_RCC_GPIOE_CLK_ENABLE
+#define BOOTLOADER_BUTTON_PULL GPIO_PULLUP
+#define BOOTLOADER_BUTTON_PRESSED GPIO_PIN_RESET
+
+#define I2C_COUNT 3
+
+// I2C4: OPTIGA (PD13 SDA, PD12 SCL), as Safe 7
+#define I2C_INSTANCE_0 I2C4
+#define I2C_INSTANCE_0_CLK_EN __HAL_RCC_I2C4_CLK_ENABLE
+#define I2C_INSTANCE_0_CLK_DIS __HAL_RCC_I2C4_CLK_DISABLE
+#define I2C_INSTANCE_0_PIN_AF GPIO_AF4_I2C4
+#define I2C_INSTANCE_0_SDA_PORT GPIOD
+#define I2C_INSTANCE_0_SDA_PIN GPIO_PIN_13
+#define I2C_INSTANCE_0_SDA_CLK_EN __HAL_RCC_GPIOD_CLK_ENABLE
+#define I2C_INSTANCE_0_SCL_PORT GPIOD
+#define I2C_INSTANCE_0_SCL_PIN GPIO_PIN_12
+#define I2C_INSTANCE_0_SCL_CLK_EN __HAL_RCC_GPIOD_CLK_ENABLE
+#define I2C_INSTANCE_0_RESET_REG &RCC->APB1RSTR2
+#define I2C_INSTANCE_0_RESET_BIT RCC_APB1RSTR2_I2C4RST
+#define I2C_INSTANCE_0_EV_IRQHandler I2C4_EV_IRQHandler
+#define I2C_INSTANCE_0_ER_IRQHandler I2C4_ER_IRQHandler
+#define I2C_INSTANCE_0_EV_IRQn I2C4_EV_IRQn
+#define I2C_INSTANCE_0_ER_IRQn I2C4_ER_IRQn
+#define I2C_INSTANCE_0_GUARD_TIME 50  // Optiga requires 50us guard time
+#define I2C_INSTANCE_0_GTZC_PERIPH GTZC_PERIPH_I2C4
+
+// I2C5: touch FT5436 (PD0 SDA, PD1 SCL), as Safe 7
+#define I2C_INSTANCE_1 I2C5
+#define I2C_INSTANCE_1_CLK_EN __HAL_RCC_I2C5_CLK_ENABLE
+#define I2C_INSTANCE_1_CLK_DIS __HAL_RCC_I2C5_CLK_DISABLE
+#define I2C_INSTANCE_1_PIN_AF GPIO_AF4_I2C5
+#define I2C_INSTANCE_1_SDA_PORT GPIOD
+#define I2C_INSTANCE_1_SDA_PIN GPIO_PIN_0
+#define I2C_INSTANCE_1_SDA_CLK_EN __HAL_RCC_GPIOD_CLK_ENABLE
+#define I2C_INSTANCE_1_SCL_PORT GPIOD
+#define I2C_INSTANCE_1_SCL_PIN GPIO_PIN_1
+#define I2C_INSTANCE_1_SCL_CLK_EN __HAL_RCC_GPIOD_CLK_ENABLE
+#define I2C_INSTANCE_1_RESET_REG &RCC->APB1RSTR2
+#define I2C_INSTANCE_1_RESET_BIT RCC_APB1RSTR2_I2C5RST
+#define I2C_INSTANCE_1_EV_IRQHandler I2C5_EV_IRQHandler
+#define I2C_INSTANCE_1_ER_IRQHandler I2C5_ER_IRQHandler
+#define I2C_INSTANCE_1_EV_IRQn I2C5_EV_IRQn
+#define I2C_INSTANCE_1_ER_IRQn I2C5_ER_IRQn
+#define I2C_INSTANCE_1_GUARD_TIME 0
+
+// I2C1: nPM1300 PMIC at 0x6B (PG13 SDA, PG14 SCL), as Safe 7
+#define I2C_INSTANCE_2 I2C1
+#define I2C_INSTANCE_2_CLK_EN __HAL_RCC_I2C1_CLK_ENABLE
+#define I2C_INSTANCE_2_CLK_DIS __HAL_RCC_I2C1_CLK_DISABLE
+#define I2C_INSTANCE_2_PIN_AF GPIO_AF4_I2C1
+#define I2C_INSTANCE_2_SDA_PORT GPIOG
+#define I2C_INSTANCE_2_SDA_PIN GPIO_PIN_13
+#define I2C_INSTANCE_2_SDA_CLK_EN __HAL_RCC_GPIOG_CLK_ENABLE
+#define I2C_INSTANCE_2_SCL_PORT GPIOG
+#define I2C_INSTANCE_2_SCL_PIN GPIO_PIN_14
+#define I2C_INSTANCE_2_SCL_CLK_EN __HAL_RCC_GPIOG_CLK_ENABLE
+#define I2C_INSTANCE_2_RESET_REG &RCC->APB1RSTR1
+#define I2C_INSTANCE_2_RESET_BIT RCC_APB1RSTR1_I2C1RST
+#define I2C_INSTANCE_2_EV_IRQHandler I2C1_EV_IRQHandler
+#define I2C_INSTANCE_2_ER_IRQHandler I2C1_ER_IRQHandler
+#define I2C_INSTANCE_2_EV_IRQn I2C1_EV_IRQn
+#define I2C_INSTANCE_2_ER_IRQn I2C1_ER_IRQn
+#define I2C_INSTANCE_2_GUARD_TIME 0
+
+// nPM1300 PMIC on I2C1 (0x6B), interrupt from its GPIO0 on PH13, as Safe 7.
+// Differences from Safe 7 handled in the npm1300 driver:
+//  - the 3.3 V rail is BUCK2 (set to 3.3 V by the VSET2 resistor); BUCK1 is
+//    off (VSET1 grounded, VOUT1 tied to VSYS) and must never be touched
+//  - the battery is a 4.2 V Li-Po (ZONCELL 303450T, 500 mAh, 10 k NTC)
+//    instead of a 3.65 V LiFePO4
+// No haptic motor: show the logo after 0.5 s so the user knows to release the
+// power button. Entering the bootloader needs a deliberate 5 s hold.
+#define BOOTLOADER_POWER_ON_LOGO 1
+#define BOOTLOADER_ENTRY_HOLD_MS 5000
+
+#define NPM1300_I2C_INSTANCE 2
+#define NPM1300_INT_PIN GPIO_PIN_13
+#define NPM1300_INT_PORT GPIOH
+#define NPM1300_INT_PIN_CLK_ENA __HAL_RCC_GPIOH_CLK_ENABLE
+#define NPM1300_EXTI_INTERRUPT_GPIOSEL EXTI_GPIOH
+#define NPM1300_EXTI_INTERRUPT_LINE EXTI_LINE_13
+#define NPM1300_EXTI_INTERRUPT_NUM EXTI13_IRQn
+#define NPM1300_EXTI_INTERRUPT_HANDLER EXTI13_IRQHandler
+#define NPM1300_MAIN_BUCK 2
+#define NPM1300_BATTERY_LIPO_4V2 1
+#define NPM1300_NTC_BETA 3435.0f
+// The cell allows 250 mA continuous discharge; 270 mA is the nPM1300 minimum
+#define NPM1300_DISCHARGE_LIMIT_MA 270
+#define BATTERY_MODEL_ZS303450T 1
+
+// Touch: FT5436 at 0x38, interrupt on PC3, reset shared with the display
+#define TOUCH_SENSITIVITY 0x40
+#define TOUCH_I2C_INSTANCE 1
+#define TOUCH_INT_PORT GPIOC
+#define TOUCH_INT_PIN GPIO_PIN_3
+#define TOUCH_EXTI_INTERRUPT_GPIOSEL EXTI_GPIOC
+#define TOUCH_EXTI_INTERRUPT_LINE EXTI_LINE_3
+#define TOUCH_EXTI_INTERRUPT_PIN GPIO_PIN_3
+#define TOUCH_EXTI_INTERRUPT_NUM EXTI3_IRQn
+#define TOUCH_EXTI_INTERRUPT_HANDLER EXTI3_IRQHandler
+
+// OPTIGA: reset PD10, power switch PD14 (P-MOS, open drain, low = on), as
+// Safe 7
+#define OPTIGA_I2C_INSTANCE 0
+#define OPTIGA_RST_PORT GPIOD
+#define OPTIGA_RST_PIN GPIO_PIN_10
+#define OPTIGA_RST_CLK_EN __HAL_RCC_GPIOD_CLK_ENABLE
+#define OPTIGA_PWR_PORT GPIOD
+#define OPTIGA_PWR_PIN GPIO_PIN_14
+#define OPTIGA_PWR_CLK_EN __HAL_RCC_GPIOD_CLK_ENABLE
+
+// nRF52832 (E73): SPI1, control lines and USART3 wired exactly as on Safe 7,
+// so the definitions are copied from trezor_t3w1_revC.h unchanged (the
+// RX/RTS/CTS names there do not match the nets, the pins do). The nRF supply
+// switch (PD9, low = on) is bypassed by a 0 ohm link on v0.1: always powered.
+#define NRF_SPI_INSTANCE SPI1
+#define NRF_SPI_CLK_EN __HAL_RCC_SPI1_CLK_ENABLE
+#define NRF_SPI_CLK_DIS __HAL_RCC_SPI1_CLK_DISABLE
+#define NRF_SPI_FORCE_RESET __HAL_RCC_SPI1_FORCE_RESET
+#define NRF_SPI_RELEASE_RESET __HAL_RCC_SPI1_RELEASE_RESET
+#define NRF_SPI_PIN_AF GPIO_AF5_SPI1
+#define NRF_SPI_DMA_RX_REQUEST GPDMA1_REQUEST_SPI1_RX
+#define NRF_SPI_DMA_TX_REQUEST GPDMA1_REQUEST_SPI1_TX
+#define NRF_SPI_INTERRUPT_HANDLER SPI1_IRQHandler
+#define NRF_SPI_IRQN SPI1_IRQn
+#define NRF_SPI_SCK_PORT GPIOA
+#define NRF_SPI_SCK_PIN GPIO_PIN_1
+#define NRF_SPI_SCK_CLK_EN __HAL_RCC_GPIOA_CLK_ENABLE
+#define NRF_SPI_NSS_PORT GPIOA
+#define NRF_SPI_NSS_PIN GPIO_PIN_4
+#define NRF_SPI_NSS_CLK_EN __HAL_RCC_GPIOA_CLK_ENABLE
+#define NRF_SPI_MISO_PORT GPIOA
+#define NRF_SPI_MISO_PIN GPIO_PIN_6
+#define NRF_SPI_MISO_CLK_EN __HAL_RCC_GPIOA_CLK_ENABLE
+#define NRF_SPI_MOSI_PORT GPIOA
+#define NRF_SPI_MOSI_PIN GPIO_PIN_7
+#define NRF_SPI_MOSI_CLK_EN __HAL_RCC_GPIOA_CLK_ENABLE
+#define NRF_OUT_SPI_READY_PIN GPIO_PIN_13
+#define NRF_OUT_SPI_READY_PORT GPIOE
+#define NRF_OUT_SPI_READY_CLK_ENA __HAL_RCC_GPIOE_CLK_ENABLE
+#define NRF_IN_SPI_REQUEST_PIN GPIO_PIN_11
+#define NRF_IN_SPI_REQUEST_PORT GPIOE
+#define NRF_IN_SPI_REQUEST_CLK_ENA __HAL_RCC_GPIOE_CLK_ENABLE
+#define NRF_EXTI_INTERRUPT_GPIOSEL EXTI_GPIOE
+#define NRF_EXTI_INTERRUPT_LINE EXTI_LINE_11
+#define NRF_EXTI_INTERRUPT_PIN GPIO_PIN_11
+#define NRF_EXTI_INTERRUPT_NUM EXTI11_IRQn
+#define NRF_EXTI_INTERRUPT_HANDLER EXTI11_IRQHandler
+
+#define NRF_IN_RESERVED_PIN GPIO_PIN_7
+#define NRF_IN_RESERVED_PORT GPIOE
+#define NRF_IN_RESERVED_CLK_ENA __HAL_RCC_GPIOE_CLK_ENABLE
+#define NRF_OUT_RESET_PIN GPIO_PIN_0
+#define NRF_OUT_RESET_PORT GPIOG
+#define NRF_OUT_RESET_CLK_ENA __HAL_RCC_GPIOG_CLK_ENABLE
+#define NRF_OUT_STAY_IN_BLD_PIN GPIO_PIN_15
+#define NRF_OUT_STAY_IN_BLD_PORT GPIOE
+#define NRF_OUT_STAY_IN_BLD_CLK_ENA __HAL_RCC_GPIOE_CLK_ENABLE
+
+#define NRF_UART_INSTANCE USART3
+#define NRF_UART_CLK_EN __HAL_RCC_USART3_CLK_ENABLE
+#define NRF_UART_CLK_DIS __HAL_RCC_USART3_CLK_DISABLE
+#define NRF_UART_FORCE_RESET __HAL_RCC_USART3_FORCE_RESET
+#define NRF_UART_RELEASE_RESET __HAL_RCC_USART3_RELEASE_RESET
+#define NRF_UART_INTERRUPT_HANDLER USART3_IRQHandler
+#define NRF_UART_IRQN USART3_IRQn
+#define NRF_UART_PIN_AF GPIO_AF7_USART3
+#define NRF_UART_TX_PORT GPIOB
+#define NRF_UART_TX_PIN GPIO_PIN_10
+#define NRF_UART_TX_CLK_EN __HAL_RCC_GPIOB_CLK_ENABLE
+#define NRF_UART_RX_PORT GPIOB
+#define NRF_UART_RX_PIN GPIO_PIN_1
+#define NRF_UART_RX_CLK_EN __HAL_RCC_GPIOB_CLK_ENABLE
+#define NRF_UART_RTS_PORT GPIOD
+#define NRF_UART_RTS_PIN GPIO_PIN_11
+#define NRF_UART_RTS_CLK_EN __HAL_RCC_GPIOD_CLK_ENABLE
+#define NRF_UART_CTS_PORT GPIOA
+#define NRF_UART_CTS_PIN GPIO_PIN_5
+#define NRF_UART_CTS_CLK_EN __HAL_RCC_GPIOA_CLK_ENABLE
+
+// The v0.1 prototype boards were assembled with OPTIGA Trust M Express
+// (SLS32AIA010MK...XTMA3): 0xE140 and 0xF1D0 are locked at the factory,
+// so no shielded connection and the PIN secret lives in 0xF1DB (same as
+// the DK2 shield). Remove once U5 is a standard Trust M V3 (MK...XTMB2),
+// then run prodtest optiga-pair.
+#define OPTIGA_EXPRESS_UNPAIRED 1
+
+// Reversible hardening of the development build (no PRODUCTION here: that
+// would lock RDP Level 2). Turns on: storage salt must come from the secret
+// sector (no silent all-zero salt), nRF authentication at boot (needs
+// prodtest secrets-init + nrf-pair), SYSRESETREQ restricted to secure world.
+// Left out on purpose: OPTIGA metadata lock (irreversible), WRP lock (may make
+// the RDP regression impossible), ITAMP6 (blocks the way back to Level 0).
+#define XW_HARDEN 1
+
+#endif  // XW1_H_

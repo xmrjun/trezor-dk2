@@ -1,0 +1,14 @@
+# XW1 NRF52832 (E73 module) board configuration
+
+# Copyright (c) 2019 Nordic Semiconductor ASA
+# SPDX-License-Identifier: Apache-2.0
+
+if BOARD_XW1_NRF52832
+
+config BOARD
+	default "xw1_nrf52832"
+
+config BT_CTLR
+	default BT
+
+endif # BOARD_XW1_NRF52832

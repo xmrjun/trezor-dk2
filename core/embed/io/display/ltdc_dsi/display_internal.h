@@ -35,6 +35,8 @@
 #include "panels/stm32u5a9j-dk/stm32u5a9j-dk.h"
 #elif defined DISPLAY_PANEL_STM32U5G9J_DK2
 #include "panels/stm32u5g9j-dk2/stm32u5g9j-dk2.h"
+#elif defined DISPLAY_PANEL_KD028VGFID080
+#include "panels/kd028vgfid080/kd028vgfid080.h"
 #endif
 
 #define GAMMA_EXP_DEFAULT 1.0f

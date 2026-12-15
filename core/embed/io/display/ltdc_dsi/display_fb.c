@@ -100,7 +100,7 @@ bool display_get_frame_buffer(display_fb_info_t *fb) {
   return true;
 }
 
-#ifdef PANEL_ROTATED_90
+#if defined(PANEL_UPSCALED) && defined(PANEL_ROTATED_90)
 // Copies the portrait UI frame `src` into the landscape buffer `dst` scanned
 // by LTDC, enlarged by DISPLAY_UPSCALE_NUM / DISPLAY_UPSCALE_DEN (nearest
 // neighbour): layer pixel (lx, ly) shows UI pixel
@@ -128,6 +128,39 @@ static void display_rotate_90(const uint16_t *src, uint16_t *dst) {
     }
   }
 }
+#define display_upscale display_rotate_90
+#elif defined(PANEL_UPSCALED)
+// Copies the UI frame `src` into the buffer `dst` scanned by LTDC, enlarged by
+// DISPLAY_UPSCALE_NUM / DISPLAY_UPSCALE_DEN (nearest neighbour): layer pixel
+// (lx, ly) shows UI pixel (lx * DEN / NUM, ly * DEN / NUM).
+static void display_upscale(const uint16_t *src, uint16_t *dst) {
+  // UI column shown in each layer column
+  static uint16_t src_col[LAYER_WIDTH];
+  static bool src_col_ready = false;
+
+  if (!src_col_ready) {
+    for (int lx = 0; lx < LAYER_WIDTH; lx++) {
+      src_col[lx] = lx * DISPLAY_UPSCALE_DEN / DISPLAY_UPSCALE_NUM;
+    }
+    src_col_ready = true;
+  }
+
+  int prev_sy = -1;
+  for (int ly = 0; ly < LAYER_HEIGHT; ly++) {
+    int sy = ly * DISPLAY_UPSCALE_DEN / DISPLAY_UPSCALE_NUM;
+    uint16_t *d = &dst[ly * LAYER_WIDTH];
+    if (sy == prev_sy) {
+      // Repeated UI row: duplicate the layer row just written
+      memcpy(d, d - LAYER_WIDTH, LAYER_WIDTH * sizeof(uint16_t));
+    } else {
+      const uint16_t *s = &src[sy * FRAME_BUFFER_PIXELS_PER_LINE];
+      for (int lx = 0; lx < LAYER_WIDTH; lx++) {
+        d[lx] = s[src_col[lx]];
+      }
+      prev_sy = sy;
+    }
+  }
+}
 #endif
 
 void display_refresh(void) {
@@ -143,7 +176,7 @@ void display_refresh(void) {
     return;
   }
 
-#ifdef PANEL_ROTATED_90
+#ifdef PANEL_UPSCALED
   // The UI keeps drawing into the same buffer, LTDC always scans buffer 0.
   // The source stays mapped as the active framebuffer (MPU region 5), the
   // destination is mapped by MPU_MODE_FB_COPY (region 6, privileged RW,
@@ -159,7 +192,7 @@ void display_refresh(void) {
   mpu_set_active_fb(src, src_size);
   mpu_set_copy_fb(dst, ALIGNED_PHYSICAL_FRAME_BUFFER_SIZE);
   mpu_mode_t mpu_mode = mpu_reconfig(MPU_MODE_FB_COPY);
-  display_rotate_90((const uint16_t *)src, (uint16_t *)dst);
+  display_upscale((const uint16_t *)src, (uint16_t *)dst);
   mpu_restore(mpu_mode);
   mpu_set_copy_fb(NULL, 0);
   return;

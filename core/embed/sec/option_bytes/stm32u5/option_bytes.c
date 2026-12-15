@@ -274,6 +274,62 @@ void option_bytes_rdp_regression(void) {
   }
 }
 
+static void xw_hex32(char *dst, uint32_t v) {
+  for (int i = 0; i < 8; i++) {
+    dst[i] = "0123456789ABCDEF"[(v >> (28 - 4 * i)) & 0xF];
+  }
+}
+
+// Stops with "RDP <tag> NS=<NSSR> SC=<SECSR> OP=<OPTR>" on screen.
+static void __attribute__((noreturn))
+xw_rdp_fail(char tag, uint32_t nssr, uint32_t secsr) {
+  static char msg[] = "RDP ? NS=........ SC=........ OP=........";
+  msg[4] = tag;
+  xw_hex32(&msg[9], nssr);
+  xw_hex32(&msg[21], secsr);
+  xw_hex32(&msg[33], FLASH->OPTR);
+  error_shutdown(msg);
+}
+
+// Error bits of NSSR/SECSR (BSY, EOP and the read-only lock flags left out)
+#define XW_FLASH_ERR_FLAGS 0x000020FAU
+
+void option_bytes_xw_rdp_regress(void) {
+  if ((FLASH->OPTR & FLASH_OPTR_RDP_Msk) ==
+      (OB_RDP_LEVEL_0 << FLASH_OPTR_RDP_Pos)) {
+    return;  // already Level 0
+  }
+
+  if (flash_unlock_write() != sectrue) {
+    xw_rdp_fail('U', FLASH->NSSR, FLASH->SECSR);
+  }
+  while (FLASH->NSSR & FLASH_NSSR_BSY);
+  FLASH->NSSR = FLASH->NSSR & XW_FLASH_ERR_FLAGS;  // write 1 to clear
+  FLASH->SECSR = FLASH->SECSR & XW_FLASH_ERR_FLAGS;
+  flash_unlock_option_bytes();
+
+  // RDP byte only: 0xAA (Level 0). TZEN and every other bit stay as they are.
+  uint32_t optr = (FLASH->OPTR & ~FLASH_OPTR_RDP_Msk) |
+                  (OB_RDP_LEVEL_0 << FLASH_OPTR_RDP_Pos);
+  FLASH->OPTR = optr;
+  if ((FLASH->OPTR & FLASH_OPTR_RDP_Msk) !=
+      (OB_RDP_LEVEL_0 << FLASH_OPTR_RDP_Pos)) {
+    xw_rdp_fail('W', FLASH->NSSR, FLASH->SECSR);  // write did not stick
+  }
+
+  FLASH->NSCR |= FLASH_NSCR_OPTSTRT;
+  while (FLASH->NSSR & FLASH_NSSR_BSY);
+  uint32_t nssr = FLASH->NSSR;
+  uint32_t secsr = FLASH->SECSR;
+  if (((nssr | secsr) & XW_FLASH_ERR_FLAGS) != 0) {
+    xw_rdp_fail('S', nssr, secsr);  // option byte programming refused
+  }
+
+  FLASH->NSCR |= FLASH_NSCR_OBL_LAUNCH;  // reload: regression + mass erase
+  for (;;) {
+  }
+}
+
 void option_bytes_check_oem_keys(void) {
   ensure(((FLASH->NSSR & FLASH_NSSR_OEM1LOCK) == 0) * sectrue, "OEM1 KEY SET");
   ensure(((FLASH->NSSR & FLASH_NSSR_OEM2LOCK) == 0) * sectrue, "OEM2 KEY SET");

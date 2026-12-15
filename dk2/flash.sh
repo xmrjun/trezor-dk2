@@ -6,7 +6,8 @@
 #                              (keeps the wallet storage and the language pack)
 set -e
 CLI="${STM32_PROGRAMMER_CLI:-/Applications/STMicroelectronics/STM32Cube/STM32CubeProgrammer/STM32CubeProgrammer.app/Contents/Resources/bin/STM32_Programmer_CLI}"
-A="$(dirname "$0")/../core/build/artifacts/D002"
+# ARTIFACTS=<dir> flashes images from another folder (e.g. a saved xw1 build)
+A="${ARTIFACTS:-$(dirname "$0")/../core/build/artifacts/D002}"
 
 if [ "$1" = "firmware" ]; then
   # The bootloader rejects the firmware ("FIRMWARE CORRUPTED") if leftovers of

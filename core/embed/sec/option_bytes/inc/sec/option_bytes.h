@@ -53,4 +53,12 @@ uint8_t option_bytes_rdp_level(void);
  */
 void __attribute__((noreturn)) option_bytes_rdp_regression(void);
 
+/**
+ * @brief xw1: RDP Level 1 -> Level 0 keeping TrustZone on, for the one-off
+ * XW_RDP_REGRESS secmon build. Does nothing at Level 0. On any flash error
+ * it stops with the status and option registers in the error message
+ * instead of hanging. On success the whole flash is erased.
+ */
+void option_bytes_xw_rdp_regress(void);
+
 #endif  // SECURE_MODE

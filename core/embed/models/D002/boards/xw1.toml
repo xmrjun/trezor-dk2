@@ -1,0 +1,38 @@
+header = "D002/boards/xw1.h"
+
+[display]
+driver = "io/display_ltdc_dsi"
+panel = "io/display_panel_kd028vgfid080"
+
+[backlight]
+driver = "io/backlight_pwm"
+
+[touch]
+driver = "io/touch_ft3168"
+panel = "io/touch_panel_kd028vgfid080"
+
+[button]
+
+[backup_ram]
+
+[suspend]
+
+[rtc]
+
+[power_manager]
+pmic = "io/pmic_npm1300"
+driver = "io/power_manager_npm1300"
+
+[ble]
+
+[nrf]
+
+[nrf_auth]
+
+[smp]
+
+# Bluetooth wallets (Trezor Suite) talk THP over BLE, so xw1 speaks THP
+# on every interface, like the Safe 7 it copies.
+[thp]
+
+[optiga]

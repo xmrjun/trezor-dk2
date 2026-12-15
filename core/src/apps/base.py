@@ -66,6 +66,17 @@ def _language_version_matches() -> bool:
     return translations.version_matches_firmware(header.version, utils.VERSION)
 
 
+def _features_model() -> tuple[str, str]:
+    # xw1 / D002 (STM32U5G9 port running the Safe 7 firmware and UI) reports
+    # itself to the host as a Safe 7, so Trezor Suite accepts it. Only the
+    # Features message changes; the firmware keeps its own model internally.
+    # (the build folds INTERNAL_MODEL comparisons using the build-time model
+    # name D002; at runtime the value is "D001")
+    if utils.INTERNAL_MODEL == "D002":
+        return ("Safe 7", "T3W1")
+    return (utils.MODEL, utils.INTERNAL_MODEL)
+
+
 def get_features() -> Features:
     import storage.recovery as storage_recovery
     from trezor import translations
@@ -88,8 +99,8 @@ def get_features() -> Features:
         patch_version=v_patch,
         build_version=v_build,
         revision=utils.get_scm_revision(utils.SCM_REVISION_XOR2),
-        model=utils.MODEL,
-        internal_model=utils.INTERNAL_MODEL,
+        model=_features_model()[0],
+        internal_model=_features_model()[1],
         device_id=storage_device.get_device_id(),
         label=storage_device.get_label(),
         pin_protection=config.has_pin(),

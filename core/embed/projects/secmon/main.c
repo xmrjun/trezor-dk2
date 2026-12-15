@@ -100,6 +100,11 @@ void usb_power_init(void) {
 static void drivers_init(void) {
   flash_init();
 
+#ifdef XW_RDP_REGRESS
+  // xw1 one-off build: back to RDP Level 0 (erases the whole flash)
+  option_bytes_xw_rdp_regress();
+#endif
+
   monoctr_init();
 
   parse_boardloader_capabilities();

@@ -135,7 +135,7 @@ static void tz_configure_arm(void) {
   reg_value |= 0x5FAUL << SCB_AIRCR_VECTKEY_Pos;
   // Prioritize secure world interrupts over non-secure world
   reg_value |= SCB_AIRCR_PRIS_Msk;
-#if PRODUCTION
+#if PRODUCTION || defined(XW_HARDEN)
   // Restrict SYSRESETREQ to secure world only.
   // In development builds, this restriction is disabled to allow
   // system resets from non-secure code (e.g., during debugging).

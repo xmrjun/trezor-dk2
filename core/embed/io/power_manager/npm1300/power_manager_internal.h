@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <trezor_bsp.h>
 #include <trezor_types.h>
 
 #include <io/pmic.h>
@@ -31,7 +32,12 @@
 // Power manager thresholds & timings
 #define PM_TIMER_PERIOD_MS 100
 #define PM_SHUTDOWN_TIMEOUT_MS 15000
+#ifdef NPM1300_BATTERY_LIPO_4V2
+// 4.2 V Li-Po: below ~3.4 V the 3.3 V buck has no headroom left
+#define PM_BATTERY_UNDERVOLT_THR_V 3.4f
+#else
 #define PM_BATTERY_UNDERVOLT_THR_V 3.0f
+#endif
 #define PM_BATTERY_CRITICAL_RECOVERY_SOC 0.02f
 #define PM_BATTERY_LOW_THRESHOLD_SOC 15
 #define PM_BATTERY_CHARGING_CURRENT_MAX PMIC_CHARGING_LIMIT_MAX

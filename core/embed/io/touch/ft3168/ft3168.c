@@ -36,6 +36,9 @@
 #ifdef TOUCH_PANEL_LX250A2410A
 #include "panels/lx250a2410a.h"
 #endif
+#ifdef TOUCH_PANEL_KD028VGFID080
+#include "panels/kd028vgfid080.h"
+#endif
 
 #include "../touch_poll.h"
 
@@ -330,6 +333,8 @@ static void ft3168_panel_correction(uint16_t x, uint16_t y, uint16_t* x_new,
                                     uint16_t* y_new) {
 #ifdef TOUCH_PANEL_LX250A2410A
   lx250a2410a_touch_correction(x, y, x_new, y_new);
+#elif defined(TOUCH_PANEL_KD028VGFID080)
+  kd028vgfid080_touch_correction(x, y, x_new, y_new);
 #else
   *x_new = x;
   *y_new = y;
