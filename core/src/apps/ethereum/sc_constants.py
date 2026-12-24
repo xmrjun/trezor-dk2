@@ -9,18 +9,8 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
 
 
-def lookup_known_address(chain_id: int, address: bytes) -> str | None:
-    """Return a human-readable name of a well-known smart contract,
-    or `None` if the address is not known.
-    """
-    for known_chain_id, known_address, name in _known_address_iterator():
-        if chain_id == known_chain_id and address == known_address:
-            return name
-    return None
-
-
-def _known_address_iterator() -> Iterator[tuple[int, bytes, str]]:
-    # NOTE: implementing the `_known_address_iterator` as a generator instead of an if-tree of `return` statements saves flash size (Same trick as in `apps.ethereum.tokens`.)
+def known_address_iterator() -> Iterator[tuple[int, bytes, str]]:
+    # NOTE: implementing the `known_address_iterator` as a generator instead of an if-tree of `return` statements saves flash size (Same trick as in `apps.ethereum.tokens`.)
 
     yield (1, b"\x68\xb3\x46\x58\x33\xfb\x72\xa7\x0e\xcd\xf4\x85\xe0\xe4\xc7\xbd\x86\x65\xfc\x45", "Uniswap V3 Router")
     yield (1, b"\xe5\x92\x42\x7a\x0a\xec\xe9\x2d\xe3\xed\xee\x1f\x18\xe0\x15\x7c\x05\x86\x15\x64", "Uniswap V3 Router")
@@ -61,8 +51,6 @@ def lookup_eip7702_address(chain_id: int, address: bytes) -> str | None:
     if chain_id == 1:
         if address == b"\x5a\x7f\xc1\x13\x97\xe9\xa8\xad\x41\xbf\x10\xbf\x13\xf2\x2b\x0a\x63\xf9\x6f\x6d":
             return "Ambire"
-        if address == b"\x63\xc0\xc1\x9a\x28\x2a\x1b\x52\xb0\x7d\xd5\xa6\x5b\x58\x94\x8a\x07\xda\xe3\x2b":
-            return "MetaMask"
         if address == b"\x4c\xd2\x41\xe8\xd1\x51\x0e\x30\xb2\x07\x63\x97\xaf\xc7\x50\x8a\xe5\x9c\x66\xc9":
             return "Simple7702Account"
         return None
@@ -85,15 +73,11 @@ def lookup_eip7702_address(chain_id: int, address: bytes) -> str | None:
     if chain_id == 100:
         if address == b"\x5a\x7f\xc1\x13\x97\xe9\xa8\xad\x41\xbf\x10\xbf\x13\xf2\x2b\x0a\x63\xf9\x6f\x6d":
             return "Ambire"
-        if address == b"\x63\xc0\xc1\x9a\x28\x2a\x1b\x52\xb0\x7d\xd5\xa6\x5b\x58\x94\x8a\x07\xda\xe3\x2b":
-            return "MetaMask"
         return None
 
     if chain_id == 8453:
         if address == b"\x5a\x7f\xc1\x13\x97\xe9\xa8\xad\x41\xbf\x10\xbf\x13\xf2\x2b\x0a\x63\xf9\x6f\x6d":
             return "Ambire"
-        if address == b"\x63\xc0\xc1\x9a\x28\x2a\x1b\x52\xb0\x7d\xd5\xa6\x5b\x58\x94\x8a\x07\xda\xe3\x2b":
-            return "MetaMask"
         if address == b"\x4c\xd2\x41\xe8\xd1\x51\x0e\x30\xb2\x07\x63\x97\xaf\xc7\x50\x8a\xe5\x9c\x66\xc9":
             return "Simple7702Account"
         return None
@@ -101,8 +85,6 @@ def lookup_eip7702_address(chain_id: int, address: bytes) -> str | None:
     if chain_id == 42161:
         if address == b"\x5a\x7f\xc1\x13\x97\xe9\xa8\xad\x41\xbf\x10\xbf\x13\xf2\x2b\x0a\x63\xf9\x6f\x6d":
             return "Ambire"
-        if address == b"\x63\xc0\xc1\x9a\x28\x2a\x1b\x52\xb0\x7d\xd5\xa6\x5b\x58\x94\x8a\x07\xda\xe3\x2b":
-            return "MetaMask"
         if address == b"\x4c\xd2\x41\xe8\xd1\x51\x0e\x30\xb2\x07\x63\x97\xaf\xc7\x50\x8a\xe5\x9c\x66\xc9":
             return "Simple7702Account"
         return None

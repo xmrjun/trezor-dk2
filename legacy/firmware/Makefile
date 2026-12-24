@@ -17,12 +17,9 @@ CFLAGS += -DSECP256K1_CONTEXT_SIZE=180
 OBJS += field_10x26_arm.o
 endif
 ZKP_CFLAGS = \
-	-DUSE_ASM_ARM \
 	-DUSE_EXTERNAL_ASM \
 	-DUSE_EXTERNAL_DEFAULT_CALLBACKS \
-	-DECMULT_GEN_PREC_BITS=4 \
 	-DECMULT_WINDOW_SIZE=2 \
-	-DENABLE_MODULE_GENERATOR \
 	-DENABLE_MODULE_RECOVERY \
 	-DENABLE_MODULE_SCHNORRSIG \
 	-DENABLE_MODULE_EXTRAKEYS \
@@ -67,8 +64,6 @@ OBJS += ethereum.o
 OBJS += ethereum_definitions.o
 OBJS += ethereum_networks.o
 OBJS += ethereum_tokens.o
-OBJS += nem2.o
-OBJS += nem_mosaics.o
 OBJS += stellar.o
 endif
 
@@ -114,7 +109,6 @@ OBJS += ../vendor/trezor-crypto/sha3.o
 OBJS += ../vendor/trezor-crypto/blake256.o
 OBJS += ../vendor/trezor-crypto/blake2b.o
 OBJS += ../vendor/trezor-crypto/blake2s.o
-OBJS += ../vendor/trezor-crypto/groestl.o
 OBJS += ../vendor/trezor-crypto/hasher.o
 
 OBJS += ../vendor/trezor-crypto/aes/aescrypt.o
@@ -128,8 +122,6 @@ OBJS += ../vendor/trezor-crypto/chacha20poly1305/poly1305-donna.o
 OBJS += ../vendor/trezor-crypto/chacha20poly1305/rfc7539.o
 
 OBJS += ../vendor/trezor-crypto/consteq.o
-
-OBJS += ../vendor/trezor-crypto/nem.o
 
 OBJS += ../vendor/QR-Code-generator/c/qrcodegen.o
 
@@ -152,7 +144,6 @@ ifneq ($(BITCOIN_ONLY),1)
 OBJS += ../vendor/trezor-crypto/cash_addr.o
 OBJS += protob/messages-ethereum.pb.o
 OBJS += protob/messages-definitions.pb.o
-OBJS += protob/messages-nem.pb.o
 OBJS += protob/messages-stellar.pb.o
 endif
 
@@ -175,11 +166,9 @@ CFLAGS += -DUSE_OPTIGA=0
 CFLAGS += -DUSE_TROPIC=0
 ifneq ($(BITCOIN_ONLY),1)
 CFLAGS += -DUSE_ETHEREUM=1
-CFLAGS += -DUSE_NEM=1
 MAKO_RENDER_FLAG =
 else
 CFLAGS += -DUSE_ETHEREUM=0
-CFLAGS += -DUSE_NEM=0
 MAKO_RENDER_FLAG = --bitcoin-only
 endif
 

@@ -35,6 +35,7 @@
 #include <SDL3/SDL_blendmode.h>
 #include <SDL3/SDL_render.h>
 #include <SDL3_image/SDL_image.h>
+#include <limits.h>
 #include <stdlib.h>
 
 #ifdef USE_POWER_MANAGER
@@ -616,6 +617,8 @@ static void display_refresh_internal(void) {
   SDL_RenderPresent(drv->renderer);
 }
 
+#ifdef USE_APPLETS
+
 static void display_refresh_trampoline(uintptr_t arg1, uintptr_t arg2,
                                        uintptr_t arg3) {
   display_refresh_internal();
@@ -632,6 +635,12 @@ void display_refresh(void) {
     systask_yield_to(systask_kernel());
   }
 }
+
+#else
+
+void display_refresh(void) { display_refresh_internal(); }
+
+#endif  // USE_APPLETS
 
 #ifndef DISPLAY_MONO
 
@@ -736,7 +745,7 @@ void display_save(const char *prefix) {
 #endif
 
   static int count;
-  static char filename[256];
+  static char filename[PATH_MAX];
   // take a cropped view of the screen contents
   const SDL_Rect rect = {0, 0, DISPLAY_RESX, DISPLAY_RESY};
   SDL_Surface *crop = SDL_CreateSurface(rect.w, rect.h, drv->buffer->format);
@@ -755,7 +764,10 @@ void display_save(const char *prefix) {
     SDL_DestroySurface(drv->prev_saved);
   }
   // save to png
-  snprintf(filename, sizeof(filename), "%s%08d.png", prefix, count++);
+  int len = snprintf(filename, sizeof(filename), "%s%08d.png", prefix, count++);
+  // A truncated filename would make the screenshots overwrite each other
+  ensure_true(len >= 0 && (size_t)len < sizeof(filename),
+              "Screenshot path too long");
   IMG_SavePNG(crop, filename);
   drv->prev_saved = crop;
 }
@@ -822,6 +834,8 @@ cleanup:
   SDL_SetRenderDrawColor(drv->renderer, 0, 0, 0, 255);
 }
 
+#ifdef USE_APPLETS
+
 static void display_draw_suspend_overlay_trampoline(uintptr_t arg1,
                                                     uintptr_t arg2,
                                                     uintptr_t arg3) {
@@ -840,5 +854,13 @@ void display_draw_suspend_overlay(void) {
     systask_yield_to(systask_kernel());
   }
 }
+
+#else
+
+void display_draw_suspend_overlay(void) {
+  display_draw_suspend_overlay_internal();
+}
+
+#endif  // USE_APPLETS
 
 #endif

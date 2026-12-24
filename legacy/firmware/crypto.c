@@ -375,6 +375,16 @@ uint32_t cryptoMultisigPubkeyCount(const MultisigRedeemScriptType *multisig) {
                                : multisig->pubkeys_count;
 }
 
+bool cryptoMultisigParametersValid(uint32_t m, uint32_t n) {
+  if (m < 1 || m > MAX_MULTISIG_PUBKEY_COUNT) {
+    return false;
+  }
+  if (n < 1 || n > MAX_MULTISIG_PUBKEY_COUNT) {
+    return false;
+  }
+  return m <= n;
+}
+
 static int comparePubkeysLexicographically(const void *first,
                                            const void *second) {
   return memcmp(first, second, 33);
@@ -443,10 +453,7 @@ int cryptoMultisigFingerprint(const MultisigRedeemScriptType *multisig,
                               uint8_t *hash) {
   static const HDNodeType *pubnodes[MAX_MULTISIG_PUBKEY_COUNT];
   const uint32_t n = cryptoMultisigPubkeyCount(multisig);
-  if (n < 1 || n > MAX_MULTISIG_PUBKEY_COUNT) {
-    return 0;
-  }
-  if (multisig->m < 1 || multisig->m > MAX_MULTISIG_PUBKEY_COUNT) {
+  if (!cryptoMultisigParametersValid(multisig->m, n)) {
     return 0;
   }
   for (uint32_t i = 0; i < n; i++) {
@@ -522,23 +529,7 @@ int cryptoIdentityFingerprint(const IdentityType *identity, uint8_t *hash) {
   return 1;
 }
 
-static bool check_cointype(const CoinInfo *coin, uint32_t slip44, bool full) {
-#if BITCOIN_ONLY
-  (void)full;
-#else
-  if (!full) {
-    // Some wallets such as Electron-Cash (BCH) store coins on Bitcoin paths.
-    // We can allow spending these coins from Bitcoin paths if the coin has
-    // implemented strong replay protection via SIGHASH_FORKID. However, we
-    // cannot allow spending any testnet coins from Bitcoin paths, because
-    // otherwise an attacker could trick the user into spending BCH on a Bitcoin
-    // path by signing a seemingly harmless BCH Testnet transaction.
-    if (slip44 == SLIP44_BITCOIN && coin->has_fork_id &&
-        coin->coin_type != SLIP44_TESTNET) {
-      return true;
-    }
-  }
-#endif
+static bool check_cointype(const CoinInfo *coin, uint32_t slip44) {
   return coin->coin_type == slip44;
 }
 
@@ -562,7 +553,7 @@ bool coin_path_check(const CoinInfo *coin, InputScriptType script_type,
   // m / purpose' / coin_type' / account' / change / address_index
   if (address_n[0] == PATH_HARDENED + 44) {
     valid = valid && (address_n_count == 5);
-    valid = valid && check_cointype(coin, address_n[1], full_check);
+    valid = valid && check_cointype(coin, address_n[1]);
     valid = valid && (address_n[2] & PATH_HARDENED);
     valid = valid && ((address_n[2] & PATH_UNHARDEN_MASK) <= PATH_MAX_ACCOUNT);
     valid = valid && (address_n[3] <= PATH_MAX_CHANGE);
@@ -579,7 +570,7 @@ bool coin_path_check(const CoinInfo *coin, InputScriptType script_type,
       // m/45' - BIP45 Copay Abandoned Multisig P2SH
       // m / purpose' / cosigner_index / change / address_index
       // Patterns without a coin_type field must be treated as Bitcoin paths.
-      valid = valid && check_cointype(coin, SLIP44_BITCOIN, false);
+      valid = valid && check_cointype(coin, SLIP44_BITCOIN);
       valid = valid && (address_n[1] <= 100);
       valid = valid && (address_n[2] <= PATH_MAX_CHANGE);
       valid = valid && (address_n[3] <= PATH_MAX_ADDRESS_INDEX);
@@ -587,11 +578,12 @@ bool coin_path_check(const CoinInfo *coin, InputScriptType script_type,
       if ((address_n[1] & PATH_HARDENED) == 0) {
         // Casa proposed "universal multisig" pattern with unhardened parts.
         // m/45'/coin_type/account/change/address_index
-        valid = valid &&
-                check_cointype(coin, address_n[1] | PATH_HARDENED, full_check);
+        valid = valid && check_cointype(coin, address_n[1] | PATH_HARDENED);
         valid = valid && (address_n[2] <= PATH_MAX_ACCOUNT);
         valid = valid && (address_n[3] <= PATH_MAX_CHANGE);
         valid = valid && (address_n[4] <= PATH_MAX_ADDRESS_INDEX);
+      } else {
+        return false;
       }
     } else {
       return false;
@@ -610,8 +602,7 @@ bool coin_path_check(const CoinInfo *coin, InputScriptType script_type,
     // Unchained Capital compatibility pattern.
     // m/45'/coin_type'/account'/[0-1000000]/change/address_index
     // m/45'/coin_type/account/[0-1000000]/change/address_index
-    valid =
-        valid && check_cointype(coin, PATH_HARDENED | address_n[1], full_check);
+    valid = valid && check_cointype(coin, PATH_HARDENED | address_n[1]);
     valid = valid &&
             ((address_n[1] & PATH_HARDENED) == (address_n[2] & PATH_HARDENED));
     valid = valid && ((address_n[2] & PATH_UNHARDEN_MASK) <= PATH_MAX_ACCOUNT);
@@ -631,7 +622,7 @@ bool coin_path_check(const CoinInfo *coin, InputScriptType script_type,
 
   if (address_n[0] == PATH_HARDENED + 48) {
     valid = valid && (address_n_count == 5 || address_n_count == 6);
-    valid = valid && check_cointype(coin, address_n[1], full_check);
+    valid = valid && check_cointype(coin, address_n[1]);
     valid = valid && (address_n[2] & PATH_HARDENED);
     valid = valid && ((address_n[2] & PATH_UNHARDEN_MASK) <= PATH_MAX_ACCOUNT);
     if (address_n_count == 5) {
@@ -681,7 +672,7 @@ bool coin_path_check(const CoinInfo *coin, InputScriptType script_type,
   if (address_n[0] == PATH_HARDENED + 49) {
     valid = valid && coin->has_segwit;
     valid = valid && (address_n_count == 5);
-    valid = valid && check_cointype(coin, address_n[1], full_check);
+    valid = valid && check_cointype(coin, address_n[1]);
     valid = valid && (address_n[2] & PATH_HARDENED);
     valid = valid && ((address_n[2] & PATH_UNHARDEN_MASK) <= PATH_MAX_ACCOUNT);
     valid = valid && (address_n[3] <= PATH_MAX_CHANGE);
@@ -698,7 +689,7 @@ bool coin_path_check(const CoinInfo *coin, InputScriptType script_type,
     valid = valid && coin->has_segwit;
     valid = valid && (coin->bech32_prefix != NULL);
     valid = valid && (address_n_count == 5);
-    valid = valid && check_cointype(coin, address_n[1], full_check);
+    valid = valid && check_cointype(coin, address_n[1]);
     valid = valid && (address_n[2] & PATH_HARDENED);
     valid = valid && ((address_n[2] & PATH_UNHARDEN_MASK) <= PATH_MAX_ACCOUNT);
     valid = valid && (address_n[3] <= PATH_MAX_CHANGE);
@@ -715,7 +706,7 @@ bool coin_path_check(const CoinInfo *coin, InputScriptType script_type,
     valid = valid && coin->has_taproot;
     valid = valid && (coin->bech32_prefix != NULL);
     valid = valid && (address_n_count == 5);
-    valid = valid && check_cointype(coin, address_n[1], full_check);
+    valid = valid && check_cointype(coin, address_n[1]);
     valid = valid && (address_n[2] & PATH_HARDENED);
     valid = valid && ((address_n[2] & PATH_UNHARDEN_MASK) <= PATH_MAX_ACCOUNT);
     valid = valid && (address_n[3] <= PATH_MAX_CHANGE);
@@ -776,8 +767,7 @@ bool coin_path_check(const CoinInfo *coin, InputScriptType script_type,
   // m / 49 / coin_type / account / change / address_index
   if (address_n[0] == 49) {
     valid = valid && (address_n_count == 5);
-    valid =
-        valid && check_cointype(coin, PATH_HARDENED | address_n[1], full_check);
+    valid = valid && check_cointype(coin, PATH_HARDENED | address_n[1]);
     valid = valid && ((address_n[1] & PATH_HARDENED) == 0);
     valid = valid && (address_n[2] <= PATH_MAX_ACCOUNT);
     valid = valid && (address_n[3] <= PATH_MAX_CHANGE);
@@ -795,7 +785,7 @@ bool coin_path_check(const CoinInfo *coin, InputScriptType script_type,
     valid = valid && coin->has_taproot;
     valid = valid && (coin->bech32_prefix != NULL);
     valid = valid && (address_n_count == 6);
-    valid = valid && check_cointype(coin, address_n[1], full_check);
+    valid = valid && check_cointype(coin, address_n[1]);
     valid = valid && (address_n[2] == (PATH_HARDENED | 0));  // Only first acc.
     valid = valid && (address_n[3] == (PATH_HARDENED | 1));  // Only SegWit v1.
     valid = valid && (address_n[4] <= PATH_MAX_CHANGE);
@@ -1089,4 +1079,48 @@ bool descriptor_format(InputScriptType script_type, uint32_t root_fingerprint,
   }
   memzero(dest, dest_size);
   return false;
+}
+
+// Exported xpubs may be broken by a quantum computer, revealing the private
+// key of the node and of its whole subtree.
+bool is_xpub_export_restricted(uint32_t address_n_count,
+                               const uint32_t *address_n) {
+  // Never export xpubs from subtrees which derive symmetric keys or other
+  // quantum-safe secrets from private keys. Hardening is ignored, since it
+  // doesn't protect against a quantum attacker.
+  static const uint32_t denied_purposes[] = {
+      10015,     // SLIP-15: labeling encryption key
+      10016,     // SLIP-16: password manager encryption key
+      83696968,  // BIP-85: derived seeds, keys and passwords
+  };
+  if (address_n_count > 0) {
+    uint32_t purpose = address_n[0] & ~PATH_HARDENED;
+    for (size_t i = 0; i < sizeof(denied_purposes) / sizeof(*denied_purposes);
+         i++) {
+      if (purpose == denied_purposes[i]) {
+        return true;
+      }
+    }
+
+    // Purposes whose depth-1 nodes are exported by third parties despite
+    // being shallower than XPUB_EXPORT_MIN_DEPTH.
+    static const uint32_t allowed_purposes[] = {
+        0,           // trezorlib, HWI, Electrum: root fingerprint
+        1,           // Blockstream Green: main multisig account
+        44,          // BTCPay Server vault: fingerprint, passphrase prompt
+        45,          // Casa, Caravan, Nunchuk: BIP-45 multisig
+        48,          // Nunchuk desktop: fingerprint fallback
+        18241,       // Blockstream Green: multisig registration
+        1195487518,  // Blockstream Green: login
+        1885434739,  // Blockstream Green: client secret
+    };
+    for (size_t i = 0; i < sizeof(allowed_purposes) / sizeof(*allowed_purposes);
+         i++) {
+      if (purpose == allowed_purposes[i]) {
+        return false;
+      }
+    }
+  }
+
+  return address_n_count < XPUB_EXPORT_MIN_DEPTH;
 }

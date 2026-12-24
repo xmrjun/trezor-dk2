@@ -22,6 +22,7 @@
 #include <trezor_model.h>
 #include <trezor_rtl.h>
 
+#include <io/app_arena.h>
 #include <rtl/sizedefs.h>
 #include <sys/applet.h>
 #include <sys/coreapp.h>
@@ -209,6 +210,9 @@ ts_t app_loader_verify_payload(const app_header_t* header, const void* code,
 
   // Check that the heap size is reasonable
   TSH_CHECK(chdr->heap_size < APP_ARENA_RAM_SIZE, TS_ENOMEM);
+
+  // Check that the IPC inbox fits in the heap it is allocated from
+  TSH_CHECK(header->ipc_buffer_size <= chdr->heap_size, TS_EBADMSG);
 
   // Check that the entrypoint is within the RO segment
   TSH_CHECK(chdr->entry_va >= chdr->ro_va, TS_EBADMSG);
@@ -503,16 +507,14 @@ ts_t app_loader_prepare_applet(const app_header_t* header, void* code,
                              RELOC_FLAG_NORMAL | RELOC_FLAG_RW_SEGMENT);
   TSH_CHECK_OK(status);
 
-  // Get entrypoint address
-  void* entrypoint = map_va(&map, chdr->entry_va);
-  TSH_CHECK(entrypoint != NULL, TS_EBADMSG);
+  // Get the app's own entry point address
+  void* applet_main = map_va(&map, chdr->entry_va);
+  TSH_CHECK(applet_main != NULL, TS_EBADMSG);
 
   // Initialize applet privileges
   applet_privileges_t privileges = {0};
 
   applet_init(applet, &privileges, unload_cb);
-
-  applet_set_heap(applet, (void*)map.heap_p_addr, map.heap_size);
 
   applet->layout = (applet_layout_t){
       .code1.start = map.ro_p_addr,
@@ -531,16 +533,30 @@ ts_t app_loader_prepare_applet(const app_header_t* header, void* code,
                          map.rw_p_addr, applet);
   TSH_CHECK(ok, TS_ENOMEM);
 
+  // Copy the launch arguments onto the applet stack
+  const app_args_t args = {
+      .applet_main = applet_main,
+      .heap_ptr = (void*)map.heap_p_addr,
+      .heap_size = map.heap_size,
+      .ipc_buffer_size = header->ipc_buffer_size,
+  };
+  void* args_copy = systask_push_data(&applet->task, &args, sizeof(args));
+  TSH_CHECK(args_copy != NULL, TS_ENOMEM);
+
   // Enable coreapp TLS area swapping
   systask_enable_tls(&applet->task, coreapp_get_tls_area());
 
   systask_enable_watchdog(&applet->task, WATCHDOG_TIMEOUT);
 
-  uint32_t api_getter = (uint32_t)coreapp_get_api_getter();
+  // Start the task in Core's own app entry point, handing it `applet_main`,
+  // rather than jumping into `applet_main` directly. Core then sets up the
+  // app's global allocator and calls `applet_main` itself.
+  void* app_entry = coreapp_get_app_entry();
+  TSH_CHECK(app_entry != NULL, TS_EBADMSG);
 
   // Prepare the applet to run - push exception frame on the stack
-  // with the entrypoint address
-  ok = systask_push_call(&applet->task, entrypoint, api_getter, 0, 0);
+  // with Core's app entry point address and the launch arguments
+  ok = systask_push_call(&applet->task, app_entry, (uint32_t)args_copy, 0, 0);
   TSH_CHECK(ok, TS_ENOMEM);
 
   systask_set_mpu(systask_active());

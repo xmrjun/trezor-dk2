@@ -42,20 +42,21 @@ class CommonPass:
 
     EMPTY_ADDRESS = "mvbu1Gdy8SUjTenqerxUaZyYjmveZvt33q"
 
-    # use "W" since it's the widest character.
-    WWW_LIMIT = 128 * "W"
-    WWW_LIMIT_ADDRESS = "n2bv39bhmi6yUJzC8W1Dz8xzYGbqBMqN2v"
+    # "AD..AD" is used sequence to avoid waiting for same-button timeout.
+    # However we avoid non-stop sequence of events, to avoid `loop._queue` overflow.
+    ADAD_LIMIT = "".join("AD" * 15 + str(i) * 2 for i in range(4))
+    ADAD_LIMIT_ADDRESS = "mskGTtM8g2ZvWzn2S4BBkm223aHTDQ5hJ9"
 
-    WWW_SHORTER = WWW_LIMIT[:-1]
-    WWW_SHORTER_ADDRESS = "mmrU5B11nheuzhErtnKMK8R1EpDJqsfqoS"
+    ADAD_SHORTER = ADAD_LIMIT[:-1]
+    ADAD_SHORTER_ADDRESS = "mvPu4mQYBY5JfPZo4K85oXf1uedyWJKuk7"
 
-    WWW_LONGER = WWW_LIMIT + "W"
+    ADAD_LONGER = ADAD_LIMIT + "W"
 
 
-assert len(CommonPass.WWW_LIMIT) == 128
-assert len(CommonPass.WWW_SHORTER) == 127
-assert len(CommonPass.WWW_LONGER) == 129
-assert CommonPass.WWW_SHORTER_ADDRESS != CommonPass.WWW_LIMIT_ADDRESS
+assert len(CommonPass.ADAD_LIMIT) == 128
+assert len(CommonPass.ADAD_SHORTER) == 127
+assert len(CommonPass.ADAD_LONGER) == 129
+assert CommonPass.ADAD_SHORTER_ADDRESS != CommonPass.ADAD_LIMIT_ADDRESS
 
 
 # Passphrase/Label keyboard layouts
@@ -96,7 +97,7 @@ def get_char_category(char: str) -> KeyboardCategory:
     return KeyboardCategory.Special
 
 
-def go_next(debug: "DebugLink") -> LayoutContent:
+def go_next(debug: DebugLink) -> LayoutContent:
     if debug.layout_type in (LayoutType.Bolt, LayoutType.Eckhart):
         debug.click(debug.screen_buttons.ok())
     elif debug.layout_type is LayoutType.Caesar:
@@ -108,7 +109,7 @@ def go_next(debug: "DebugLink") -> LayoutContent:
     return debug.read_layout()
 
 
-def go_back(debug: "DebugLink", r_middle: bool = False) -> LayoutContent:
+def go_back(debug: DebugLink, r_middle: bool = False) -> LayoutContent:
     if debug.layout_type in (LayoutType.Bolt, LayoutType.Delizia, LayoutType.Eckhart):
         debug.click(debug.screen_buttons.cancel())
     elif debug.layout_type is LayoutType.Caesar:
@@ -122,7 +123,7 @@ def go_back(debug: "DebugLink", r_middle: bool = False) -> LayoutContent:
 
 
 def navigate_to_action_and_press(
-    debug: "DebugLink",
+    debug: DebugLink,
     wanted_action: str,
     all_actions: AllActionsType,
     is_carousel: bool = True,
@@ -163,7 +164,7 @@ def _carousel_steps(current_index: int, wanted_index: int, length: int) -> int:
     return steps_forward if steps_forward <= steps_backward else -steps_backward
 
 
-def unlock_gesture(debug: "DebugLink") -> LayoutContent:
+def unlock_gesture(debug: DebugLink) -> LayoutContent:
     if debug.layout_type in (LayoutType.Bolt, LayoutType.Eckhart):
         debug.click(debug.screen_buttons.ok())
     elif debug.layout_type is LayoutType.Caesar:
@@ -202,7 +203,7 @@ def keyboard_categories(layout_type: LayoutType) -> list[KeyboardCategory]:
         raise ValueError("Wrong layout type")
 
 
-def get_category(debug: "DebugLink") -> KeyboardCategory:
+def get_category(debug: DebugLink) -> KeyboardCategory:
     category = debug.read_layout().find_unique_value_by_key(
         "active_layout", default="", only_type=str
     )
@@ -213,7 +214,7 @@ def get_category(debug: "DebugLink") -> KeyboardCategory:
 
 
 def go_to_category(
-    debug: "DebugLink", category: KeyboardCategory, verify_layout: bool = False
+    debug: DebugLink, category: KeyboardCategory, verify_layout: bool = False
 ) -> None:
     """
     Go to a specific category on the passphrase/label keyboard.
@@ -247,7 +248,7 @@ def go_to_category(
     COORDS_PREV = (0, 0)  # type: ignore
 
 
-def press_char(debug: "DebugLink", char: str) -> None:
+def press_char(debug: DebugLink, char: str) -> None:
     """Press a character on the passphrase/label keyboard."""
     global COORDS_PREV
 
@@ -271,6 +272,6 @@ def press_char(debug: "DebugLink", char: str) -> None:
         debug.click(coords)
 
 
-def delete_char(debug: "DebugLink") -> None:
+def delete_char(debug: DebugLink) -> None:
     """Deletes the last char"""
     debug.click(debug.screen_buttons.pin_passphrase_erase())

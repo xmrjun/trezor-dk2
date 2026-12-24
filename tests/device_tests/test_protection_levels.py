@@ -241,7 +241,7 @@ def test_get_public_key(client: Client):
         )
 
         session = client.get_session()
-        session.call(messages.GetPublicKey(address_n=[]))
+        session.call(messages.GetPublicKey(address_n=parse_path("m/44h/0h/0h")))
 
 
 def test_get_address(client: Client):
@@ -255,6 +255,7 @@ def test_get_address(client: Client):
         _get_test_address(session)
 
 
+@pytest.mark.ble(wipe=True)
 def test_wipe_device(client: Client):
     _assert_protection(client)
     session = client.get_seedless_session()

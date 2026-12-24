@@ -26,6 +26,7 @@
 
 #include <sys/systask.h>
 
+#include "memzero.h"
 #include "smcall_probe.h"
 #include "smcall_verifiers.h"
 
@@ -81,6 +82,20 @@ void boot_image_replace__verified(const boot_image_t *image) {
   }
 
   boot_image_replace(&image_copy);
+  return;
+
+access_violation:
+  apptask_access_violation();
+}
+
+// ---------------------------------------------------------------------
+
+void get_boardloader_version__verified(boardloader_version_t *version) {
+  if (!probe_write_access(version, sizeof(*version))) {
+    goto access_violation;
+  }
+
+  get_boardloader_version(version);
   return;
 
 access_violation:
@@ -163,8 +178,16 @@ optiga_sign_result __wur optiga_sign__verified(
     goto access_violation;
   }
 
-  return optiga_sign(index, digest, digest_size, signature, max_sig_size,
-                     sig_size);
+  // Work on a copy so that the value cannot change while the
+  // implementation uses it.
+  size_t sig_size_copy = 0;
+
+  optiga_sign_result result = optiga_sign(index, digest, digest_size, signature,
+                                          max_sig_size, &sig_size_copy);
+
+  *sig_size = sig_size_copy;
+
+  return result;
 
 access_violation:
   apptask_access_violation();
@@ -277,7 +300,14 @@ secbool mcu_attestation_sign__verified(const uint8_t *challenge,
     goto access_violation;
   }
 
-  return mcu_attestation_sign(challenge, challenge_size, signature);
+  // Sign into a local buffer and copy out only the final signature.
+  uint8_t local_sig[MCU_ATTESTATION_SIG_SIZE];
+  secbool ret = mcu_attestation_sign(challenge, challenge_size, local_sig);
+  if (ret == sectrue) {
+    memcpy(signature, local_sig, sizeof(local_sig));
+  }
+  memzero(local_sig, sizeof(local_sig));
+  return ret;
 
 access_violation:
   apptask_access_violation();
@@ -329,7 +359,20 @@ storage_unlock_result_t storage_unlock__verified(const uint8_t *pin,
     goto access_violation;
   }
 
-  return storage_unlock(pin, pin_len, ext_salt);
+  // `storage_unlock()` reads the PIN more than once and calls the progress
+  // callback in between, so it must work on a copy.
+  uint8_t pin_copy[STORAGE_MAX_PIN_LEN];
+  if (pin != NULL) {
+    if (pin_len > sizeof(pin_copy)) {
+      return UNLOCK_INCORRECT_PIN;
+    }
+    memcpy(pin_copy, pin, pin_len);
+    pin = pin_copy;
+  }
+
+  storage_unlock_result_t result = storage_unlock(pin, pin_len, ext_salt);
+  memzero(pin_copy, sizeof(pin_copy));
+  return result;
 
 access_violation:
   apptask_access_violation();
@@ -348,7 +391,21 @@ storage_pin_change_result_t storage_change_pin__verified(
     goto access_violation;
   }
 
-  return storage_change_pin(newpin, newpin_len, new_ext_salt);
+  // `storage_change_pin()` reads the new PIN more than once and calls the
+  // progress callback in between, so it must work on a copy.
+  uint8_t newpin_copy[STORAGE_MAX_PIN_LEN];
+  if (newpin != NULL) {
+    if (newpin_len > sizeof(newpin_copy)) {
+      return PIN_CHANGE_WRONG_ARGUMENT;
+    }
+    memcpy(newpin_copy, newpin, newpin_len);
+    newpin = newpin_copy;
+  }
+
+  storage_pin_change_result_t result =
+      storage_change_pin(newpin, newpin_len, new_ext_salt);
+  memzero(newpin_copy, sizeof(newpin_copy));
+  return result;
 
 access_violation:
   apptask_access_violation();
@@ -387,8 +444,32 @@ secbool storage_change_wipe_code__verified(const uint8_t *pin, size_t pin_len,
     goto access_violation;
   }
 
-  return storage_change_wipe_code(pin, pin_len, ext_salt, wipe_code,
-                                  wipe_code_len);
+  // `storage_change_wipe_code()` reads the PIN and the wipe code more than
+  // once and calls the progress callback in between, so it must work on
+  // copies.
+  uint8_t pin_copy[STORAGE_MAX_PIN_LEN];
+  uint8_t wipe_code_copy[STORAGE_MAX_PIN_LEN];
+  if (pin != NULL) {
+    if (pin_len > sizeof(pin_copy)) {
+      return secfalse;
+    }
+    memcpy(pin_copy, pin, pin_len);
+    pin = pin_copy;
+  }
+  if (wipe_code != NULL) {
+    if (wipe_code_len > sizeof(wipe_code_copy)) {
+      memzero(pin_copy, sizeof(pin_copy));
+      return secfalse;
+    }
+    memcpy(wipe_code_copy, wipe_code, wipe_code_len);
+    wipe_code = wipe_code_copy;
+  }
+
+  secbool result = storage_change_wipe_code(pin, pin_len, ext_salt, wipe_code,
+                                            wipe_code_len);
+  memzero(pin_copy, sizeof(pin_copy));
+  memzero(wipe_code_copy, sizeof(wipe_code_copy));
+  return result;
 
 access_violation:
   apptask_access_violation();
@@ -406,7 +487,15 @@ secbool storage_get__verified(const uint16_t key, void *val,
     goto access_violation;
   }
 
-  return storage_get(key, val, max_len, len);
+  // Work on a copy so that the value cannot change while the
+  // implementation uses it.
+  uint16_t len_copy = 0;
+
+  secbool result = storage_get(key, val, max_len, &len_copy);
+
+  *len = len_copy;
+
+  return result;
 
 access_violation:
   apptask_access_violation();
@@ -432,7 +521,15 @@ secbool storage_next_counter__verified(const uint16_t key, uint32_t *count) {
     goto access_violation;
   }
 
-  return storage_next_counter(key, count);
+  // Work on a copy so that the value cannot change while the
+  // implementation uses it.
+  uint32_t count_copy = 0;
+
+  secbool result = storage_next_counter(key, &count_copy);
+
+  *count = count_copy;
+
+  return result;
 
 access_violation:
   apptask_access_violation();
@@ -469,8 +566,8 @@ access_violation:
 
 // ---------------------------------------------------------------------
 
-int firmware_hash_start__verified(const uint8_t *challenge,
-                                  size_t challenge_len) {
+ts_t firmware_hash_start__verified(const uint8_t *challenge,
+                                   size_t challenge_len) {
   // challenge is optional, so we allow NULL with size 0
   if (!probe_read_access_opt(challenge, challenge_len)) {
     goto access_violation;
@@ -480,22 +577,27 @@ int firmware_hash_start__verified(const uint8_t *challenge,
 
 access_violation:
   apptask_access_violation();
-  return -1;
+  return TS_EACCES;
 }
 
-int firmware_hash_continue__verified(uint8_t *hash, size_t hash_len) {
-  if (!probe_write_access(hash, hash_len)) {
+ts_t firmware_hash_continue__verified(firmware_hash_t *hash,
+                                      int32_t *progress) {
+  if (!probe_write_access(hash, sizeof(firmware_hash_t))) {
     goto access_violation;
   }
 
-  return firmware_hash_continue(hash, hash_len);
+  if (!probe_write_access(progress, sizeof(*progress))) {
+    goto access_violation;
+  }
+
+  return firmware_hash_continue(hash, progress);
 
 access_violation:
   apptask_access_violation();
-  return -1;
+  return TS_EACCES;
 }
 
-secbool firmware_get_vendor__verified(char *buff, size_t buff_size) {
+ts_t firmware_get_vendor__verified(char *buff, size_t buff_size) {
   if (!probe_write_access(buff, buff_size)) {
     goto access_violation;
   }
@@ -504,7 +606,7 @@ secbool firmware_get_vendor__verified(char *buff, size_t buff_size) {
 
 access_violation:
   apptask_access_violation();
-  return secfalse;
+  return TS_EACCES;
 }
 
 // ---------------------------------------------------------------------
@@ -560,7 +662,16 @@ bool tropic_data_read__verified(uint16_t udata_slot, uint8_t *data,
     goto access_violation;
   }
 
-  return tropic_data_read(udata_slot, data, size);
+  // Work on a copy so that the value cannot change while the
+  // implementation uses it.
+  uint16_t size_copy = 0;
+
+  bool result = tropic_data_read(udata_slot, data, &size_copy);
+
+  *size = size_copy;
+
+  return result;
+
 access_violation:
   apptask_access_violation();
   return false;

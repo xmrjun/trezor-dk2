@@ -21,6 +21,7 @@
 #include <stdint.h>
 #include <string.h>
 #include "bl_data.h"
+#include "buttons.h"
 #include "gettext.h"
 #include "layout.h"
 #include "memory.h"
@@ -102,6 +103,12 @@ static int known_bootloader(int r, const uint8_t *hash) {
              "\x50\x9c\x39\x32\x26\xf0\x07\x4b\x8c\xf6\xad\xed\xb3\xcd\x4d\x55",
              32))
     return 1;  // 1.12.1 shipped with fw 1.12.1
+  if (0 ==
+      memcmp(hash,
+             "\x44\xd0\x88\xbf\x63\x44\x98\xa5\xdd\x66\x3a\x11\x8c\x40\x6d\xc1"
+             "\xe9\x60\xcb\xde\xdc\xf5\x3d\xde\x90\xeb\x25\xb5\x67\x00\xe2\x5c",
+             32))
+    return 1;  // 1.12.2 shipped with fw 1.15.0
   // END AUTO-GENERATED QA BOOTLOADER ENTRIES (bl_check_qa.txt)
   return 0;
 }
@@ -232,8 +239,31 @@ static int known_bootloader(int r, const uint8_t *hash) {
              "\x58\xf5\xda\xde\xe8\x38\x34\x98\x7c\x8b\x04\x9c\x49\xd1\xed\xd0",
              32))
     return 1;  // 1.12.1 shipped with fw 1.12.1
+  if (0 ==
+      memcmp(hash,
+             "\x82\x76\x73\x12\x1b\xcd\x7d\xaa\x07\x4f\x2d\xbe\x2b\xb5\x69\x40"
+             "\x0c\x8b\x1d\x39\x81\x16\xc4\x4c\xf5\xe6\x87\xc2\x3c\xd5\xf0\x09",
+             32))
+    return 1;  // 1.12.2 shipped with fw 1.15.0
   // END AUTO-GENERATED BOOTLOADER ENTRIES (bl_check.txt)
   return 0;
+}
+#endif
+
+#if PRODUCTION || BOOTLOADER_QA
+// Wait until the confirm button is pressed and released. A press that started
+// before the screen was shown does not count. The button GPIOs were set up by
+// the bootloader.
+static void wait_for_confirm(void) {
+  while ((buttonRead() & BTN_PIN_YES) == 0) {
+    delay(100000);
+  }
+  // Record the released state, so that the next release is a new press.
+  buttonUpdate();
+  do {
+    delay(100000);
+    buttonUpdate();
+  } while (!button.YesUp);
 }
 #endif
 
@@ -267,6 +297,14 @@ void check_and_replace_bootloader(bool shutdown_on_replace) {
   // ENABLE THIS AT YOUR OWN RISK
   // ATTEMPTING TO OVERWRITE BOOTLOADER WITH UNSIGNED FIRMWARE MAY BRICK
   // YOUR DEVICE.
+
+  // Let the user check the cable before the boot sectors are erased. A device
+  // that loses power while they are erased is bricked.
+  layoutDialog(&bmp_icon_warning, NULL, _("Update"), NULL,
+               _("Bootloader update"), _("required."),
+               _("Make sure your cable"), _("is securely connected"),
+               _("before continuing."), NULL);
+  wait_for_confirm();
 
   layoutDialog(&bmp_icon_warning, NULL, NULL, NULL, _("Updating bootloader"),
                NULL, NULL, _("DO NOT UNPLUG"), _("YOUR TREZOR!"), NULL);

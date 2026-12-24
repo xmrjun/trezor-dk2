@@ -125,10 +125,10 @@ if __debug__:
     DebugLinkGetPairingInfo = 9011
     DebugLinkPairingInfo = 9012
     DebugLinkSetLogFilter = 9013
-    DebugLinkN1W1Connected = 9014
-    DebugLinkN1W1Write = 9015
-    DebugLinkN1W1Read = 9016
-    DebugLinkN1W1Response = 9017
+    DebugLinkK1N1Connected = 9014
+    DebugLinkK1N1Write = 9015
+    DebugLinkK1N1Read = 9016
+    DebugLinkK1N1Response = 9017
     DebugLinkSetBatteryState = 9018
 if utils.USE_THP:
     ThpCreateNewSession = 1000
@@ -158,18 +158,6 @@ if not utils.BITCOIN_ONLY:
     EthereumSignTypedHash = 470
     EthereumDefinitionRequest = 471
     EthereumDefinitionAck = 472
-    NEMGetAddress = 67
-    NEMAddress = 68
-    NEMSignTx = 69
-    NEMSignedTx = 70
-    NEMDecryptMessage = 75
-    NEMDecryptedMessage = 76
-    TezosGetAddress = 150
-    TezosAddress = 151
-    TezosSignTx = 152
-    TezosSignedTx = 153
-    TezosGetPublicKey = 154
-    TezosPublicKey = 155
     StellarSignTx = 202
     StellarTxOpRequest = 203
     StellarGetAddress = 207
@@ -267,12 +255,6 @@ if not utils.BITCOIN_ONLY:
     MoneroLiveRefreshStepAck = 555
     MoneroLiveRefreshFinalRequest = 556
     MoneroLiveRefreshFinalAck = 557
-    EosGetPublicKey = 600
-    EosPublicKey = 601
-    EosSignTx = 602
-    EosTxActionRequest = 603
-    EosTxActionAck = 604
-    EosSignedTx = 605
     WebAuthnListResidentCredentials = 800
     WebAuthnCredentials = 801
     WebAuthnAddResidentCredential = 802

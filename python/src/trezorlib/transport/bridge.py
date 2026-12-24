@@ -73,7 +73,7 @@ def supports_protocolV2() -> bool:
 
 
 class BridgeHandle:
-    def __init__(self, transport: "BridgeTransport") -> None:
+    def __init__(self, transport: BridgeTransport) -> None:
         self.transport = transport
 
     def read_buf(self, timeout: float | None = None) -> bytes:
@@ -95,7 +95,7 @@ class BridgeHandleModern(BridgeHandle):
 
 
 class BridgeHandleLegacy(BridgeHandle):
-    def __init__(self, transport: "BridgeTransport") -> None:
+    def __init__(self, transport: BridgeTransport) -> None:
         super().__init__(transport)
         self.request: str | None = None
 
@@ -165,7 +165,7 @@ class BridgeTransport(Transport):
     @classmethod
     def enumerate(
         cls, models: t.Iterable[TrezorModel] | None = None
-    ) -> t.Iterable["BridgeTransport"]:
+    ) -> t.Iterable[BridgeTransport]:
         try:
             legacy = is_legacy_bridge()
             return [
@@ -194,6 +194,11 @@ class BridgeTransport(Transport):
 
     def read_chunk(self, *, timeout: float | None = None) -> bytes:
         return self.handle.read_buf(timeout=timeout)
+
+    def _discard_stale_packets(self) -> None:
+        # Bridge can't do a harmless timed read: aborting one releases the session
+        # (Bridge v2) or USB-resets the device (Bridge v3).
+        pass
 
     def is_open(self) -> bool:
         return self.session is not None

@@ -78,11 +78,9 @@
 #define OPTIGA_RST_PIN GPIO_PIN_11
 #define OPTIGA_RST_CLK_EN __HAL_RCC_GPIOB_CLK_ENABLE
 
-// Since 2026-11-26 the shield carries a standard OPTIGA Trust M V3
-// (SLS32AIA010MKUSON10XTMA2, certificate "Trust M CA 300", 0xE140 and 0xF1D0
-// in Creation state): shielded connection with the pairing secret written by
-// prodtest optiga-pair, PIN secret in 0xF1D0. The earlier Trust M *Express*
-// (MK...XTMA3) needed OPTIGA_EXPRESS_UNPAIRED instead.
+// This DK2 uses the replacement OPTIGA Trust M V3 B2 shield (XTMB2).
+// Keep the paired channel and the original DK2 PIN object 0xF1D0.
+// XW1 uses a different PIN object despite having the same chip model.
 
 // GT911 control lines (RST is shared with the red user LED LD2)
 #define TOUCH_RST_PORT GPIOD

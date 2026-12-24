@@ -58,6 +58,13 @@ fn embed_bootloader_binary(lib: &mut CLibrary) -> Result<()> {
         ""
     };
 
+    // The two DIY boards share a model ID but require different displays,
+    // touch drivers, power rails and boot buttons even in the bootloader.
+    println!("cargo:rerun-if-env-changed=TREZOR_BOARD_HEADER");
+    let suffix = match (suffix, std::env::var("TREZOR_BOARD_HEADER").as_deref()) {
+        ("_devel", Ok("D002/boards/stm32u5g9j-dk2.h")) => "_dk2_devel",
+        _ => suffix,
+    };
     let bootloader = format!("{model_dir}/bootloaders/bootloader_{model_id}{suffix}.bin");
 
     if cfg!(feature = "boot_ucb") {

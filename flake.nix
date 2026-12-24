@@ -2,8 +2,6 @@
   description = "Trezor Firmware development environment";
 
   inputs = {
-    self.submodules = true;
-
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
@@ -66,6 +64,7 @@
             "rust-src"
             "clippy"
             "rustfmt"
+            "llvm-tools"
           ];
         };
         openocd-stm = pkgs.openocd.overrideAttrs (oldAttrs: {
@@ -105,8 +104,10 @@
               bash
               bloaty # for binsize
               cargo-audit
+              cargo-binutils
               cargo-vet
               check
+              cmake # for nRF build
               curl # for connect tests
               editorconfig-checker
               gcc-arm-embedded-13
@@ -119,6 +120,7 @@
               libjpeg
               libusb1
               llvmPackages.clang
+              ninja # for nRF build
               openssl
               perl
               pkg-config
@@ -146,8 +148,6 @@
               libiconv
             ]
             ++ lib.optionals devTools [
-              cmake
-              ninja
               tio
               shellcheck
               crowdin-cli # for translations, pulls in openjdk
@@ -166,10 +166,11 @@
               # CI hardware tests:
               strace
               usbutils
+              pciutils
             ];
 
             env = rec {
-              LD_LIBRARY_PATH = lib.makeLibraryPath [ libffi libjpeg libusb1 libressl ];
+              LD_LIBRARY_PATH = lib.makeLibraryPath [ libffi libjpeg libusb1 libressl zlib ];
               DYLD_LIBRARY_PATH = LD_LIBRARY_PATH;
 
               # Fix bdist-wheel problem by setting source date epoch to a more recent date

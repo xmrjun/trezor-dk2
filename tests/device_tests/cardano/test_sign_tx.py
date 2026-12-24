@@ -42,8 +42,9 @@ def show_details_input_flow(client: Client):
         SHOW_ALL_BUTTON_POSITION = (143, 167)
         client.debug.click(SHOW_ALL_BUTTON_POSITION)
     elif client.layout_type is LayoutType.Caesar:
-        # Caesar - right button for "Show all"
-        client.debug.press_yes()
+        # Caesar - "Show all" from context menu
+        client.debug.press_left()
+        client.debug.button_actions.navigate_to_menu_item(0)
     elif client.layout_type in (LayoutType.Delizia, LayoutType.Eckhart):
         # Delizia - "Show all" button from context menu
         client.debug.click(client.debug.screen_buttons.menu())
@@ -149,10 +150,21 @@ def call_sign_tx(session: Session, parameters, input_flow=None, chunkify: bool =
         )
         memos = [purchase_memo, refund_memo, text_details_memo]
         nonce = misc.get_nonce(session)
+        change_addresses = [
+            cardano.get_address(
+                session,
+                o[0].address_parameters,
+                protocol_magic=parameters["protocol_magic"],
+                network_id=parameters["network_id"],
+            )
+            for o in outputs
+            if o[0].address_parameters is not None
+        ]
         payment_request = make_payment_request(
             recipient_name="trezor.io",
             slip44=1815,
             outputs=[(o[0].amount, o[0].address) for o in outputs],
+            change_addresses=change_addresses,
             memos=memos,
             nonce=nonce,
         )

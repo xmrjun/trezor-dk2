@@ -148,7 +148,7 @@ async def show_invalid_mnemonic(word_count: int) -> None:
 async def show_identifier_mismatch() -> None:
     await show_recovery_warning(
         "warning_mismatched_share",
-        f"{TR.recovery__share_does_not_match}. {TR.recovery__share_from_another_multi_share_backup}",
+        f"{TR.recovery__share_does_not_match} {TR.recovery__share_from_another_multi_share_backup}",
         button=TR.buttons__try_again,
     )
 
@@ -213,7 +213,7 @@ async def show_dry_run_result(result: bool, is_slip39: bool) -> None:
         )
 
 
-if utils.USE_N1W1:
+if utils.USE_K1N1:
 
     async def choose_method(title: str, description: str) -> BackupMethod:
         import trezorui_api
@@ -222,7 +222,7 @@ if utils.USE_N1W1:
         with trezorui_api.select_word(
             title=title,
             description=description,
-            words=(TR.backup__type_n1w1, TR.backup__type_wordlist, ""),
+            words=(TR.backup__type_k1n1, TR.backup__type_wordlist, ""),
         ) as layout:
             index = await interact(layout, br_name="choose_method")
-        return (BackupMethod.N1W1, BackupMethod.Display)[index]
+        return (BackupMethod.K1N1, BackupMethod.Display)[index]

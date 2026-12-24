@@ -61,7 +61,7 @@ extern "C" fn new_confirm_action(n_args: usize, args: *const Obj, kwargs: *mut M
             .unwrap_or_else(|_| Obj::const_none())
             .try_into_option()?;
         let hold: bool = kwargs.get_or(Qstr::MP_QSTR_hold, false)?;
-        let hold_danger: bool = kwargs.get_or(Qstr::MP_QSTR_hold_danger, false)?;
+        let danger: bool = kwargs.get_or(Qstr::MP_QSTR_danger, false)?;
         let reverse: bool = kwargs.get_or(Qstr::MP_QSTR_reverse, false)?;
         let prompt_screen: bool = kwargs.get_or(Qstr::MP_QSTR_prompt_screen, false)?;
         let prompt_title: Option<TString> = kwargs
@@ -79,7 +79,7 @@ extern "C" fn new_confirm_action(n_args: usize, args: *const Obj, kwargs: *mut M
             cancel,
             verb_cancel,
             hold,
-            hold_danger,
+            danger,
             reverse,
             prompt_screen,
             prompt_title,
@@ -218,6 +218,7 @@ extern "C" fn new_confirm_value_intro(n_args: usize, args: *const Obj, kwargs: *
             .try_into_option()?;
         let hold: bool = kwargs.get_or(Qstr::MP_QSTR_hold, false)?;
         let chunkify: bool = kwargs.get_or(Qstr::MP_QSTR_chunkify, false)?;
+        let external_menu: bool = kwargs.get_or(Qstr::MP_QSTR_external_menu, false)?;
 
         let layout_obj = ModelUI::confirm_value_intro(
             title,
@@ -228,6 +229,7 @@ extern "C" fn new_confirm_value_intro(n_args: usize, args: *const Obj, kwargs: *
             verb_view_all,
             hold,
             chunkify,
+            external_menu,
         )?;
         Ok(layout_obj.into())
     };
@@ -276,21 +278,6 @@ extern "C" fn new_confirm_fido(n_args: usize, args: *const Obj, kwargs: *mut Map
     };
     #[cfg(not(feature = "universal_fw"))]
     let block = |_args: &[Obj], _kwargs: &Map| Err(Error::NotImplementedError);
-    unsafe { util::try_with_args_and_kwargs(n_args, args, kwargs, block) }
-}
-
-extern "C" fn new_confirm_firmware_update(
-    n_args: usize,
-    args: *const Obj,
-    kwargs: *mut Map,
-) -> Obj {
-    let block = move |_args: &[Obj], kwargs: &Map| {
-        let description: TString = kwargs.get(Qstr::MP_QSTR_description)?.try_into()?;
-        let fingerprint: TString = kwargs.get(Qstr::MP_QSTR_fingerprint)?.try_into()?;
-
-        let layout = ModelUI::confirm_firmware_update(description, fingerprint)?;
-        Ok(LayoutObj::new_root(layout)?.into())
-    };
     unsafe { util::try_with_args_and_kwargs(n_args, args, kwargs, block) }
 }
 
@@ -1470,13 +1457,14 @@ pub static mp_module_trezorui_api: Module = obj_module! {
     ///     cancel: bool = True,
     ///     verb_cancel: str | None = None,
     ///     hold: bool = False,
-    ///     hold_danger: bool = False,
+    ///     danger: bool = False,  # unused on caesar
     ///     reverse: bool = False,
     ///     prompt_screen: bool = False,
     ///     prompt_title: str | None = None,
     ///     external_menu: bool = False,
     /// ) -> LayoutContext[UiResult]:
-    ///     """Confirm action."""
+    ///     """Confirm action. Delizia: with an external menu and no text, only the hold prompt
+    ///     is shown."""
     Qstr::MP_QSTR_confirm_action => obj_fn_kw!(0, new_confirm_action).as_obj(),
 
     /// def confirm_address(
@@ -1540,6 +1528,7 @@ pub static mp_module_trezorui_api: Module = obj_module! {
     ///     hold: bool = False,
     ///     chunkify: bool = False,
     ///     verb_view_all: str | None = None,
+    ///     external_menu: bool = False,
     /// ) -> LayoutContext[UiResult]:
     ///     """Similar to `confirm_value`, but only the first page is shown.
     ///     This function is intended as a building block for a higher level `confirm_blob`
@@ -1578,14 +1567,6 @@ pub static mp_module_trezorui_api: Module = obj_module! {
     ///     Returns page index in case of confirmation and CANCELLED otherwise.
     ///     """
     Qstr::MP_QSTR_confirm_fido => obj_fn_kw!(0, new_confirm_fido).as_obj(),
-
-    /// def confirm_firmware_update(
-    ///     *,
-    ///     description: str,
-    ///     fingerprint: str,
-    /// ) -> LayoutContext[UiResult]:
-    ///     """Ask whether to update firmware, optionally show fingerprint."""
-    Qstr::MP_QSTR_confirm_firmware_update => obj_fn_kw!(0, new_confirm_firmware_update).as_obj(),
 
     /// def confirm_homescreen(
     ///     *,
@@ -1662,9 +1643,10 @@ pub static mp_module_trezorui_api: Module = obj_module! {
     ///     """Confirm summary of a transaction.
     ///
     ///     account_items and extra_items need to be:
-    ///      * a list (on Eckhart and Caesar)
+    ///      * a list (on Eckhart)
     ///      * an iterable (on Delizia)
     ///      * None / non-None on Bolt
+    ///      * None on Caesar (shown in the external menu instead)
     ///
     ///     TODO: get rid of account_items and extra_items for consistency!
     ///     """

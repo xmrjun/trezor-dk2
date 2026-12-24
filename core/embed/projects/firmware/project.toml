@@ -43,15 +43,15 @@ uses = [
 
     # Legacy coin support
     "decred",
-    "eos",
-    "nem",
 ]
 
 # ELF sections to be included in the final binary.
 # The order of sections is important.
 elf_sections = [".vendorheader", ".header", ".flash", ".data"]
 
-# STM32F4: firmware spans two non-contiguous flash banks (bank2 starts at 0x08100000)
+# STM32F4: firmware spans two non-contiguous flash areas. The image is the
+# bootloader's upload format: part 1 padded to FIRMWARE_P1_MAXSIZE, followed by
+# part 2, which belongs at FIRMWARE_P2_START (0x08120000), not 0x08100000.
 split_pad_to         = "0x08100000"
 split_part2_sections = [".flash2"]
 
@@ -73,7 +73,7 @@ log-level                     = { off = ["sys/log_max_off"], error = ["sys/log_m
 log-stack-usage               = { true = ["log_stack_usage"] }
 mem-perf                      = { true = ["memperf"] }
 miniscript                    = { true = ["miniscript"] }
-n1w1                          = { true = ["n1w1"] }  # TODO: move back to `uses` section (after stabilization)
+k1n1                          = { true = ["k1n1"] }  # TODO: move back to `uses` section (after stabilization)
 perf-overlay                  = { true = ["ui_performance_overlay"] }
 production                    = { true = ["production"], false = ["dev_keys"] }
 pyopt                         = { true = ["pyopt"], false = ["debug", "optiga_testing", "ui_debug_overlay"] }

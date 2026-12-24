@@ -534,7 +534,7 @@ impl DeviceMenuScreen {
         // switched off and back on, only restarted.
         #[cfg(feature = "button")]
         items.add(MenuItem::return_msg(
-            TR::buttons__turn_off.into(),
+            TR::menu__turn_off.into(),
             DeviceMenuMsg::TurnOff,
         ));
         items.add(MenuItem::return_msg(
@@ -652,7 +652,7 @@ impl DeviceMenuScreen {
 
         if check_backup {
             items.add(MenuItem::return_msg(
-                TR::reset__check_backup_title.into(),
+                TR::recovery__title_dry_run.into(),
                 DeviceMenuMsg::CheckBackup,
             ));
         }

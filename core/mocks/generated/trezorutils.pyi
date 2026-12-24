@@ -155,6 +155,8 @@ if __debug__:
     def get_gc_info() -> dict[str, int]:
         """
         Get GC heap stats, updated by `update_gc_info`.
+        `used_{min,max}` are measured after each collection (since
+        the last call), so they exclude garbage freed by that collection.
         """
 if __debug__:
     def update_gc_info() -> None:
@@ -290,8 +292,8 @@ USE_TELEMETRY: bool
 """Whether a telemetry is supported."""
 USE_MINISCRIPT: bool
 """Whether Miniscript is supported."""
-USE_N1W1: bool
-"""Whether N1W1 is supported."""
+USE_K1N1: bool
+"""Whether K1N1 is supported."""
 USE_AES_GCM: bool
 """Whether the AES-GCM is supported."""
 USE_WARD: bool

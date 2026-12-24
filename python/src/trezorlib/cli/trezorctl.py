@@ -24,7 +24,7 @@ import logging
 import os
 import time
 from pathlib import Path
-from typing import Any, Callable, Optional, TypeVar, cast
+from typing import Any, Callable, TypeVar, cast
 
 import click
 
@@ -46,20 +46,17 @@ from . import (
     crypto,
     debug,
     device,
-    eos,
     ethereum,
     evolu,
     fido,
     firmware,
     monero,
-    nem,
     nostr,
     ripple,
     settings,
     solana,
     stellar,
     telemetry,
-    tezos,
     tron,
     with_client,
 )
@@ -89,7 +86,6 @@ COMMAND_ALIASES = {
     "xmr": monero.cli,
     "xrp": ripple.cli,
     "xlm": stellar.cli,
-    "xtz": tezos.cli,
     "trx": tron.cli,
     # firmware aliases:
     "fw": firmware.cli,
@@ -110,7 +106,7 @@ class TrezorctlGroup(AliasedGroup):
     subcommand of "ethereum" group.
     """
 
-    def get_command(self, ctx: click.Context, cmd_name: str) -> Optional[click.Command]:
+    def get_command(self, ctx: click.Context, cmd_name: str) -> click.Command | None:
         cmd = super().get_command(ctx, cmd_name)
         if cmd:
             return cmd
@@ -433,19 +429,16 @@ cli.add_command(btc.cli)
 cli.add_command(cardano.cli)
 cli.add_command(crypto.cli)
 cli.add_command(device.cli)
-cli.add_command(eos.cli)
 cli.add_command(ethereum.cli)
 cli.add_command(evolu.cli)
 cli.add_command(fido.cli)
 cli.add_command(monero.cli)
-cli.add_command(nem.cli)
 cli.add_command(nostr.cli)
 cli.add_command(ripple.cli)
 cli.add_command(settings.cli)
 cli.add_command(solana.cli)
 cli.add_command(stellar.cli)
 cli.add_command(telemetry.cli)
-cli.add_command(tezos.cli)
 cli.add_command(tron.cli)
 
 cli.add_command(firmware.cli)

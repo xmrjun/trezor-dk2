@@ -32,6 +32,11 @@ for p in $parts; do
   if [ "$p" = bootloader ]; then
     # The firmware embeds a bootloader image (installed by PRODUCTION builds only); make it
     # ours instead of the stock one signed with the public development keys.
-    cp ../build/artifacts/D002/bootloader.bin models/D002/bootloaders/bootloader_D002_devel.bin
+    case "$BOARD" in
+      dk2) loader=bootloader_D002_dk2_devel.bin ;;
+      xw1) loader=bootloader_D002_devel.bin ;;
+      *) echo "Unknown DIY board: $BOARD" >&2; exit 1 ;;
+    esac
+    cp ../build/artifacts/D002/bootloader.bin "models/D002/bootloaders/$loader"
   fi
 done

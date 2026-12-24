@@ -79,7 +79,7 @@ layout_delizia = []
 layout_eckhart = []
 micropython = ["dep:upymod"]
 miniscript = []
-n1w1 = []
+k1n1 = ["crypto/noise_xxpsk3"]
 nrf = []
 optiga = []
 pmic = []
@@ -112,7 +112,7 @@ ui_overlay = []
 ui_performance_overlay = []
 universal_fw = []
 usb = []
-ward = ["dep:trezor-ward"]
+ward = ["dep:trezor-ward", "storage"]
 
 # --------------------------------------------------------------------------
 # Unit test configuration
@@ -164,6 +164,7 @@ test = [
     "ui_jpeg",
     "ui_overlay",
     "universal_fw",
+    "ward",
 ]
 
 # --------------------------------------------------------------------------

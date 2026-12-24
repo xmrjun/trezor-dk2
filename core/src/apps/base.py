@@ -72,7 +72,8 @@ def _features_model() -> tuple[str, str]:
     # Features message changes; the firmware keeps its own model internally.
     # (the build folds INTERNAL_MODEL comparisons using the build-time model
     # name D002; at runtime the value is "D001")
-    if utils.INTERNAL_MODEL == "D002":
+    # Keep the USB-only DK2 on its original D002/D001 identity.
+    if utils.INTERNAL_MODEL == "D002" and utils.USE_BLE and utils.USE_THP:
         return ("Safe 7", "T3W1")
     return (utils.MODEL, utils.INTERNAL_MODEL)
 
@@ -144,7 +145,6 @@ def get_features() -> Features:
             Capability.Monero,
             Capability.Ripple,
             Capability.Stellar,
-            Capability.Tezos,
             Capability.Tron,
             Capability.U2F,
             Capability.Shamir,
@@ -153,15 +153,6 @@ def get_features() -> Features:
             Capability.Solana,
             Capability.Translations,
         ]
-
-        # We don't support some currencies on later models (see #2793)
-        if utils.INTERNAL_MODEL == "T2T1":
-            f.capabilities.extend(
-                [
-                    Capability.NEM,
-                    Capability.EOS,
-                ]
-            )
 
     if utils.USE_HAPTIC:
         f.haptic_feedback = storage_device.get_haptic_feedback()
@@ -180,8 +171,8 @@ def get_features() -> Features:
     if utils.USE_NFC:
         f.capabilities.append(Capability.NFC)
 
-    if utils.USE_N1W1:
-        f.capabilities.append(Capability.N1W1)
+    if utils.USE_K1N1:
+        f.capabilities.append(Capability.K1N1)
 
     if utils.USE_MINISCRIPT:
         f.capabilities.append(Capability.Miniscript)

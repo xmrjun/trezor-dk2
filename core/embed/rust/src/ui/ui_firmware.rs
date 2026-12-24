@@ -152,7 +152,7 @@ pub trait FirmwareUI {
         cancel: bool,
         verb_cancel: Option<TString<'static>>,
         hold: bool,
-        hold_danger: bool,
+        danger: bool,
         reverse: bool,
         prompt_screen: bool,
         prompt_title: Option<TString<'static>>,
@@ -207,6 +207,7 @@ pub trait FirmwareUI {
         verb_view_all: Option<TString<'static>>,
         hold: bool,
         chunkify: bool,
+        external_menu: bool, // TODO: will eventually replace the internal menu
     ) -> Result<Gc<LayoutObj>, Error>; // TODO: return LayoutMaybeTrace
 
     fn confirm_homescreen(
@@ -232,11 +233,6 @@ pub trait FirmwareUI {
         app_name: TString<'static>,
         icon: Option<TString<'static>>,
         accounts: Gc<List>, // TODO: replace Gc<List>
-    ) -> Result<impl LayoutMaybeTrace, Error>;
-
-    fn confirm_firmware_update(
-        description: TString<'static>,
-        fingerprint: TString<'static>,
     ) -> Result<impl LayoutMaybeTrace, Error>;
 
     fn confirm_modify_fee(

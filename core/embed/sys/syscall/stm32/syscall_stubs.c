@@ -694,19 +694,19 @@ void rng_fill_buffer_strong(void *buffer, size_t buffer_size) {
 
 #include <sec/fwutils.h>
 
-secbool firmware_get_vendor(char *buff, size_t buff_size) {
-  return syscall_invoke2((uint32_t)buff, buff_size,
-                         SYSCALL_FIRMWARE_GET_VENDOR);
+ts_t firmware_get_vendor(char *buff, size_t buff_size) {
+  return ts_make(
+      syscall_invoke2((uint32_t)buff, buff_size, SYSCALL_FIRMWARE_GET_VENDOR));
 }
 
-int firmware_hash_start(const uint8_t *challenge, size_t challenge_len) {
-  return (int)syscall_invoke2((uint32_t)challenge, challenge_len,
-                              SYSCALL_FIRMWARE_HASH_START);
+ts_t firmware_hash_start(const uint8_t *challenge, size_t challenge_len) {
+  return ts_make(syscall_invoke2((uint32_t)challenge, challenge_len,
+                                 SYSCALL_FIRMWARE_HASH_START));
 }
 
-int firmware_hash_continue(uint8_t *hash, size_t hash_len) {
-  return (int)syscall_invoke2((uint32_t)hash, hash_len,
-                              SYSCALL_FIRMWARE_HASH_CONTINUE);
+ts_t firmware_hash_continue(firmware_hash_t *hash, int32_t *progress) {
+  return ts_make(syscall_invoke2((uint32_t)hash, (uint32_t)progress,
+                                 SYSCALL_FIRMWARE_HASH_CONTINUE));
 }
 
 #ifdef USE_BLE
@@ -1089,11 +1089,6 @@ ts_t app_image_get_pminfo(app_image_handle_t handle,
                           systask_postmortem_t *pminfo) {
   return ts_make(syscall_invoke2((uint32_t)handle, (uint32_t)pminfo,
                                  SYSCALL_APP_IMAGE_GET_PMINFO));
-}
-
-ts_t app_get_heap(void **heap_ptr, size_t *heap_size) {
-  return ts_make(syscall_invoke2((uint32_t)heap_ptr, (uint32_t)heap_size,
-                                 SYSCALL_APP_GET_HEAP));
 }
 
 #endif

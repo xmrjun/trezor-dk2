@@ -100,38 +100,6 @@ def test_bch(session: Session):
 
 
 @pytest.mark.altcoin
-def test_grs(session: Session):
-    assert (
-        btc.get_address(session, "Groestlcoin", parse_path("m/44h/17h/0h/0/0"))
-        == "Fj62rBJi8LvbmWu2jzkaUX1NFXLEqDLoZM"
-    )
-    assert (
-        btc.get_address(session, "Groestlcoin", parse_path("m/44h/17h/0h/1/0"))
-        == "FmRaqvVBRrAp2Umfqx9V1ectZy8gw54QDN"
-    )
-    assert (
-        btc.get_address(session, "Groestlcoin", parse_path("m/44h/17h/0h/1/1"))
-        == "Fmhtxeh7YdCBkyQF7AQG4QnY8y3rJg89di"
-    )
-
-
-@pytest.mark.altcoin
-def test_tgrs(session: Session):
-    assert (
-        btc.get_address(session, "Groestlcoin Testnet", parse_path("m/44h/1h/0h/0/0"))
-        == "mvbu1Gdy8SUjTenqerxUaZyYjmvedc787y"
-    )
-    assert (
-        btc.get_address(session, "Groestlcoin Testnet", parse_path("m/44h/1h/0h/1/0"))
-        == "mm6kLYbGEL1tGe4ZA8xacfgRPdW1LMq8cN"
-    )
-    assert (
-        btc.get_address(session, "Groestlcoin Testnet", parse_path("m/44h/1h/0h/1/1"))
-        == "mjXZwmEi1z1MzveZrKUAo4DBgbdq6ZhGD6"
-    )
-
-
-@pytest.mark.altcoin
 def test_elements(session: Session):
     assert (
         btc.get_address(session, "Elements", parse_path("m/44h/1h/0h/0/0"))
@@ -147,7 +115,7 @@ def test_address_mac(session: Session):
     assert resp.address == "1DyHzbQUoQEsLxJn6M7fMD8Xdt1XvNiwNE"
     assert (
         resp.mac.hex()
-        == "158dd8df21894cc1cb01a33736a50884ecd6d5c2bcc2ffd2398f4d147d19c191"
+        == "b495c70c73cd4604477a03ed117a3dd1623a30f955e0e3865bad13360fd6330d"
     )
 
     resp = btc.get_authenticated_address(
@@ -156,7 +124,7 @@ def test_address_mac(session: Session):
     assert resp.address == "mm6kLYbGEL1tGe4ZA8xacfgRPdW1NLjCbZ"
     assert (
         resp.mac.hex()
-        == "bc555ef1d74814b26a7a2c8039c87414cdd0730027aee8e038ad236ce57875c1"
+        == "41eb6c7f8b49670612dd17d7ec94381cda1ff2dcb006aa7c63f37153903733b2"
     )
 
     # Script type mismatch.
@@ -175,7 +143,7 @@ def test_altcoin_address_mac(session: Session):
     assert resp.address == "LWj6ApswZxay4cJEJES2sGe7fLMLRvvv8h"
     assert (
         resp.mac.hex()
-        == "13ae756e50735626639dcaf037e65d62b152593e9f088f8bbf452a3c148b5ea6"
+        == "4b6c64c61018dccb69b7885a067c9f967019adbbf3acca6dca2a35691825a28c"
     )
 
     resp = btc.get_authenticated_address(
@@ -184,16 +152,7 @@ def test_altcoin_address_mac(session: Session):
     assert resp.address == "bitcoincash:qzc5q87w069lzg7g3gzx0c8dz83mn7l02scej5aluw"
     assert (
         resp.mac.hex()
-        == "d5f54aea2200f50d1a0419d2faae62a82198f27df63ae4eac56d0e625de174f5"
-    )
-
-    resp = btc.get_authenticated_address(
-        session, "Groestlcoin", parse_path("m/44h/17h/0h/1/1")
-    )
-    assert resp.address == "Fmhtxeh7YdCBkyQF7AQG4QnY8y3rJg89di"
-    assert (
-        resp.mac.hex()
-        == "c988b6f968a55b5be918d97f0f672acfd3bdbc91c148bc1a04a0ae4e8753464c"
+        == "ca4c627ba787e1e3830a00c03645a6505320713497140724e5d8c6674d98ad2e"
     )
 
 

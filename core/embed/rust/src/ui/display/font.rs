@@ -1,4 +1,5 @@
 use core::num::Saturating;
+use core::ops::Range;
 
 #[cfg(feature = "translations")]
 use spin::RwLockReadGuard;
@@ -9,6 +10,8 @@ use crate::translations::flash;
 use crate::translations::Translations;
 use crate::ui::constant;
 use crate::ui::geometry::Offset;
+#[cfg(not(feature = "bootloader"))]
+use crate::ui::geometry::{Point, Rect};
 use crate::ui::shape::{Bitmap, BitmapFormat};
 
 #[cfg(feature = "ui_font_kerning")]
@@ -54,6 +57,7 @@ pub struct FontInfo {
     pub max_height: i16,
     pub baseline: i16,
     pub glyph_data: &'static [&'static [u8]],
+    /// Inverted `?`, drawn by the bootloader for chars the font cannot print.
     pub glyph_nonprintable: &'static [u8],
     #[cfg(feature = "ui_font_kerning")]
     pub kernings: Option<&'static KerningTable>,
@@ -165,8 +169,8 @@ impl<'a> Glyph<'a> {
 /// ```
 /// let font = FONT_NORMAL;
 /// font.with_glyph_data(|data| {
-///     let glyph = data.get_glyph('A');
-///     // use glyph...
+///     let repr = data.get_char_repr('A');
+///     // use repr...
 /// });
 /// ```
 pub struct GlyphData {
@@ -176,6 +180,11 @@ pub struct GlyphData {
 }
 
 impl GlyphData {
+    /// Code points in the font's own glyph table, from `' '` at
+    /// `glyph_data[0]` (`ASCII` in `gen_font.py`). Glyphs from its end on come
+    /// from the translations blob.
+    pub const ASCII_GLYPHS: Range<u16> = 0x20..0x7F;
+
     fn new(font: Font) -> Self {
         #[cfg(feature = "translations")]
         let translations_guard = flash::get().ok();
@@ -187,30 +196,38 @@ impl GlyphData {
         }
     }
 
-    pub fn get_glyph(&self, ch: char) -> Glyph<'_> {
+    /// How `ch` is drawn: with its own glyph, or as its [`CodePoint`] if the
+    /// font cannot print it. Code points do not fit in the bootloader's flash,
+    /// so it draws the font's nonprintable glyph instead.
+    pub fn get_char_repr(&self, ch: char) -> CharRepr<'_> {
         let ch = match ch {
             '\u{00a0}' => '\u{0020}',
             c => c,
         };
-        // Glyphs are looked up by 16-bit code point; anything above U+FFFF
-        // must not be truncated onto an unrelated character (e.g. U+24E00
-        // onto U+4E00), so it is shown as non-printable.
-        let gl_data = match u16::try_from(u32::from(ch)) {
-            Ok(codepoint) => self.get_glyph_data(codepoint),
-            Err(_) => self.font.glyph_nonprintable,
-        };
-        Glyph::load(gl_data)
+        match self.get_glyph_data(ch) {
+            Some(gl_data) => CharRepr::Glyph(Glyph::load(gl_data)),
+            #[cfg(feature = "bootloader")]
+            None => CharRepr::Glyph(Glyph::load(self.font.glyph_nonprintable)),
+            #[cfg(not(feature = "bootloader"))]
+            None => CharRepr::CodePoint(CodePoint {
+                data: self,
+                codepoint: u32::from(ch),
+            }),
+        }
     }
 
-    fn get_glyph_data(&self, codepoint: u16) -> &[u8] {
-        if codepoint >= ' ' as u16 && codepoint < 0x7F {
+    /// The font's own glyph for `ch`, if it can print it.
+    fn get_glyph_data(&self, ch: char) -> Option<&[u8]> {
+        let codepoint = u16::try_from(ch).ok()?;
+
+        if Self::ASCII_GLYPHS.contains(&codepoint) {
             // ASCII character
-            let offset = codepoint - ' ' as u16;
-            self.font.glyph_data[offset as usize]
+            let offset = codepoint - Self::ASCII_GLYPHS.start;
+            Some(self.font.glyph_data[offset as usize])
         } else {
             #[cfg(feature = "translations")]
             {
-                if codepoint >= 0x7F {
+                if codepoint >= Self::ASCII_GLYPHS.end {
                     // UTF8 character from embedded blob
                     if let Some(glyph) = self
                         .translations_guard
@@ -220,16 +237,135 @@ impl GlyphData {
                             translations.get_utf8_glyph(codepoint, self.font.translation_blob_idx)
                         })
                     {
-                        return glyph;
+                        return Some(glyph);
                     }
                 }
             }
             #[cfg(feature = "cjk_font")]
             if let Some(glyph) = super::cjk::glyph(codepoint, self.font.height) {
-                return glyph;
+                return Some(glyph);
             }
-            self.font.glyph_nonprintable
+            None
         }
+    }
+}
+
+/// How a single char is drawn.
+pub enum CharRepr<'a> {
+    /// The font's own glyph for the char.
+    Glyph(Glyph<'a>),
+    /// The char's code point, if the font cannot print the char.
+    #[cfg(not(feature = "bootloader"))]
+    CodePoint(CodePoint<'a>),
+}
+
+impl CharRepr<'_> {
+    /// Advance - how much to move the cursor after drawing the char
+    pub fn adv(&self) -> i16 {
+        match self {
+            Self::Glyph(glyph) => glyph.adv,
+            #[cfg(not(feature = "bootloader"))]
+            Self::CodePoint(code_point) => code_point.adv(),
+        }
+    }
+
+    /// Left-side horizontal bearing
+    pub fn bearing_x(&self) -> i16 {
+        match self {
+            Self::Glyph(glyph) => glyph.bearing_x,
+            #[cfg(not(feature = "bootloader"))]
+            Self::CodePoint(_) => CodePoint::MARGIN,
+        }
+    }
+
+    /// Space between the right edge of the char and the left edge of the
+    /// next bounding box.
+    pub fn right_side_bearing(&self) -> i16 {
+        match self {
+            Self::Glyph(glyph) => glyph.right_side_bearing(),
+            #[cfg(not(feature = "bootloader"))]
+            Self::CodePoint(_) => CodePoint::MARGIN,
+        }
+    }
+
+    /// Height of the char above the baseline
+    pub fn ascent(&self) -> i16 {
+        match self {
+            Self::Glyph(glyph) => glyph.bearing_y,
+            #[cfg(not(feature = "bootloader"))]
+            Self::CodePoint(code_point) => code_point.ascent(),
+        }
+    }
+
+    /// Depth of the char below the baseline
+    pub fn descent(&self) -> i16 {
+        match self {
+            Self::Glyph(glyph) => glyph.height - glyph.bearing_y,
+            #[cfg(not(feature = "bootloader"))]
+            Self::CodePoint(code_point) => code_point.descent(),
+        }
+    }
+}
+
+/// A char that the font cannot print, drawn as its code point (`U+XXXX`, at
+/// least four hex digits) on a filled box. No printable char is drawn as a
+/// filled box, so a code point cannot be mistaken for ordinary text. The only
+/// exceptions are the manually trimmed fonts, which draw the chars they lack
+/// as an inverted `?`.
+#[cfg(not(feature = "bootloader"))]
+pub struct CodePoint<'a> {
+    data: &'a GlyphData,
+    codepoint: u32,
+}
+
+#[cfg(not(feature = "bootloader"))]
+impl<'a> CodePoint<'a> {
+    /// Space around the box.
+    const MARGIN: i16 = 1;
+
+    /// Glyphs of `U+XXXX`.
+    pub fn glyphs(&self) -> impl Iterator<Item = Glyph<'a>> {
+        let (data, codepoint) = (self.data, self.codepoint);
+        // TODO: use `codepoint.bit_width()` once we update to Rust 1.97
+        let digits = (u32::BITS - codepoint.leading_zeros()).div_ceil(4).max(4);
+        let hex = (0..digits).rev().map(move |i| {
+            unwrap!(char::from_digit((codepoint >> (4 * i)) & 0xf, 16)).to_ascii_uppercase()
+        });
+        ['U', '+']
+            .into_iter()
+            .chain(hex)
+            .map(move |c| Glyph::load(unwrap!(data.get_glyph_data(c))))
+    }
+
+    /// Space between the box and the glyphs inside it.
+    pub fn padding(&self) -> i16 {
+        (self.data.font.height / 10).max(1)
+    }
+
+    /// The box of the code point drawn at `pos` on the baseline.
+    pub fn frame(&self, pos: Point) -> Rect {
+        Rect::new(
+            Point::new(pos.x + Self::MARGIN, pos.y - self.ascent()),
+            Point::new(pos.x + self.adv() - Self::MARGIN, pos.y + self.descent()),
+        )
+    }
+
+    fn adv(&self) -> i16 {
+        let text_width: i16 = self.glyphs().map(|glyph| glyph.adv).sum();
+        text_width + 2 * (self.padding() + Self::MARGIN)
+    }
+
+    fn ascent(&self) -> i16 {
+        let ascent = self.glyphs().map(|glyph| glyph.bearing_y).max();
+        ascent.unwrap_or(0) + self.padding()
+    }
+
+    fn descent(&self) -> i16 {
+        let descent = self
+            .glyphs()
+            .map(|glyph| glyph.height - glyph.bearing_y)
+            .max();
+        descent.unwrap_or(0).max(0) + self.padding()
     }
 }
 
@@ -276,11 +412,11 @@ impl FontInfo {
             let first = text
                 .chars()
                 .next()
-                .map_or(0, |c| data.get_glyph(c).bearing_x);
+                .map_or(0, |c| data.get_char_repr(c).bearing_x());
             let last = text
                 .chars()
                 .next_back()
-                .map_or(0, |c| data.get_glyph(c).right_side_bearing());
+                .map_or(0, |c| data.get_char_repr(c).right_side_bearing());
             (first, last)
         });
 
@@ -297,9 +433,9 @@ impl FontInfo {
         let (mut ascent, mut descent) = (0, 0);
         self.with_glyph_data(|data| {
             for c in text.chars() {
-                let glyph = data.get_glyph(c);
-                ascent = ascent.max(glyph.bearing_y);
-                descent = descent.max(glyph.height - glyph.bearing_y);
+                let repr = data.get_char_repr(c);
+                ascent = ascent.max(repr.ascent());
+                descent = descent.max(repr.descent());
             }
         });
         ascent + descent
@@ -359,12 +495,12 @@ impl FontInfo {
         }
 
         text.chars().next().map_or(0, |c| {
-            self.with_glyph_data(|data| data.get_glyph(c).bearing_x)
+            self.with_glyph_data(|data| data.get_char_repr(c).bearing_x())
         })
     }
 
     pub fn char_width(&'static self, ch: char) -> i16 {
-        self.with_glyph_data(|data| data.get_glyph(ch).adv)
+        self.with_glyph_data(|data| data.get_char_repr(ch).adv())
     }
 
     pub const fn text_height(&'static self) -> i16 {
@@ -421,8 +557,7 @@ impl FontInfo {
         let mut text_width = 0;
         self.with_glyph_data(|data| {
             for (i, c) in text.char_indices() {
-                let char_width = data.get_glyph(c).adv;
-                let c_width = char_width;
+                let c_width = data.get_char_repr(c).adv();
                 if text_width + c_width > width {
                     // Another character would not fit => split at the previous word boundary
                     return &text[0..prev_word_boundary];
@@ -464,7 +599,7 @@ impl FontInfo {
 
         self.with_glyph_data(|data| {
             for (chars_from_right, c) in text.chars().rev().enumerate() {
-                let char_width = data.get_glyph(c).adv;
+                let char_width = data.get_char_repr(c).adv();
                 if text_width + char_width > width {
                     // Another character cannot be fitted, we're done.
                     return chars_from_right;
@@ -479,9 +614,9 @@ impl FontInfo {
         let (mut ascent, mut descent) = (0, 0);
         self.with_glyph_data(|data| {
             for c in text.chars() {
-                let glyph = data.get_glyph(c);
-                ascent = ascent.max(glyph.bearing_y);
-                descent = descent.max(glyph.height - glyph.bearing_y);
+                let repr = data.get_char_repr(c);
+                ascent = ascent.max(repr.ascent());
+                descent = descent.max(repr.descent());
             }
             (ascent, descent)
         })
@@ -514,7 +649,7 @@ impl GlyphMetrics for Font {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
 
     #[cfg(feature = "ui_font_kerning")]
     mod kerning_table_tests {
@@ -581,13 +716,13 @@ mod tests {
 
     cfg_if::cfg_if! {
         if #[cfg(feature = "layout_bolt")] {
-            use crate::ui::layout_bolt::fonts::FONT_NORMAL as FONT;
+            pub use crate::ui::layout_bolt::fonts::FONT_NORMAL as FONT;
         } else if #[cfg(feature = "layout_caesar")] {
-            use crate::ui::layout_caesar::fonts::FONT_NORMAL as FONT;
+            pub use crate::ui::layout_caesar::fonts::FONT_NORMAL as FONT;
         } else if #[cfg(feature = "layout_delizia")] {
-            use crate::ui::layout_delizia::fonts::FONT_DEMIBOLD as FONT;
+            pub use crate::ui::layout_delizia::fonts::FONT_DEMIBOLD as FONT;
         } else if #[cfg(feature = "layout_eckhart")] {
-            use crate::ui::layout_eckhart::fonts::FONT_SATOSHI_MEDIUM_26 as FONT;
+            pub use crate::ui::layout_eckhart::fonts::FONT_SATOSHI_MEDIUM_26 as FONT;
         } else {
             compile_error!("Non supported layout feature enabled");
         }
@@ -645,5 +780,45 @@ mod tests {
             FONT.longest_prefix_break_words(w_full.saturating_add(500), text),
             text
         );
+    }
+
+    #[test]
+    #[cfg(not(feature = "bootloader"))]
+    fn get_char_repr_unprintable_is_code_point() {
+        use super::{CharRepr, GlyphData};
+
+        fn code_point(data: &GlyphData, ch: char) -> Option<Vec<&[u8]>> {
+            match data.get_char_repr(ch) {
+                CharRepr::Glyph(_) => None,
+                CharRepr::CodePoint(code_point) => {
+                    Some(code_point.glyphs().map(|g| g.data).collect())
+                }
+            }
+        }
+
+        fn glyphs<'a>(data: &'a GlyphData, text: &str) -> Option<Vec<&'a [u8]>> {
+            text.chars()
+                .map(|c| match data.get_char_repr(c) {
+                    CharRepr::Glyph(glyph) => Some(glyph.data),
+                    CharRepr::CodePoint(_) => None,
+                })
+                .collect()
+        }
+
+        // A char the font cannot print is drawn as `U+XXXX` in a box. In
+        // particular, a char outside the BMP (Basic Multilingual Plane) must not
+        // alias the BMP glyph sharing its low 16 bits (e.g. U+10041 rendering as
+        // 'A').
+        FONT.with_glyph_data(|data| {
+            assert_eq!(code_point(data, 'A'), None);
+            assert_eq!(code_point(data, '\t'), glyphs(data, "U+0009"));
+            assert_eq!(code_point(data, '\0'), glyphs(data, "U+0000"));
+            assert_eq!(code_point(data, '\x1f'), glyphs(data, "U+001F"));
+            assert_eq!(code_point(data, '\x20'), None);
+            assert_eq!(code_point(data, '\x7e'), None);
+            assert_eq!(code_point(data, '\x7f'), glyphs(data, "U+007F"));
+            assert_eq!(code_point(data, '\u{10041}'), glyphs(data, "U+10041"));
+            assert_eq!(code_point(data, '\u{10ffff}'), glyphs(data, "U+10FFFF"));
+        });
     }
 }

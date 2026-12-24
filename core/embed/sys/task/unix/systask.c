@@ -19,6 +19,7 @@
 
 #include <trezor_rtl.h>
 
+#include <rtl/sizedefs.h>
 #include <sys/bootutils.h>
 #include <sys/sysevent_source.h>
 #include <sys/systask.h>
@@ -83,7 +84,6 @@ systask_id_t systask_id(const systask_t* task) { return task->id; }
 
 #ifdef USE_APPLETS
 void systask_set_mpu(systask_t* task) {}
-#endif
 
 static uint32_t invoke_pushed_fn_call(systask_t* task) {
   systask_fn_call_t call = task->pushed_fn_call;
@@ -223,6 +223,41 @@ bool systask_init(systask_t* task, uint32_t stack_base, uint32_t stack_size,
   return true;
 }
 
+uint32_t* systask_push_data(systask_t* task, const void* data, size_t size) {
+  size_t free_size = sizeof(task->pushed_data) - task->pushed_data_size;
+
+  // Checked before rounding up, which could wrap around for a huge `size`
+  if (size > free_size) {
+    // Not enough space
+    return NULL;
+  }
+
+  // Every push stays aligned for any type, as on the stack on hardware
+  size_t aligned_size = ALIGN_UP(size, _Alignof(max_align_t));
+
+  if (aligned_size > free_size) {
+    // Not enough space
+    return NULL;
+  }
+
+  task->pushed_data_size += aligned_size;
+  uint8_t* ptr =
+      &task->pushed_data[sizeof(task->pushed_data) - task->pushed_data_size];
+
+  if (data != NULL) {
+    memcpy(ptr, data, size);
+  } else {
+    memset(ptr, 0, size);
+  }
+
+  return (uint32_t*)ptr;
+}
+
+void systask_pop_data(systask_t* task, size_t size) {
+  size_t aligned_size = ALIGN_UP(size, _Alignof(max_align_t));
+  task->pushed_data_size -= MIN(aligned_size, task->pushed_data_size);
+}
+
 bool systask_push_call(systask_t* task, void* fn, uintptr_t arg1,
                        uintptr_t arg2, uintptr_t arg3) {
   if (task->pushed_fn_call.fn != NULL) {
@@ -237,6 +272,8 @@ bool systask_push_call(systask_t* task, void* fn, uintptr_t arg1,
   return true;
 }
 
+#endif  // USE_APPLETS
+
 static void systask_kill(systask_t* task) {
   systask_scheduler_t* scheduler = &g_systask_scheduler;
 
@@ -246,18 +283,8 @@ static void systask_kill(systask_t* task) {
 
   task->killed = 1;
 
-  if (task == &scheduler->kernel_task) {
-    pthread_mutex_unlock(&scheduler->lock);
-
-    // Call panic handler
-    if (scheduler->error_handler != NULL) {
-      scheduler->error_handler(&task->pminfo);
-    }
-
-    // We reach this point only if error_handler is NULL or
-    // if it returns. Neither is expected to happen.
-    reboot_device();
-  } else {
+#ifdef USE_APPLETS
+  if (task != &scheduler->kernel_task) {
     // Free task ID
     scheduler->task_id_map &= ~(1 << task->id);
     bool task_is_active = (scheduler->active_task == task);
@@ -275,7 +302,20 @@ static void systask_kill(systask_t* task) {
       // Switch to the kernel task
       systask_yield_to(&scheduler->kernel_task);
     }
+    return;
   }
+#endif  // USE_APPLETS
+
+  pthread_mutex_unlock(&scheduler->lock);
+
+  // Call panic handler
+  if (scheduler->error_handler != NULL) {
+    scheduler->error_handler(&task->pminfo);
+  }
+
+  // We reach this point only if error_handler is NULL or
+  // if it returns. Neither is expected to happen.
+  reboot_device();
 }
 
 bool systask_is_alive(const systask_t* task) {

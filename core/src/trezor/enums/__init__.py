@@ -181,7 +181,7 @@ if TYPE_CHECKING:
 
     class BackupMethod(IntEnum):
         Display = 0
-        N1W1 = 1
+        K1N1 = 1
 
     class SafetyCheckLevel(IntEnum):
         Strict = 0
@@ -239,7 +239,7 @@ if TYPE_CHECKING:
         BLE = 22
         NFC = 23
         Tron = 24
-        N1W1 = 25
+        K1N1 = 25
         TouchWakeup = 26
         Ethereum_EIP7702 = 28
         Miniscript = 29
@@ -303,6 +303,7 @@ if TYPE_CHECKING:
         ABI_ADDRESS = 0
         ABI_UINT256 = 1
         ABI_UINT248 = 2
+        ABI_UINT216 = 50
         ABI_UINT160 = 3
         ABI_UINT128 = 4
         ABI_UINT120 = 5
@@ -318,6 +319,11 @@ if TYPE_CHECKING:
         ABI_UINT8 = 15
         ABI_BOOL = 16
         ABI_INT160 = 17
+        ABI_INT128 = 18
+        ABI_INT64 = 19
+        ABI_INT32 = 40
+        ABI_INT24 = 41
+        ABI_INT256 = 42
         ABI_BYTES32 = 20
         ABI_BYTES16 = 21
         ABI_BYTES8 = 22
@@ -336,11 +342,13 @@ if TYPE_CHECKING:
         FORMATTER_CALLDATA = 6
         FORMATTER_ENUM = 7
         FORMATTER_DURATION = 8
+        FORMATTER_NFT_NAME = 9
 
     class EthereumERC7730ContainerPath(IntEnum):
         FROM = 1
         VALUE = 2
         TO = 3
+        CHAIN_ID = 4
 
     class EthereumDataType(IntEnum):
         UINT = 1
@@ -357,22 +365,6 @@ if TYPE_CHECKING:
         TESTNET = 1
         STAGENET = 2
         FAKECHAIN = 3
-
-    class NEMMosaicLevy(IntEnum):
-        MosaicLevy_Absolute = 1
-        MosaicLevy_Percentile = 2
-
-    class NEMSupplyChangeType(IntEnum):
-        SupplyChange_Increase = 1
-        SupplyChange_Decrease = 2
-
-    class NEMModificationType(IntEnum):
-        CosignatoryModification_Add = 1
-        CosignatoryModification_Delete = 2
-
-    class NEMImportanceTransferMode(IntEnum):
-        ImportanceTransfer_Activate = 1
-        ImportanceTransfer_Deactivate = 2
 
     class StellarAssetType(IntEnum):
         NATIVE = 0
@@ -432,15 +424,6 @@ if TYPE_CHECKING:
 
     class StellarSorobanAuthorizationEnvelopeType(IntEnum):
         ENVELOPE_TYPE_SOROBAN_AUTHORIZATION_WITH_ADDRESS = 10
-
-    class TezosContractType(IntEnum):
-        Implicit = 0
-        Originated = 1
-
-    class TezosBallotType(IntEnum):
-        Yay = 0
-        Nay = 1
-        Pass = 2
 
     class ThpMessageType(IntEnum):
         Cancel = 20
@@ -595,10 +578,10 @@ if TYPE_CHECKING:
         DebugLinkGetPairingInfo = 9011
         DebugLinkPairingInfo = 9012
         DebugLinkSetLogFilter = 9013
-        DebugLinkN1W1Connected = 9014
-        DebugLinkN1W1Write = 9015
-        DebugLinkN1W1Read = 9016
-        DebugLinkN1W1Response = 9017
+        DebugLinkK1N1Connected = 9014
+        DebugLinkK1N1Write = 9015
+        DebugLinkK1N1Read = 9016
+        DebugLinkK1N1Response = 9017
         DebugLinkSetBatteryState = 9018
         EthereumGetPublicKey = 450
         EthereumPublicKey = 451
@@ -620,18 +603,6 @@ if TYPE_CHECKING:
         EthereumSignTypedHash = 470
         EthereumDefinitionRequest = 471
         EthereumDefinitionAck = 472
-        NEMGetAddress = 67
-        NEMAddress = 68
-        NEMSignTx = 69
-        NEMSignedTx = 70
-        NEMDecryptMessage = 75
-        NEMDecryptedMessage = 76
-        TezosGetAddress = 150
-        TezosAddress = 151
-        TezosSignTx = 152
-        TezosSignedTx = 153
-        TezosGetPublicKey = 154
-        TezosPublicKey = 155
         StellarSignTx = 202
         StellarTxOpRequest = 203
         StellarGetAddress = 207
@@ -729,12 +700,6 @@ if TYPE_CHECKING:
         MoneroLiveRefreshStepAck = 555
         MoneroLiveRefreshFinalRequest = 556
         MoneroLiveRefreshFinalAck = 557
-        EosGetPublicKey = 600
-        EosPublicKey = 601
-        EosSignTx = 602
-        EosTxActionRequest = 603
-        EosTxActionAck = 604
-        EosSignedTx = 605
         WebAuthnListResidentCredentials = 800
         WebAuthnCredentials = 801
         WebAuthnAddResidentCredential = 802

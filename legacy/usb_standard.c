@@ -105,9 +105,9 @@ static uint16_t build_config_descriptor(usbd_device *usbd_dev,
 			total += count;
 			totallen += iface->bLength;
 			/* Copy extra bytes (function descriptors). */
-			if (iface->extra) {
+			if (iface->extra && iface->extralen > 0) {
 				memcpy(buf, iface->extra,
-				       count = MIN(len, iface->extralen));
+				       count = MIN(len, (uint16_t)iface->extralen));
 				buf += count;
 				len -= count;
 				total += count;
@@ -123,9 +123,9 @@ static uint16_t build_config_descriptor(usbd_device *usbd_dev,
 				total += count;
 				totallen += ep->bLength;
 				/* Copy extra bytes (class specific). */
-				if (ep->extra) {
+				if (ep->extra && ep->extralen > 0) {
 					memcpy(buf, ep->extra,
-					       count = MIN(len, ep->extralen));
+					       count = MIN(len, (uint16_t)ep->extralen));
 					buf += count;
 					len -= count;
 					total += count;
@@ -171,6 +171,12 @@ usb_standard_get_descriptor(usbd_device *usbd_dev,
 		*len = MIN_8bits(*len, usbd_dev->desc->bLength);
 		return USBD_REQ_HANDLED;
 	case USB_DT_CONFIGURATION:
+		/* Check that configuration index is in range. Without this the
+		 * out-of-bounds config[descr_idx] is walked as a descriptor tree,
+		 * reading and returning arbitrary device memory. */
+		if (descr_idx >= usbd_dev->desc->bNumConfigurations) {
+			return USBD_REQ_NOTSUPP;
+		}
 		*buf = usbd_dev->ctrl_buf;
 		*len = build_config_descriptor(usbd_dev, descr_idx, *buf, *len);
 		return USBD_REQ_HANDLED;
@@ -263,9 +269,12 @@ usb_standard_set_configuration(usbd_device *usbd_dev,
 	int found_index = -1;
 	const struct usb_config_descriptor *cfg = NULL;
 
-	(void)req;
 	(void)buf;
-	(void)len;
+
+	if (req->bmRequestType != (USB_REQ_TYPE_OUT | USB_REQ_TYPE_DEVICE)) {
+		return USBD_REQ_NOTSUPP;
+	}
+	*len = 0;
 
 	if (req->wValue > 0) {
 		for (i = 0; i < usbd_dev->desc->bNumConfigurations; i++) {
@@ -454,7 +463,11 @@ usb_standard_endpoint_stall(usbd_device *usbd_dev,
 			    uint8_t **buf, uint16_t *len)
 {
 	(void)buf;
-	(void)len;
+
+	if (req->bmRequestType != (USB_REQ_TYPE_OUT | USB_REQ_TYPE_ENDPOINT)) {
+		return USBD_REQ_NOTSUPP;
+	}
+	*len = 0;
 
 	usbd_ep_stall_set(usbd_dev, req->wIndex, 1);
 
@@ -467,7 +480,11 @@ usb_standard_endpoint_unstall(usbd_device *usbd_dev,
 			      uint8_t **buf, uint16_t *len)
 {
 	(void)buf;
-	(void)len;
+
+	if (req->bmRequestType != (USB_REQ_TYPE_OUT | USB_REQ_TYPE_ENDPOINT)) {
+		return USBD_REQ_NOTSUPP;
+	}
+	*len = 0;
 
 	usbd_ep_stall_set(usbd_dev, req->wIndex, 0);
 

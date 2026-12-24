@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from trezor.wire import DataError
 
-from apps.common.readers import read_uint32_le, read_uint64_le
+from apps.common.readers import read_int64_le, read_uint32_le, read_uint64_le
 
 from ..format import (
     format_identity,
@@ -39,6 +39,15 @@ _TOKEN_2022_PROGRAM_ID = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
 _ASSOCIATED_TOKEN_ACCOUNT_PROGRAM_ID = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
 _MEMO_PROGRAM_ID = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
 _MEMO_LEGACY_PROGRAM_ID = "Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo"
+
+
+# Accounts that the `*_sysvar` references must hold.
+SYSVAR_ACCOUNTS: dict[str, bytes] = {
+    "clock_sysvar": b"\x06\xa7\xd5\x17\x18\xc7t\xc9(Vc\x98i\x1d^\xb6\x8b^\xb8\xa3\x9bKm\\sU[!\x00\x00\x00\x00",
+    "rent_sysvar": b"\x06\xa7\xd5\x17\x19,\\Q!\x8c\xc9L=J\xf1\x7fX\xda\xee\x08\x9b\xa1\xfdD\xe3\xdb\xd9\x8a\x00\x00\x00\x00",
+    "stake_history_sysvar": b"\x06\xa7\xd5\x17\x195\x84\xd0\xfe\xed\x9b\xb3C\x1d\x13 k\xe5D(\x1bW\xb8Vl\xc57_\xf4\x00\x00\x00",
+    "recent_blockhashes_sysvar": b"\x06\xa7\xd5\x17\x19,V\x8e\xe0\x8a\x84_s\xd2\x97\x88\xcf\x03\\1E\xb2\x1a\xb3D\xd8\x06.\xa9@\x00\x00",
+}
 
 _SYSTEM_PROGRAM_ID_INS_CREATE_ACCOUNT = const(0)
 _SYSTEM_PROGRAM_ID_INS_ASSIGN = const(1)
@@ -1152,6 +1161,7 @@ def get_instruction(
                 False,
                 None,
                 None,
+                allow_alt_sysvars=True,
             )
         if instruction_id == _SYSTEM_PROGRAM_ID_INS_WITHDRAW_NONCE_ACCOUNT:
             return Instruction(
@@ -1209,6 +1219,7 @@ def get_instruction(
                 False,
                 None,
                 None,
+                allow_alt_sysvars=True,
             )
         if instruction_id == _SYSTEM_PROGRAM_ID_INS_INITIALIZE_NONCE_ACCOUNT:
             return Instruction(
@@ -1248,6 +1259,7 @@ def get_instruction(
                 False,
                 None,
                 None,
+                allow_alt_sysvars=True,
             )
         if instruction_id == _SYSTEM_PROGRAM_ID_INS_AUTHORIZE_NONCE_ACCOUNT:
             return Instruction(
@@ -1315,8 +1327,8 @@ def get_instruction(
                     UIProperty(
                         None,
                         "new_account",
-                        "Allocate account",
-                        "signer",
+                        "Allocate data for account",
+                        None,
                     ),
                     UIProperty(
                         "space",
@@ -1576,7 +1588,7 @@ def get_instruction(
                     PropertyTemplate(
                         "unix_timestamp",
                         False,
-                        read_uint64_le,
+                        read_int64_le,
                         format_unix_timestamp,
                         (),
                     ),
@@ -1642,6 +1654,7 @@ def get_instruction(
                 False,
                 None,
                 None,
+                allow_alt_sysvars=False,
             )
         if instruction_id == _STAKE_PROGRAM_ID_INS_AUTHORIZE:
             return Instruction(
@@ -1711,6 +1724,7 @@ def get_instruction(
                 False,
                 None,
                 None,
+                allow_alt_sysvars=False,
             )
         if instruction_id == _STAKE_PROGRAM_ID_INS_DELEGATE_STAKE:
             return Instruction(
@@ -1755,6 +1769,7 @@ def get_instruction(
                 False,
                 None,
                 None,
+                allow_alt_sysvars=False,
             )
         if instruction_id == _STAKE_PROGRAM_ID_INS_SPLIT:
             return Instruction(
@@ -1864,6 +1879,7 @@ def get_instruction(
                 False,
                 None,
                 None,
+                allow_alt_sysvars=False,
             )
         if instruction_id == _STAKE_PROGRAM_ID_INS_DEACTIVATE:
             return Instruction(
@@ -1895,6 +1911,7 @@ def get_instruction(
                 False,
                 None,
                 None,
+                allow_alt_sysvars=False,
             )
         if instruction_id == _STAKE_PROGRAM_ID_INS_SET_LOCKUP:
             return Instruction(
@@ -1906,7 +1923,7 @@ def get_instruction(
                     PropertyTemplate(
                         "unix_timestamp",
                         True,
-                        read_uint64_le,
+                        read_int64_le,
                         format_unix_timestamp,
                         (),
                     ),
@@ -2009,6 +2026,7 @@ def get_instruction(
                 False,
                 None,
                 None,
+                allow_alt_sysvars=False,
             )
         if instruction_id == _STAKE_PROGRAM_ID_INS_AUTHORIZE_WITH_SEED:
             return Instruction(
@@ -2092,6 +2110,7 @@ def get_instruction(
                 False,
                 None,
                 None,
+                allow_alt_sysvars=False,
             )
         if instruction_id == _STAKE_PROGRAM_ID_INS_INITIALIZE_CHECKED:
             return Instruction(
@@ -2134,6 +2153,7 @@ def get_instruction(
                 False,
                 None,
                 None,
+                allow_alt_sysvars=False,
             )
         if instruction_id == _STAKE_PROGRAM_ID_INS_AUTHORIZE_CHECKED:
             return Instruction(
@@ -2197,6 +2217,7 @@ def get_instruction(
                 False,
                 None,
                 None,
+                allow_alt_sysvars=False,
             )
         if instruction_id == _STAKE_PROGRAM_ID_INS_AUTHORIZE_CHECKED_WITH_SEED:
             return Instruction(
@@ -2274,6 +2295,7 @@ def get_instruction(
                 False,
                 None,
                 None,
+                allow_alt_sysvars=False,
             )
         if instruction_id == _STAKE_PROGRAM_ID_INS_SET_LOCKUP_CHECKED:
             return Instruction(
@@ -2285,7 +2307,7 @@ def get_instruction(
                     PropertyTemplate(
                         "unix_timestamp",
                         True,
-                        read_uint64_le,
+                        read_int64_le,
                         format_unix_timestamp,
                         (),
                     ),
@@ -2510,6 +2532,7 @@ def get_instruction(
                 False,
                 None,
                 None,
+                allow_alt_sysvars=True,
             )
         if instruction_id == _TOKEN_PROGRAM_ID_INS_INITIALIZE_MULTISIG:
             return Instruction(
@@ -2549,6 +2572,7 @@ def get_instruction(
                 True,
                 None,
                 None,
+                allow_alt_sysvars=True,
             )
         if instruction_id == _TOKEN_PROGRAM_ID_INS_TRANSFER:
             return Instruction(
@@ -3242,6 +3266,7 @@ def get_instruction(
                 False,
                 None,
                 None,
+                allow_alt_sysvars=True,
             )
         if instruction_id == _TOKEN_PROGRAM_ID_INS_SYNC_NATIVE:
             return Instruction(
@@ -3390,6 +3415,7 @@ def get_instruction(
                 False,
                 None,
                 None,
+                allow_alt_sysvars=True,
             )
         if instruction_id == _TOKEN_2022_PROGRAM_ID_INS_INITIALIZE_MULTISIG:
             return Instruction(
@@ -3429,6 +3455,7 @@ def get_instruction(
                 True,
                 None,
                 None,
+                allow_alt_sysvars=True,
             )
         if instruction_id == _TOKEN_2022_PROGRAM_ID_INS_TRANSFER:
             return Instruction(
@@ -4122,6 +4149,7 @@ def get_instruction(
                 False,
                 None,
                 None,
+                allow_alt_sysvars=True,
             )
         if instruction_id == _TOKEN_2022_PROGRAM_ID_INS_SYNC_NATIVE:
             return Instruction(
@@ -4284,6 +4312,7 @@ def get_instruction(
                 False,
                 None,
                 None,
+                allow_alt_sysvars=True,
             )
         if instruction_id == _ASSOCIATED_TOKEN_ACCOUNT_PROGRAM_ID_INS_CREATE_IDEMPOTENT:
             return Instruction(

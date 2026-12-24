@@ -41,11 +41,13 @@ jobs:
           git submodule update --init --recursive vendor/ts-tvl
       - name: Initialize and update QR-Code-generator (needed for cargo fmt)
         run: git submodule update --init --recursive vendor/QR-Code-generator
-      - uses: ./.github/actions/environment
+      - name: Initialize and update stabby (needed for cargo fmt)
+        run: git submodule update --init --recursive vendor/stabby
+      - uses: $/.github/actions/environment
       - name: "Run style check"
-        run: nix-shell --run "uv run make style_check"
+        run: $UV_RUN make style_check
       - name: "Run .editorconfig check"
-        run: nix-shell --run "uv run make editor_check"
+        run: $UV_RUN make editor_check
 
   # Check validity of coin definitions and protobuf files.
   defs_check:
@@ -56,9 +58,9 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # actions/checkout@v6.0.2
         with:
           submodules: "recursive"
-      - uses: ./.github/actions/environment
+      - uses: $/.github/actions/environment
       - name: "Run defs check"
-        run: nix-shell --run "uv run make defs_check"
+        run: $UV_RUN make defs_check
 
   # Check validity of auto-generated files.
   gen_check:
@@ -69,9 +71,9 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # actions/checkout@v6.0.2
         with:
           submodules: "recursive"
-      - uses: ./.github/actions/environment
+      - uses: $/.github/actions/environment
       - name: "Run gen check"
-        run: nix-shell --run "uv run make gen_check"
+        run: $UV_RUN make gen_check
 
   # Check uv.lock is up-to-date
   uvlock_check:
@@ -82,11 +84,11 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # actions/checkout@v6.0.2
         with:
           submodules: "recursive"
-      - uses: ./.github/actions/environment
+      - uses: $/.github/actions/environment
         with:
           pre-download: false
       - name: "Run uv.lock check"
-        run: nix-shell --run "make uvlock_check"
+        run: $NIX_RUN make uvlock_check
 
   # Verifying that all commits changing some functionality have a changelog entry
   # or contain `[no changelog]` in the commit message.

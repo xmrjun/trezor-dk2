@@ -417,7 +417,6 @@ UNISWAP_EXACT_INPUT_SINGLE_DISPLAY_FORMAT = definitions.make_eth_display_format(
                         atomic=messages.EthereumABIType.ABI_UINT160
                     ),  # sqrtPriceLimitX96
                 ],
-                is_dynamic=False,
             )
         )
     ],
@@ -588,7 +587,6 @@ def test_clear_signing_with_mismatched_definition(session: Session) -> None:
             # extra field — causes OutOfBounds during clear signing
             messages.EthereumABIValueInfo(atomic=messages.EthereumABIType.ABI_UINT256),
         ],
-        is_dynamic=False,
     )
     bad_display_format = definitions.make_eth_display_format(
         chain_id=UNISWAP_EXACT_INPUT_SINGLE_DISPLAY_FORMAT.chain_id,
@@ -621,6 +619,52 @@ WETH_WITHDRAW_CALLDATA = bytes.fromhex(
     + "000000000000000000000000000000000000000000000000002386f26fc10000"  # wad: 0.01
 )
 WETH_AMOUNT = 0x2386F26FC10000  # 0.01 ETH
+
+
+# ERC-7730 display format with a single `date` field.
+DATE_DISPLAY_FORMAT = definitions.make_eth_display_format(
+    chain_id=1,
+    address=UNISWAP_V3_ROUTER2,
+    func_sig=FUNC_SIG_FAKE,
+    parameter_definitions=[
+        messages.EthereumABIValueInfo(atomic=messages.EthereumABIType.ABI_UINT256)
+    ],
+    field_definitions=[
+        messages.EthereumERC7730FieldInfo(
+            path=messages.EthereumERC7730Path(path=[0]),
+            label="FAKE date",
+            formatter=messages.EthereumERC7730FieldFormatterType.FORMATTER_DATE,
+        )
+    ],
+)
+
+
+@pytest.mark.models("core")
+@pytest.mark.parametrize(
+    "timestamp, shown, not_shown",
+    (
+        (1_792_756_800, "2026-10-23", "1792756800"),
+        # 67562-10-23 is beyond year 9999: shown as a number, not as a date
+        (2_069_909_121_600, "2 069 909 121 600", "2026-10-23"),
+        # reads as 2026-11-03 16:53:00 unless its digits are grouped
+        (20_261_103_165_300, "20 261 103 165 300", "20261103165300"),
+    ),
+)
+def test_clear_signing_date(
+    session: Session, timestamp: int, shown: str, not_shown: str
+) -> None:
+    on_page, assert_all_seen = make_label_checker(
+        expected={"FAKE date", shown}, absent={not_shown}
+    )
+    _sign_tx_with_display_format(
+        session,
+        DATE_DISPLAY_FORMAT,
+        sign_tx_params=get_clear_signing_sign_tx_params(
+            FUNC_SIG_FAKE + timestamp.to_bytes(32, "big")
+        ),
+        on_page=on_page,
+    )
+    assert_all_seen()
 
 
 def _get_weth_sign_tx_params(data: bytes, value: int = 0) -> dict:
@@ -742,7 +786,6 @@ OKX_PATHS_DISPLAY_FORMAT = definitions.make_eth_display_format(
                             atomic=messages.EthereumABIType.ABI_UINT256
                         ),  # fromToken
                     ],
-                    is_dynamic=True,
                 )
             )
         )

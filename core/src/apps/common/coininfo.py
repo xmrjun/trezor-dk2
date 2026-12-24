@@ -7,7 +7,7 @@
 from typing import Any
 
 from trezor import utils
-from trezor.crypto.base58 import blake256d_32, groestl512d_32, keccak_32, sha256d_32
+from trezor.crypto.base58 import blake256d_32, sha256d_32
 from trezor.crypto.scripts import blake256_ripemd160, sha256_ripemd160
 
 # flake8: noqa
@@ -41,7 +41,6 @@ class CoinInfo:
         extra_data: bool,
         timestamp: bool,
         overwintered: bool,
-        confidential_assets: dict[str, Any] | None,
     ) -> None:
         self.coin_name = coin_name
         self.coin_shortcut = coin_shortcut
@@ -68,19 +67,10 @@ class CoinInfo:
         self.extra_data = extra_data
         self.timestamp = timestamp
         self.overwintered = overwintered
-        self.confidential_assets = confidential_assets
-        if curve_name == "secp256k1-groestl":
-            self.b58_hash = groestl512d_32
-            self.sign_hash_double = False
-            self.script_hash: type[utils.HashContextInitable] = sha256_ripemd160
-        elif curve_name == "secp256k1-decred":
+        if curve_name == "secp256k1-decred":
             self.b58_hash = blake256d_32
             self.sign_hash_double = False
-            self.script_hash = blake256_ripemd160
-        elif curve_name == "secp256k1-smart":
-            self.b58_hash = keccak_32
-            self.sign_hash_double = False
-            self.script_hash = sha256_ripemd160
+            self.script_hash: type[utils.HashContextInitable] = blake256_ripemd160
         else:
             self.b58_hash = sha256d_32
             self.sign_hash_double = True
@@ -122,7 +112,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Regtest":
             return CoinInfo(
@@ -151,7 +140,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Signet":
             return CoinInfo(
@@ -180,7 +168,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Testnet":
             return CoinInfo(
@@ -209,7 +196,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if not utils.BITCOIN_ONLY:
             if name == "Actinium":
@@ -239,7 +225,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Axe":
                 return CoinInfo(
@@ -268,7 +253,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bcash":
                 return CoinInfo(
@@ -297,7 +281,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bcash Testnet":
                 return CoinInfo(
@@ -326,7 +309,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bprivate":
                 return CoinInfo(
@@ -355,7 +337,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bitcore":
                 return CoinInfo(
@@ -384,7 +365,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "CPUchain":
                 return CoinInfo(
@@ -413,7 +393,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Crown":
                 return CoinInfo(
@@ -442,7 +421,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Dogecoin":
                 return CoinInfo(
@@ -471,7 +449,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Elements":
                 return CoinInfo(
@@ -500,7 +477,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    {'address_prefix': 4, 'blech32_prefix': 'el'},  # confidential_assets
                 )
             if name == "Feathercoin":
                 return CoinInfo(
@@ -529,7 +505,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Firo":
                 return CoinInfo(
@@ -558,7 +533,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Firo Testnet":
                 return CoinInfo(
@@ -587,7 +561,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Florincoin":
                 return CoinInfo(
@@ -616,7 +589,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Fujicoin":
                 return CoinInfo(
@@ -645,65 +617,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "Groestlcoin":
-                return CoinInfo(
-                    name,  # coin_name
-                    "GRS",  # coin_shortcut
-                    8,  # decimals
-                    36,  # address_type
-                    5,  # address_type_p2sh
-                    16000000000,  # maxfee_kb
-                    "GroestlCoin Signed Message:\n",  # signed_message_header
-                    0x0488b21e,  # xpub_magic
-                    0x049d7cb2,  # xpub_magic_segwit_p2sh
-                    0x04b24746,  # xpub_magic_segwit_native
-                    0x0488b21e,  # xpub_magic_multisig_segwit_p2sh
-                    0x0488b21e,  # xpub_magic_multisig_segwit_native
-                    "grs",  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    17,  # slip44
-                    True,  # segwit
-                    True,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-groestl',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "Groestlcoin Testnet":
-                return CoinInfo(
-                    name,  # coin_name
-                    "tGRS",  # coin_shortcut
-                    8,  # decimals
-                    111,  # address_type
-                    196,  # address_type_p2sh
-                    100000,  # maxfee_kb
-                    "GroestlCoin Signed Message:\n",  # signed_message_header
-                    0x043587cf,  # xpub_magic
-                    0x044a5262,  # xpub_magic_segwit_p2sh
-                    0x045f1cf6,  # xpub_magic_segwit_native
-                    0x043587cf,  # xpub_magic_multisig_segwit_p2sh
-                    0x043587cf,  # xpub_magic_multisig_segwit_native
-                    "tgrs",  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    1,  # slip44
-                    True,  # segwit
-                    True,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-groestl',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Komodo":
                 return CoinInfo(
@@ -732,7 +645,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Koto":
                 return CoinInfo(
@@ -761,7 +673,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Litecoin":
                 return CoinInfo(
@@ -790,7 +701,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Litecoin Testnet":
                 return CoinInfo(
@@ -819,7 +729,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Monacoin":
                 return CoinInfo(
@@ -848,7 +757,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Peercoin":
                 return CoinInfo(
@@ -877,7 +785,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Peercoin Testnet":
                 return CoinInfo(
@@ -906,7 +813,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Primecoin":
                 return CoinInfo(
@@ -935,7 +841,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Qtum":
                 return CoinInfo(
@@ -964,7 +869,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Qtum Testnet":
                 return CoinInfo(
@@ -993,7 +897,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ravencoin":
                 return CoinInfo(
@@ -1022,7 +925,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ravencoin Testnet":
                 return CoinInfo(
@@ -1051,7 +953,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ritocoin":
                 return CoinInfo(
@@ -1080,65 +981,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "SmartCash":
-                return CoinInfo(
-                    name,  # coin_name
-                    "SMART",  # coin_shortcut
-                    8,  # decimals
-                    63,  # address_type
-                    18,  # address_type_p2sh
-                    780000000000,  # maxfee_kb
-                    "SmartCash Signed Message:\n",  # signed_message_header
-                    0x0488b21e,  # xpub_magic
-                    None,  # xpub_magic_segwit_p2sh
-                    None,  # xpub_magic_segwit_native
-                    None,  # xpub_magic_multisig_segwit_p2sh
-                    None,  # xpub_magic_multisig_segwit_native
-                    None,  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    224,  # slip44
-                    False,  # segwit
-                    False,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-smart',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "SmartCash Testnet":
-                return CoinInfo(
-                    name,  # coin_name
-                    "tSMART",  # coin_shortcut
-                    8,  # decimals
-                    65,  # address_type
-                    21,  # address_type_p2sh
-                    1000000,  # maxfee_kb
-                    "SmartCash Signed Message:\n",  # signed_message_header
-                    0x043587cf,  # xpub_magic
-                    None,  # xpub_magic_segwit_p2sh
-                    None,  # xpub_magic_segwit_native
-                    None,  # xpub_magic_multisig_segwit_p2sh
-                    None,  # xpub_magic_multisig_segwit_native
-                    None,  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    1,  # slip44
-                    False,  # segwit
-                    False,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-smart',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Stakenet":
                 return CoinInfo(
@@ -1167,7 +1009,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Syscoin":
                 return CoinInfo(
@@ -1196,7 +1037,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Unobtanium":
                 return CoinInfo(
@@ -1225,7 +1065,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "VIPSTARCOIN":
                 return CoinInfo(
@@ -1254,7 +1093,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Verge":
                 return CoinInfo(
@@ -1283,7 +1121,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Viacoin":
                 return CoinInfo(
@@ -1312,7 +1149,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "ZCore":
                 return CoinInfo(
@@ -1341,7 +1177,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Zcash":
                 return CoinInfo(
@@ -1370,7 +1205,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Zcash Testnet":
                 return CoinInfo(
@@ -1399,7 +1233,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ecash":
                 return CoinInfo(
@@ -1428,7 +1261,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Brhodium":
                 return CoinInfo(
@@ -1457,7 +1289,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
         raise ValueError  # Unknown coin name
     if utils.INTERNAL_MODEL == "T2T1":
@@ -1488,7 +1319,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Regtest":
             return CoinInfo(
@@ -1517,7 +1347,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Signet":
             return CoinInfo(
@@ -1546,7 +1375,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Testnet":
             return CoinInfo(
@@ -1575,7 +1403,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if not utils.BITCOIN_ONLY:
             if name == "Actinium":
@@ -1605,7 +1432,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Axe":
                 return CoinInfo(
@@ -1634,7 +1460,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bcash":
                 return CoinInfo(
@@ -1663,7 +1488,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bcash Testnet":
                 return CoinInfo(
@@ -1692,7 +1516,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bgold":
                 return CoinInfo(
@@ -1721,7 +1544,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bgold Testnet":
                 return CoinInfo(
@@ -1750,7 +1572,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bprivate":
                 return CoinInfo(
@@ -1779,7 +1600,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bitcore":
                 return CoinInfo(
@@ -1808,7 +1628,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "CPUchain":
                 return CoinInfo(
@@ -1837,7 +1656,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Crown":
                 return CoinInfo(
@@ -1866,7 +1684,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Dash":
                 return CoinInfo(
@@ -1895,7 +1712,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Dash Testnet":
                 return CoinInfo(
@@ -1924,7 +1740,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Decred":
                 return CoinInfo(
@@ -1953,7 +1768,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Decred Testnet":
                 return CoinInfo(
@@ -1982,7 +1796,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "DigiByte":
                 return CoinInfo(
@@ -2011,7 +1824,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Dogecoin":
                 return CoinInfo(
@@ -2040,7 +1852,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Elements":
                 return CoinInfo(
@@ -2069,7 +1880,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    {'address_prefix': 4, 'blech32_prefix': 'el'},  # confidential_assets
                 )
             if name == "Feathercoin":
                 return CoinInfo(
@@ -2098,7 +1908,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Firo":
                 return CoinInfo(
@@ -2127,7 +1936,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Firo Testnet":
                 return CoinInfo(
@@ -2156,7 +1964,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Florincoin":
                 return CoinInfo(
@@ -2185,7 +1992,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Fujicoin":
                 return CoinInfo(
@@ -2214,65 +2020,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "Groestlcoin":
-                return CoinInfo(
-                    name,  # coin_name
-                    "GRS",  # coin_shortcut
-                    8,  # decimals
-                    36,  # address_type
-                    5,  # address_type_p2sh
-                    16000000000,  # maxfee_kb
-                    "GroestlCoin Signed Message:\n",  # signed_message_header
-                    0x0488b21e,  # xpub_magic
-                    0x049d7cb2,  # xpub_magic_segwit_p2sh
-                    0x04b24746,  # xpub_magic_segwit_native
-                    0x0488b21e,  # xpub_magic_multisig_segwit_p2sh
-                    0x0488b21e,  # xpub_magic_multisig_segwit_native
-                    "grs",  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    17,  # slip44
-                    True,  # segwit
-                    True,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-groestl',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "Groestlcoin Testnet":
-                return CoinInfo(
-                    name,  # coin_name
-                    "tGRS",  # coin_shortcut
-                    8,  # decimals
-                    111,  # address_type
-                    196,  # address_type_p2sh
-                    100000,  # maxfee_kb
-                    "GroestlCoin Signed Message:\n",  # signed_message_header
-                    0x043587cf,  # xpub_magic
-                    0x044a5262,  # xpub_magic_segwit_p2sh
-                    0x045f1cf6,  # xpub_magic_segwit_native
-                    0x043587cf,  # xpub_magic_multisig_segwit_p2sh
-                    0x043587cf,  # xpub_magic_multisig_segwit_native
-                    "tgrs",  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    1,  # slip44
-                    True,  # segwit
-                    True,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-groestl',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Komodo":
                 return CoinInfo(
@@ -2301,7 +2048,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Koto":
                 return CoinInfo(
@@ -2330,7 +2076,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Litecoin":
                 return CoinInfo(
@@ -2359,7 +2104,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Litecoin Testnet":
                 return CoinInfo(
@@ -2388,7 +2132,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Monacoin":
                 return CoinInfo(
@@ -2417,7 +2160,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Namecoin":
                 return CoinInfo(
@@ -2446,7 +2188,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Peercoin":
                 return CoinInfo(
@@ -2475,7 +2216,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Peercoin Testnet":
                 return CoinInfo(
@@ -2504,7 +2244,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Primecoin":
                 return CoinInfo(
@@ -2533,7 +2272,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Qtum":
                 return CoinInfo(
@@ -2562,7 +2300,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Qtum Testnet":
                 return CoinInfo(
@@ -2591,7 +2328,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ravencoin":
                 return CoinInfo(
@@ -2620,7 +2356,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ravencoin Testnet":
                 return CoinInfo(
@@ -2649,7 +2384,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ritocoin":
                 return CoinInfo(
@@ -2678,65 +2412,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "SmartCash":
-                return CoinInfo(
-                    name,  # coin_name
-                    "SMART",  # coin_shortcut
-                    8,  # decimals
-                    63,  # address_type
-                    18,  # address_type_p2sh
-                    780000000000,  # maxfee_kb
-                    "SmartCash Signed Message:\n",  # signed_message_header
-                    0x0488b21e,  # xpub_magic
-                    None,  # xpub_magic_segwit_p2sh
-                    None,  # xpub_magic_segwit_native
-                    None,  # xpub_magic_multisig_segwit_p2sh
-                    None,  # xpub_magic_multisig_segwit_native
-                    None,  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    224,  # slip44
-                    False,  # segwit
-                    False,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-smart',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "SmartCash Testnet":
-                return CoinInfo(
-                    name,  # coin_name
-                    "tSMART",  # coin_shortcut
-                    8,  # decimals
-                    65,  # address_type
-                    21,  # address_type_p2sh
-                    1000000,  # maxfee_kb
-                    "SmartCash Signed Message:\n",  # signed_message_header
-                    0x043587cf,  # xpub_magic
-                    None,  # xpub_magic_segwit_p2sh
-                    None,  # xpub_magic_segwit_native
-                    None,  # xpub_magic_multisig_segwit_p2sh
-                    None,  # xpub_magic_multisig_segwit_native
-                    None,  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    1,  # slip44
-                    False,  # segwit
-                    False,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-smart',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Stakenet":
                 return CoinInfo(
@@ -2765,7 +2440,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Syscoin":
                 return CoinInfo(
@@ -2794,7 +2468,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Unobtanium":
                 return CoinInfo(
@@ -2823,7 +2496,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "VIPSTARCOIN":
                 return CoinInfo(
@@ -2852,7 +2524,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Verge":
                 return CoinInfo(
@@ -2881,7 +2552,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Vertcoin":
                 return CoinInfo(
@@ -2910,7 +2580,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Viacoin":
                 return CoinInfo(
@@ -2939,7 +2608,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "ZCore":
                 return CoinInfo(
@@ -2968,7 +2636,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Zcash":
                 return CoinInfo(
@@ -2997,7 +2664,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Zcash Testnet":
                 return CoinInfo(
@@ -3026,7 +2692,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ecash":
                 return CoinInfo(
@@ -3055,7 +2720,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Brhodium":
                 return CoinInfo(
@@ -3084,7 +2748,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
         raise ValueError  # Unknown coin name
     if utils.INTERNAL_MODEL == "T3B1":
@@ -3115,7 +2778,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Regtest":
             return CoinInfo(
@@ -3144,7 +2806,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Signet":
             return CoinInfo(
@@ -3173,7 +2834,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Testnet":
             return CoinInfo(
@@ -3202,7 +2862,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if not utils.BITCOIN_ONLY:
             if name == "Actinium":
@@ -3232,7 +2891,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Axe":
                 return CoinInfo(
@@ -3261,7 +2919,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bcash":
                 return CoinInfo(
@@ -3290,7 +2947,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bcash Testnet":
                 return CoinInfo(
@@ -3319,7 +2975,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bprivate":
                 return CoinInfo(
@@ -3348,7 +3003,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bitcore":
                 return CoinInfo(
@@ -3377,7 +3031,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "CPUchain":
                 return CoinInfo(
@@ -3406,7 +3059,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Crown":
                 return CoinInfo(
@@ -3435,7 +3087,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Dogecoin":
                 return CoinInfo(
@@ -3464,7 +3115,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Elements":
                 return CoinInfo(
@@ -3493,7 +3143,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    {'address_prefix': 4, 'blech32_prefix': 'el'},  # confidential_assets
                 )
             if name == "Feathercoin":
                 return CoinInfo(
@@ -3522,7 +3171,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Firo":
                 return CoinInfo(
@@ -3551,7 +3199,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Firo Testnet":
                 return CoinInfo(
@@ -3580,7 +3227,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Florincoin":
                 return CoinInfo(
@@ -3609,7 +3255,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Fujicoin":
                 return CoinInfo(
@@ -3638,65 +3283,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "Groestlcoin":
-                return CoinInfo(
-                    name,  # coin_name
-                    "GRS",  # coin_shortcut
-                    8,  # decimals
-                    36,  # address_type
-                    5,  # address_type_p2sh
-                    16000000000,  # maxfee_kb
-                    "GroestlCoin Signed Message:\n",  # signed_message_header
-                    0x0488b21e,  # xpub_magic
-                    0x049d7cb2,  # xpub_magic_segwit_p2sh
-                    0x04b24746,  # xpub_magic_segwit_native
-                    0x0488b21e,  # xpub_magic_multisig_segwit_p2sh
-                    0x0488b21e,  # xpub_magic_multisig_segwit_native
-                    "grs",  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    17,  # slip44
-                    True,  # segwit
-                    True,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-groestl',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "Groestlcoin Testnet":
-                return CoinInfo(
-                    name,  # coin_name
-                    "tGRS",  # coin_shortcut
-                    8,  # decimals
-                    111,  # address_type
-                    196,  # address_type_p2sh
-                    100000,  # maxfee_kb
-                    "GroestlCoin Signed Message:\n",  # signed_message_header
-                    0x043587cf,  # xpub_magic
-                    0x044a5262,  # xpub_magic_segwit_p2sh
-                    0x045f1cf6,  # xpub_magic_segwit_native
-                    0x043587cf,  # xpub_magic_multisig_segwit_p2sh
-                    0x043587cf,  # xpub_magic_multisig_segwit_native
-                    "tgrs",  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    1,  # slip44
-                    True,  # segwit
-                    True,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-groestl',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Komodo":
                 return CoinInfo(
@@ -3725,7 +3311,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Koto":
                 return CoinInfo(
@@ -3754,7 +3339,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Litecoin":
                 return CoinInfo(
@@ -3783,7 +3367,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Litecoin Testnet":
                 return CoinInfo(
@@ -3812,7 +3395,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Monacoin":
                 return CoinInfo(
@@ -3841,7 +3423,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Peercoin":
                 return CoinInfo(
@@ -3870,7 +3451,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Peercoin Testnet":
                 return CoinInfo(
@@ -3899,7 +3479,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Primecoin":
                 return CoinInfo(
@@ -3928,7 +3507,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Qtum":
                 return CoinInfo(
@@ -3957,7 +3535,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Qtum Testnet":
                 return CoinInfo(
@@ -3986,7 +3563,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ravencoin":
                 return CoinInfo(
@@ -4015,7 +3591,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ravencoin Testnet":
                 return CoinInfo(
@@ -4044,7 +3619,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ritocoin":
                 return CoinInfo(
@@ -4073,65 +3647,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "SmartCash":
-                return CoinInfo(
-                    name,  # coin_name
-                    "SMART",  # coin_shortcut
-                    8,  # decimals
-                    63,  # address_type
-                    18,  # address_type_p2sh
-                    780000000000,  # maxfee_kb
-                    "SmartCash Signed Message:\n",  # signed_message_header
-                    0x0488b21e,  # xpub_magic
-                    None,  # xpub_magic_segwit_p2sh
-                    None,  # xpub_magic_segwit_native
-                    None,  # xpub_magic_multisig_segwit_p2sh
-                    None,  # xpub_magic_multisig_segwit_native
-                    None,  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    224,  # slip44
-                    False,  # segwit
-                    False,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-smart',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "SmartCash Testnet":
-                return CoinInfo(
-                    name,  # coin_name
-                    "tSMART",  # coin_shortcut
-                    8,  # decimals
-                    65,  # address_type
-                    21,  # address_type_p2sh
-                    1000000,  # maxfee_kb
-                    "SmartCash Signed Message:\n",  # signed_message_header
-                    0x043587cf,  # xpub_magic
-                    None,  # xpub_magic_segwit_p2sh
-                    None,  # xpub_magic_segwit_native
-                    None,  # xpub_magic_multisig_segwit_p2sh
-                    None,  # xpub_magic_multisig_segwit_native
-                    None,  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    1,  # slip44
-                    False,  # segwit
-                    False,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-smart',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Stakenet":
                 return CoinInfo(
@@ -4160,7 +3675,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Syscoin":
                 return CoinInfo(
@@ -4189,7 +3703,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Unobtanium":
                 return CoinInfo(
@@ -4218,7 +3731,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "VIPSTARCOIN":
                 return CoinInfo(
@@ -4247,7 +3759,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Verge":
                 return CoinInfo(
@@ -4276,7 +3787,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Viacoin":
                 return CoinInfo(
@@ -4305,7 +3815,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "ZCore":
                 return CoinInfo(
@@ -4334,7 +3843,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Zcash":
                 return CoinInfo(
@@ -4363,7 +3871,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Zcash Testnet":
                 return CoinInfo(
@@ -4392,7 +3899,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ecash":
                 return CoinInfo(
@@ -4421,7 +3927,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Brhodium":
                 return CoinInfo(
@@ -4450,7 +3955,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
         raise ValueError  # Unknown coin name
     if utils.INTERNAL_MODEL == "T3T1":
@@ -4481,7 +3985,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Regtest":
             return CoinInfo(
@@ -4510,7 +4013,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Signet":
             return CoinInfo(
@@ -4539,7 +4041,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Testnet":
             return CoinInfo(
@@ -4568,7 +4069,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if not utils.BITCOIN_ONLY:
             if name == "Actinium":
@@ -4598,7 +4098,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Axe":
                 return CoinInfo(
@@ -4627,7 +4126,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bcash":
                 return CoinInfo(
@@ -4656,7 +4154,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bcash Testnet":
                 return CoinInfo(
@@ -4685,7 +4182,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bprivate":
                 return CoinInfo(
@@ -4714,7 +4210,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bitcore":
                 return CoinInfo(
@@ -4743,7 +4238,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "CPUchain":
                 return CoinInfo(
@@ -4772,7 +4266,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Crown":
                 return CoinInfo(
@@ -4801,7 +4294,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Dogecoin":
                 return CoinInfo(
@@ -4830,7 +4322,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Elements":
                 return CoinInfo(
@@ -4859,7 +4350,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    {'address_prefix': 4, 'blech32_prefix': 'el'},  # confidential_assets
                 )
             if name == "Feathercoin":
                 return CoinInfo(
@@ -4888,7 +4378,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Firo":
                 return CoinInfo(
@@ -4917,7 +4406,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Firo Testnet":
                 return CoinInfo(
@@ -4946,7 +4434,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Florincoin":
                 return CoinInfo(
@@ -4975,7 +4462,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Fujicoin":
                 return CoinInfo(
@@ -5004,65 +4490,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "Groestlcoin":
-                return CoinInfo(
-                    name,  # coin_name
-                    "GRS",  # coin_shortcut
-                    8,  # decimals
-                    36,  # address_type
-                    5,  # address_type_p2sh
-                    16000000000,  # maxfee_kb
-                    "GroestlCoin Signed Message:\n",  # signed_message_header
-                    0x0488b21e,  # xpub_magic
-                    0x049d7cb2,  # xpub_magic_segwit_p2sh
-                    0x04b24746,  # xpub_magic_segwit_native
-                    0x0488b21e,  # xpub_magic_multisig_segwit_p2sh
-                    0x0488b21e,  # xpub_magic_multisig_segwit_native
-                    "grs",  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    17,  # slip44
-                    True,  # segwit
-                    True,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-groestl',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "Groestlcoin Testnet":
-                return CoinInfo(
-                    name,  # coin_name
-                    "tGRS",  # coin_shortcut
-                    8,  # decimals
-                    111,  # address_type
-                    196,  # address_type_p2sh
-                    100000,  # maxfee_kb
-                    "GroestlCoin Signed Message:\n",  # signed_message_header
-                    0x043587cf,  # xpub_magic
-                    0x044a5262,  # xpub_magic_segwit_p2sh
-                    0x045f1cf6,  # xpub_magic_segwit_native
-                    0x043587cf,  # xpub_magic_multisig_segwit_p2sh
-                    0x043587cf,  # xpub_magic_multisig_segwit_native
-                    "tgrs",  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    1,  # slip44
-                    True,  # segwit
-                    True,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-groestl',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Komodo":
                 return CoinInfo(
@@ -5091,7 +4518,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Koto":
                 return CoinInfo(
@@ -5120,7 +4546,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Litecoin":
                 return CoinInfo(
@@ -5149,7 +4574,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Litecoin Testnet":
                 return CoinInfo(
@@ -5178,7 +4602,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Monacoin":
                 return CoinInfo(
@@ -5207,7 +4630,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Peercoin":
                 return CoinInfo(
@@ -5236,7 +4658,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Peercoin Testnet":
                 return CoinInfo(
@@ -5265,7 +4686,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Primecoin":
                 return CoinInfo(
@@ -5294,7 +4714,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Qtum":
                 return CoinInfo(
@@ -5323,7 +4742,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Qtum Testnet":
                 return CoinInfo(
@@ -5352,7 +4770,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ravencoin":
                 return CoinInfo(
@@ -5381,7 +4798,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ravencoin Testnet":
                 return CoinInfo(
@@ -5410,7 +4826,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ritocoin":
                 return CoinInfo(
@@ -5439,65 +4854,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "SmartCash":
-                return CoinInfo(
-                    name,  # coin_name
-                    "SMART",  # coin_shortcut
-                    8,  # decimals
-                    63,  # address_type
-                    18,  # address_type_p2sh
-                    780000000000,  # maxfee_kb
-                    "SmartCash Signed Message:\n",  # signed_message_header
-                    0x0488b21e,  # xpub_magic
-                    None,  # xpub_magic_segwit_p2sh
-                    None,  # xpub_magic_segwit_native
-                    None,  # xpub_magic_multisig_segwit_p2sh
-                    None,  # xpub_magic_multisig_segwit_native
-                    None,  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    224,  # slip44
-                    False,  # segwit
-                    False,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-smart',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "SmartCash Testnet":
-                return CoinInfo(
-                    name,  # coin_name
-                    "tSMART",  # coin_shortcut
-                    8,  # decimals
-                    65,  # address_type
-                    21,  # address_type_p2sh
-                    1000000,  # maxfee_kb
-                    "SmartCash Signed Message:\n",  # signed_message_header
-                    0x043587cf,  # xpub_magic
-                    None,  # xpub_magic_segwit_p2sh
-                    None,  # xpub_magic_segwit_native
-                    None,  # xpub_magic_multisig_segwit_p2sh
-                    None,  # xpub_magic_multisig_segwit_native
-                    None,  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    1,  # slip44
-                    False,  # segwit
-                    False,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-smart',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Stakenet":
                 return CoinInfo(
@@ -5526,7 +4882,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Syscoin":
                 return CoinInfo(
@@ -5555,7 +4910,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Unobtanium":
                 return CoinInfo(
@@ -5584,7 +4938,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "VIPSTARCOIN":
                 return CoinInfo(
@@ -5613,7 +4966,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Verge":
                 return CoinInfo(
@@ -5642,7 +4994,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Viacoin":
                 return CoinInfo(
@@ -5671,7 +5022,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "ZCore":
                 return CoinInfo(
@@ -5700,7 +5050,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Zcash":
                 return CoinInfo(
@@ -5729,7 +5078,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Zcash Testnet":
                 return CoinInfo(
@@ -5758,7 +5106,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ecash":
                 return CoinInfo(
@@ -5787,7 +5134,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Brhodium":
                 return CoinInfo(
@@ -5816,7 +5162,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
         raise ValueError  # Unknown coin name
     if utils.INTERNAL_MODEL == "T3W1":
@@ -5847,7 +5192,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Regtest":
             return CoinInfo(
@@ -5876,7 +5220,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Signet":
             return CoinInfo(
@@ -5905,7 +5248,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Testnet":
             return CoinInfo(
@@ -5934,7 +5276,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if not utils.BITCOIN_ONLY:
             if name == "Actinium":
@@ -5964,7 +5305,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Axe":
                 return CoinInfo(
@@ -5993,7 +5333,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bcash":
                 return CoinInfo(
@@ -6022,7 +5361,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bcash Testnet":
                 return CoinInfo(
@@ -6051,7 +5389,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bprivate":
                 return CoinInfo(
@@ -6080,7 +5417,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bitcore":
                 return CoinInfo(
@@ -6109,7 +5445,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "CPUchain":
                 return CoinInfo(
@@ -6138,7 +5473,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Crown":
                 return CoinInfo(
@@ -6167,7 +5501,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Dogecoin":
                 return CoinInfo(
@@ -6196,7 +5529,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Elements":
                 return CoinInfo(
@@ -6225,7 +5557,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    {'address_prefix': 4, 'blech32_prefix': 'el'},  # confidential_assets
                 )
             if name == "Feathercoin":
                 return CoinInfo(
@@ -6254,7 +5585,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Firo":
                 return CoinInfo(
@@ -6283,7 +5613,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Firo Testnet":
                 return CoinInfo(
@@ -6312,7 +5641,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Florincoin":
                 return CoinInfo(
@@ -6341,7 +5669,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Fujicoin":
                 return CoinInfo(
@@ -6370,65 +5697,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "Groestlcoin":
-                return CoinInfo(
-                    name,  # coin_name
-                    "GRS",  # coin_shortcut
-                    8,  # decimals
-                    36,  # address_type
-                    5,  # address_type_p2sh
-                    16000000000,  # maxfee_kb
-                    "GroestlCoin Signed Message:\n",  # signed_message_header
-                    0x0488b21e,  # xpub_magic
-                    0x049d7cb2,  # xpub_magic_segwit_p2sh
-                    0x04b24746,  # xpub_magic_segwit_native
-                    0x0488b21e,  # xpub_magic_multisig_segwit_p2sh
-                    0x0488b21e,  # xpub_magic_multisig_segwit_native
-                    "grs",  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    17,  # slip44
-                    True,  # segwit
-                    True,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-groestl',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "Groestlcoin Testnet":
-                return CoinInfo(
-                    name,  # coin_name
-                    "tGRS",  # coin_shortcut
-                    8,  # decimals
-                    111,  # address_type
-                    196,  # address_type_p2sh
-                    100000,  # maxfee_kb
-                    "GroestlCoin Signed Message:\n",  # signed_message_header
-                    0x043587cf,  # xpub_magic
-                    0x044a5262,  # xpub_magic_segwit_p2sh
-                    0x045f1cf6,  # xpub_magic_segwit_native
-                    0x043587cf,  # xpub_magic_multisig_segwit_p2sh
-                    0x043587cf,  # xpub_magic_multisig_segwit_native
-                    "tgrs",  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    1,  # slip44
-                    True,  # segwit
-                    True,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-groestl',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Komodo":
                 return CoinInfo(
@@ -6457,7 +5725,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Koto":
                 return CoinInfo(
@@ -6486,7 +5753,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Litecoin":
                 return CoinInfo(
@@ -6515,7 +5781,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Litecoin Testnet":
                 return CoinInfo(
@@ -6544,7 +5809,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Monacoin":
                 return CoinInfo(
@@ -6573,7 +5837,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Peercoin":
                 return CoinInfo(
@@ -6602,7 +5865,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Peercoin Testnet":
                 return CoinInfo(
@@ -6631,7 +5893,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Primecoin":
                 return CoinInfo(
@@ -6660,7 +5921,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Qtum":
                 return CoinInfo(
@@ -6689,7 +5949,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Qtum Testnet":
                 return CoinInfo(
@@ -6718,7 +5977,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ravencoin":
                 return CoinInfo(
@@ -6747,7 +6005,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ravencoin Testnet":
                 return CoinInfo(
@@ -6776,7 +6033,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ritocoin":
                 return CoinInfo(
@@ -6805,65 +6061,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "SmartCash":
-                return CoinInfo(
-                    name,  # coin_name
-                    "SMART",  # coin_shortcut
-                    8,  # decimals
-                    63,  # address_type
-                    18,  # address_type_p2sh
-                    780000000000,  # maxfee_kb
-                    "SmartCash Signed Message:\n",  # signed_message_header
-                    0x0488b21e,  # xpub_magic
-                    None,  # xpub_magic_segwit_p2sh
-                    None,  # xpub_magic_segwit_native
-                    None,  # xpub_magic_multisig_segwit_p2sh
-                    None,  # xpub_magic_multisig_segwit_native
-                    None,  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    224,  # slip44
-                    False,  # segwit
-                    False,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-smart',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "SmartCash Testnet":
-                return CoinInfo(
-                    name,  # coin_name
-                    "tSMART",  # coin_shortcut
-                    8,  # decimals
-                    65,  # address_type
-                    21,  # address_type_p2sh
-                    1000000,  # maxfee_kb
-                    "SmartCash Signed Message:\n",  # signed_message_header
-                    0x043587cf,  # xpub_magic
-                    None,  # xpub_magic_segwit_p2sh
-                    None,  # xpub_magic_segwit_native
-                    None,  # xpub_magic_multisig_segwit_p2sh
-                    None,  # xpub_magic_multisig_segwit_native
-                    None,  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    1,  # slip44
-                    False,  # segwit
-                    False,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-smart',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Stakenet":
                 return CoinInfo(
@@ -6892,7 +6089,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Syscoin":
                 return CoinInfo(
@@ -6921,7 +6117,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Unobtanium":
                 return CoinInfo(
@@ -6950,7 +6145,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "VIPSTARCOIN":
                 return CoinInfo(
@@ -6979,7 +6173,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Verge":
                 return CoinInfo(
@@ -7008,7 +6201,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Viacoin":
                 return CoinInfo(
@@ -7037,7 +6229,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "ZCore":
                 return CoinInfo(
@@ -7066,7 +6257,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Zcash":
                 return CoinInfo(
@@ -7095,7 +6285,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Zcash Testnet":
                 return CoinInfo(
@@ -7124,7 +6313,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ecash":
                 return CoinInfo(
@@ -7153,7 +6341,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Brhodium":
                 return CoinInfo(
@@ -7182,7 +6369,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
         raise ValueError  # Unknown coin name
     if utils.INTERNAL_MODEL == "D001":
@@ -7213,7 +6399,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Regtest":
             return CoinInfo(
@@ -7242,7 +6427,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Signet":
             return CoinInfo(
@@ -7271,7 +6455,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Testnet":
             return CoinInfo(
@@ -7300,7 +6483,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if not utils.BITCOIN_ONLY:
             if name == "Actinium":
@@ -7330,7 +6512,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Axe":
                 return CoinInfo(
@@ -7359,7 +6540,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bcash":
                 return CoinInfo(
@@ -7388,7 +6568,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bcash Testnet":
                 return CoinInfo(
@@ -7417,7 +6596,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bprivate":
                 return CoinInfo(
@@ -7446,7 +6624,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bitcore":
                 return CoinInfo(
@@ -7475,7 +6652,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "CPUchain":
                 return CoinInfo(
@@ -7504,7 +6680,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Crown":
                 return CoinInfo(
@@ -7533,7 +6708,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Dogecoin":
                 return CoinInfo(
@@ -7562,7 +6736,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Elements":
                 return CoinInfo(
@@ -7591,7 +6764,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    {'address_prefix': 4, 'blech32_prefix': 'el'},  # confidential_assets
                 )
             if name == "Feathercoin":
                 return CoinInfo(
@@ -7620,7 +6792,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Firo":
                 return CoinInfo(
@@ -7649,7 +6820,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Firo Testnet":
                 return CoinInfo(
@@ -7678,7 +6848,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Florincoin":
                 return CoinInfo(
@@ -7707,7 +6876,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Fujicoin":
                 return CoinInfo(
@@ -7736,65 +6904,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "Groestlcoin":
-                return CoinInfo(
-                    name,  # coin_name
-                    "GRS",  # coin_shortcut
-                    8,  # decimals
-                    36,  # address_type
-                    5,  # address_type_p2sh
-                    16000000000,  # maxfee_kb
-                    "GroestlCoin Signed Message:\n",  # signed_message_header
-                    0x0488b21e,  # xpub_magic
-                    0x049d7cb2,  # xpub_magic_segwit_p2sh
-                    0x04b24746,  # xpub_magic_segwit_native
-                    0x0488b21e,  # xpub_magic_multisig_segwit_p2sh
-                    0x0488b21e,  # xpub_magic_multisig_segwit_native
-                    "grs",  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    17,  # slip44
-                    True,  # segwit
-                    True,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-groestl',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "Groestlcoin Testnet":
-                return CoinInfo(
-                    name,  # coin_name
-                    "tGRS",  # coin_shortcut
-                    8,  # decimals
-                    111,  # address_type
-                    196,  # address_type_p2sh
-                    100000,  # maxfee_kb
-                    "GroestlCoin Signed Message:\n",  # signed_message_header
-                    0x043587cf,  # xpub_magic
-                    0x044a5262,  # xpub_magic_segwit_p2sh
-                    0x045f1cf6,  # xpub_magic_segwit_native
-                    0x043587cf,  # xpub_magic_multisig_segwit_p2sh
-                    0x043587cf,  # xpub_magic_multisig_segwit_native
-                    "tgrs",  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    1,  # slip44
-                    True,  # segwit
-                    True,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-groestl',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Komodo":
                 return CoinInfo(
@@ -7823,7 +6932,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Koto":
                 return CoinInfo(
@@ -7852,7 +6960,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Litecoin":
                 return CoinInfo(
@@ -7881,7 +6988,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Litecoin Testnet":
                 return CoinInfo(
@@ -7910,7 +7016,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Monacoin":
                 return CoinInfo(
@@ -7939,7 +7044,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Peercoin":
                 return CoinInfo(
@@ -7968,7 +7072,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Peercoin Testnet":
                 return CoinInfo(
@@ -7997,7 +7100,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Primecoin":
                 return CoinInfo(
@@ -8026,7 +7128,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Qtum":
                 return CoinInfo(
@@ -8055,7 +7156,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Qtum Testnet":
                 return CoinInfo(
@@ -8084,7 +7184,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ravencoin":
                 return CoinInfo(
@@ -8113,7 +7212,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ravencoin Testnet":
                 return CoinInfo(
@@ -8142,7 +7240,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ritocoin":
                 return CoinInfo(
@@ -8171,65 +7268,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "SmartCash":
-                return CoinInfo(
-                    name,  # coin_name
-                    "SMART",  # coin_shortcut
-                    8,  # decimals
-                    63,  # address_type
-                    18,  # address_type_p2sh
-                    780000000000,  # maxfee_kb
-                    "SmartCash Signed Message:\n",  # signed_message_header
-                    0x0488b21e,  # xpub_magic
-                    None,  # xpub_magic_segwit_p2sh
-                    None,  # xpub_magic_segwit_native
-                    None,  # xpub_magic_multisig_segwit_p2sh
-                    None,  # xpub_magic_multisig_segwit_native
-                    None,  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    224,  # slip44
-                    False,  # segwit
-                    False,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-smart',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "SmartCash Testnet":
-                return CoinInfo(
-                    name,  # coin_name
-                    "tSMART",  # coin_shortcut
-                    8,  # decimals
-                    65,  # address_type
-                    21,  # address_type_p2sh
-                    1000000,  # maxfee_kb
-                    "SmartCash Signed Message:\n",  # signed_message_header
-                    0x043587cf,  # xpub_magic
-                    None,  # xpub_magic_segwit_p2sh
-                    None,  # xpub_magic_segwit_native
-                    None,  # xpub_magic_multisig_segwit_p2sh
-                    None,  # xpub_magic_multisig_segwit_native
-                    None,  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    1,  # slip44
-                    False,  # segwit
-                    False,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-smart',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Stakenet":
                 return CoinInfo(
@@ -8258,7 +7296,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Syscoin":
                 return CoinInfo(
@@ -8287,7 +7324,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Unobtanium":
                 return CoinInfo(
@@ -8316,7 +7352,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "VIPSTARCOIN":
                 return CoinInfo(
@@ -8345,7 +7380,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Verge":
                 return CoinInfo(
@@ -8374,7 +7408,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Viacoin":
                 return CoinInfo(
@@ -8403,7 +7436,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "ZCore":
                 return CoinInfo(
@@ -8432,7 +7464,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Zcash":
                 return CoinInfo(
@@ -8461,7 +7492,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Zcash Testnet":
                 return CoinInfo(
@@ -8490,7 +7520,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ecash":
                 return CoinInfo(
@@ -8519,7 +7548,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Brhodium":
                 return CoinInfo(
@@ -8548,7 +7576,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
         raise ValueError  # Unknown coin name
     if utils.INTERNAL_MODEL == "D002":
@@ -8579,7 +7606,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Regtest":
             return CoinInfo(
@@ -8608,7 +7634,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Signet":
             return CoinInfo(
@@ -8637,7 +7662,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if name == "Testnet":
             return CoinInfo(
@@ -8666,7 +7690,6 @@ def by_name(name: str) -> CoinInfo:
                 False,  # extra_data
                 False,  # timestamp
                 False,  # overwintered
-                None,  # confidential_assets
             )
         if not utils.BITCOIN_ONLY:
             if name == "Actinium":
@@ -8696,7 +7719,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Axe":
                 return CoinInfo(
@@ -8725,7 +7747,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bcash":
                 return CoinInfo(
@@ -8754,7 +7775,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bcash Testnet":
                 return CoinInfo(
@@ -8783,7 +7803,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bprivate":
                 return CoinInfo(
@@ -8812,7 +7831,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Bitcore":
                 return CoinInfo(
@@ -8841,7 +7859,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "CPUchain":
                 return CoinInfo(
@@ -8870,7 +7887,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Crown":
                 return CoinInfo(
@@ -8899,7 +7915,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Dogecoin":
                 return CoinInfo(
@@ -8928,7 +7943,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Elements":
                 return CoinInfo(
@@ -8957,7 +7971,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    {'address_prefix': 4, 'blech32_prefix': 'el'},  # confidential_assets
                 )
             if name == "Feathercoin":
                 return CoinInfo(
@@ -8986,7 +7999,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Firo":
                 return CoinInfo(
@@ -9015,7 +8027,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Firo Testnet":
                 return CoinInfo(
@@ -9044,7 +8055,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Florincoin":
                 return CoinInfo(
@@ -9073,7 +8083,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Fujicoin":
                 return CoinInfo(
@@ -9102,65 +8111,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "Groestlcoin":
-                return CoinInfo(
-                    name,  # coin_name
-                    "GRS",  # coin_shortcut
-                    8,  # decimals
-                    36,  # address_type
-                    5,  # address_type_p2sh
-                    16000000000,  # maxfee_kb
-                    "GroestlCoin Signed Message:\n",  # signed_message_header
-                    0x0488b21e,  # xpub_magic
-                    0x049d7cb2,  # xpub_magic_segwit_p2sh
-                    0x04b24746,  # xpub_magic_segwit_native
-                    0x0488b21e,  # xpub_magic_multisig_segwit_p2sh
-                    0x0488b21e,  # xpub_magic_multisig_segwit_native
-                    "grs",  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    17,  # slip44
-                    True,  # segwit
-                    True,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-groestl',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "Groestlcoin Testnet":
-                return CoinInfo(
-                    name,  # coin_name
-                    "tGRS",  # coin_shortcut
-                    8,  # decimals
-                    111,  # address_type
-                    196,  # address_type_p2sh
-                    100000,  # maxfee_kb
-                    "GroestlCoin Signed Message:\n",  # signed_message_header
-                    0x043587cf,  # xpub_magic
-                    0x044a5262,  # xpub_magic_segwit_p2sh
-                    0x045f1cf6,  # xpub_magic_segwit_native
-                    0x043587cf,  # xpub_magic_multisig_segwit_p2sh
-                    0x043587cf,  # xpub_magic_multisig_segwit_native
-                    "tgrs",  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    1,  # slip44
-                    True,  # segwit
-                    True,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-groestl',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Komodo":
                 return CoinInfo(
@@ -9189,7 +8139,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Koto":
                 return CoinInfo(
@@ -9218,7 +8167,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Litecoin":
                 return CoinInfo(
@@ -9247,7 +8195,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Litecoin Testnet":
                 return CoinInfo(
@@ -9276,7 +8223,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Monacoin":
                 return CoinInfo(
@@ -9305,7 +8251,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Peercoin":
                 return CoinInfo(
@@ -9334,7 +8279,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Peercoin Testnet":
                 return CoinInfo(
@@ -9363,7 +8307,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Primecoin":
                 return CoinInfo(
@@ -9392,7 +8335,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Qtum":
                 return CoinInfo(
@@ -9421,7 +8363,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Qtum Testnet":
                 return CoinInfo(
@@ -9450,7 +8391,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ravencoin":
                 return CoinInfo(
@@ -9479,7 +8419,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ravencoin Testnet":
                 return CoinInfo(
@@ -9508,7 +8447,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ritocoin":
                 return CoinInfo(
@@ -9537,65 +8475,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "SmartCash":
-                return CoinInfo(
-                    name,  # coin_name
-                    "SMART",  # coin_shortcut
-                    8,  # decimals
-                    63,  # address_type
-                    18,  # address_type_p2sh
-                    780000000000,  # maxfee_kb
-                    "SmartCash Signed Message:\n",  # signed_message_header
-                    0x0488b21e,  # xpub_magic
-                    None,  # xpub_magic_segwit_p2sh
-                    None,  # xpub_magic_segwit_native
-                    None,  # xpub_magic_multisig_segwit_p2sh
-                    None,  # xpub_magic_multisig_segwit_native
-                    None,  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    224,  # slip44
-                    False,  # segwit
-                    False,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-smart',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
-                )
-            if name == "SmartCash Testnet":
-                return CoinInfo(
-                    name,  # coin_name
-                    "tSMART",  # coin_shortcut
-                    8,  # decimals
-                    65,  # address_type
-                    21,  # address_type_p2sh
-                    1000000,  # maxfee_kb
-                    "SmartCash Signed Message:\n",  # signed_message_header
-                    0x043587cf,  # xpub_magic
-                    None,  # xpub_magic_segwit_p2sh
-                    None,  # xpub_magic_segwit_native
-                    None,  # xpub_magic_multisig_segwit_p2sh
-                    None,  # xpub_magic_multisig_segwit_native
-                    None,  # bech32_prefix
-                    None,  # cashaddr_prefix
-                    1,  # slip44
-                    False,  # segwit
-                    False,  # taproot
-                    None,  # fork_id
-                    False,  # force_bip143
-                    False,  # decred
-                    False,  # negative_fee
-                    'secp256k1-smart',  # curve_name
-                    False,  # extra_data
-                    False,  # timestamp
-                    False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Stakenet":
                 return CoinInfo(
@@ -9624,7 +8503,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Syscoin":
                 return CoinInfo(
@@ -9653,7 +8531,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Unobtanium":
                 return CoinInfo(
@@ -9682,7 +8559,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "VIPSTARCOIN":
                 return CoinInfo(
@@ -9711,7 +8587,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Verge":
                 return CoinInfo(
@@ -9740,7 +8615,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     True,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Viacoin":
                 return CoinInfo(
@@ -9769,7 +8643,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "ZCore":
                 return CoinInfo(
@@ -9798,7 +8671,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Zcash":
                 return CoinInfo(
@@ -9827,7 +8699,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Zcash Testnet":
                 return CoinInfo(
@@ -9856,7 +8727,6 @@ def by_name(name: str) -> CoinInfo:
                     True,  # extra_data
                     False,  # timestamp
                     True,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Ecash":
                 return CoinInfo(
@@ -9885,7 +8755,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
             if name == "Brhodium":
                 return CoinInfo(
@@ -9914,7 +8783,6 @@ def by_name(name: str) -> CoinInfo:
                     False,  # extra_data
                     False,  # timestamp
                     False,  # overwintered
-                    None,  # confidential_assets
                 )
         raise ValueError  # Unknown coin name
     raise ValueError  # Unknown model

@@ -192,39 +192,6 @@ VECTORS = (  # case name, coin_name, path, script_type, address, message, signat
         altcoin=True,
     ),
     case(
-        "grs-p2pkh",
-        "Groestlcoin",
-        "m/44h/17h/0h/0/0",
-        S.SPENDADDRESS,
-        False,
-        "Fj62rBJi8LvbmWu2jzkaUX1NFXLEqDLoZM",
-        "test",
-        "20d39869afe38fc631cf7983e64f9b65f5268e48c1f55ce857874d1bbf91b015322b7d312fb23dc8c816595bec2f8e82e7242dc6d658d1c45193babd37a6fe6133",
-        altcoin=True,
-    ),
-    case(
-        "grs-segwit-p2sh",
-        "Groestlcoin",
-        "m/49h/17h/0h/0/0",
-        S.SPENDP2SHWITNESS,
-        False,
-        "31inaRqambLsd9D7Ke4USZmGEVd3PHkh7P",
-        "test",
-        "23f340fc9f9ea6469e13dbc743b70313e4d076bcd8ce867eddd71ec41160d02a4a462205d21ec6e49502bf3e2a8463d48e895ca56f6b385b15ec2cc7556292ecae",
-        altcoin=True,
-    ),
-    case(
-        "grs-segwit-native",
-        "Groestlcoin",
-        "m/84h/17h/0h/0/0",
-        S.SPENDWITNESS,
-        False,
-        "grs1qw4teyraux2s77nhjdwh9ar8rl9dt7zww8r6lne",
-        "test",
-        "288253db4b4a1d5dac059296385310a353ef80992c4777a44133a335d12d3444da6c287d32aec4071ec49ae327e208f89ba0a115a129f106221c8dd5590fd3df13",
-        altcoin=True,
-    ),
-    case(
         "decred",
         "Decred",
         "m/44h/42h/0h/0/0",
@@ -341,7 +308,7 @@ def test_signmessage_long(
         assert sig.signature.hex() == signature
 
 
-@pytest.mark.models("core", skip=["safe3"], reason="Not implemented")
+@pytest.mark.models("core")
 @pytest.mark.parametrize(
     "coin_name, path, script_type, no_script_type, address, message, signature", VECTORS
 )
@@ -445,6 +412,24 @@ def test_signmessage_pagination_eckhart(session: Session, message: str, is_long:
     _pagination_test(session, message, is_long)
 
 
+@pytest.mark.models("core")
+def test_signmessage_carriage_return(session: Session):
+    # A carriage return is not a line break. It is shown as a char that cannot
+    # be printed and the text around it stays visible. On T3T1, the return in
+    # this message comes at the end of the last but one line of the first page,
+    # where it used to hide the text around it.
+    message = (
+        "Loan agreement\n22 October 2026\nbetween me, Alice,\nand Bob and Carol.\n"
+        "On 1 January 2027\nI will pay Bob 50 \rBTC, and Carol 1 BTC."
+    )
+    btc.sign_message(
+        session,
+        coin_name="Bitcoin",
+        n=parse_path("m/44h/0h/0h/0/0"),
+        message=message,
+    )
+
+
 @pytest.mark.models("t2t1", reason="Tailored to TT fonts and screen size")
 def test_signmessage_pagination_trailing_newline(session: Session):
     message = "THIS\nMUST\nNOT\nBE\nPAGINATED\n"
@@ -466,6 +451,23 @@ def test_signmessage_pagination_trailing_newline(session: Session):
             n=parse_path("m/44h/0h/0h/0/0"),
             message=message,
         )
+
+
+@pytest.mark.models("core")
+def test_signmessage_codepoints(session: Session):
+    # A char the font cannot print is drawn as its code point, `U+XXXX` with at
+    # least four hex digits. Show code points of one to six significant digits,
+    # in pairs between two printable chars, so that each code point is next to
+    # both a printable char and another code point.
+    codepoints = (0x1, 0x12, 0x103, 0x1004, 0x10005, 0x100006)
+    pairs = zip(codepoints[::2], codepoints[1::2])
+    message = " ".join(f"a{chr(first)}{chr(second)}b" for first, second in pairs)
+    btc.sign_message(
+        session,
+        coin_name="Bitcoin",
+        n=parse_path("m/44h/0h/0h/0/0"),
+        message=message,
+    )
 
 
 def test_signmessage_path_warning(session: Session):

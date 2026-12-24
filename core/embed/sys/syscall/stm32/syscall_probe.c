@@ -66,7 +66,7 @@ bool probe_read_access(const void *addr, size_t len) {
   }
 
 #ifdef FRAMEBUFFER
-  if (applet->privileges.framebuffer_access &&
+  if (applet->privileges.framebuffer_access == sectrue &&
       mpu_inside_active_fb(addr, len)) {
     return true;
   }
@@ -122,11 +122,38 @@ bool probe_write_access(void *addr, size_t len) {
   }
 
 #ifdef FRAMEBUFFER
-  if (applet->privileges.framebuffer_access &&
+  if (applet->privileges.framebuffer_access == sectrue &&
       mpu_inside_active_fb(addr, len)) {
     return true;
   }
 #endif
+
+  return false;
+}
+
+bool probe_code_read_access(const void *addr, size_t len) {
+  applet_t *applet = syscall_get_context();
+
+  if (applet == NULL) {
+    return false;
+  }
+
+  if (addr == NULL) {
+    return false;
+  }
+
+  // Address overflow check
+  if ((uintptr_t)addr + len < (uintptr_t)addr) {
+    return false;
+  }
+
+  if (inside_area(addr, len, &applet->layout.code1)) {
+    return true;
+  }
+
+  if (inside_area(addr, len, &applet->layout.code2)) {
+    return true;
+  }
 
   return false;
 }

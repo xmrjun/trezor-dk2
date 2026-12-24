@@ -1,10 +1,17 @@
 {
   "current": {
-    "merkle_root": "dfa7acde057eacc6521911da36c0ed703b5412aaf37758b2af7f454be70a3f59",
-    "datetime": "2026-10-21T14:34:39.520944+00:00",
-    "commit": "8e0c3ae569055bb2c22149ece6215b8b66f81786"
+    "merkle_root": "ab00d6b158f55f7dc2dfe1bd3d0da290873319a17bae00a5c615be71458aeffd",
+    "datetime": "2026-11-26T17:17:48.481916+00:00",
+    "commit": "2203c08f644c5d0f5d906d4614cb01c7613e7533"
   },
   "history": [
+    {
+      "signature": "03a7c4420e7f37bdf86434ed09604026b977805b3b9602c7788e743217615ec621c02e959cb9045a65755a684dc41d59a1b0711e07942583afc81c5369745b8b04",
+      "version": "2.13.1.0",
+      "merkle_root": "669df642fc2c1e9390859e5a21f16deb1ecce559c6cccdec0ffe3ca220de50ee",
+      "datetime": "2026-11-06T13:53:56.477007+00:00",
+      "commit": "4289e23b317e98ab6a5e8237723e0cd57f44934c"
+    },
     {
       "signature": "0344fd53873873b61d1c7bb45fd89161a5426e59b2fab2be9995d3d7802075bf25d03c2c915349193d804e786f4efd0c0aa7465c2f142d7e486f93e1e91076640c",
       "version": "2.13.0.0",

@@ -59,7 +59,7 @@ if t.TYPE_CHECKING:
             self,
             hold_ms: int | None = None,
             wait: bool | None = None,
-        ) -> "None": ...
+        ) -> None: ...
 
     InputFlowType = t.Generator[None, messages.ButtonRequest, None]
 
@@ -80,7 +80,7 @@ class LayoutType(Enum):
     Eckhart = auto()
 
     @classmethod
-    def from_model(cls, model: models.TrezorModel) -> "LayoutType":
+    def from_model(cls, model: models.TrezorModel) -> LayoutType:
         # The model's UI layout is sourced from the single-source model registry
         # (trezorlib._modeldata); LayoutType member names match those layout
         # names, so a new model is handled without touching this function.
@@ -93,7 +93,7 @@ class LayoutType(Enum):
         raise ValueError(f"Unknown model: {model}")
 
     @classmethod
-    def from_internal_name(cls, internal_name: str) -> "LayoutType":
+    def from_internal_name(cls, internal_name: str) -> LayoutType:
         model = models.by_internal_name(internal_name)
         if model is not None and model.layout:
             return cls[model.layout]
@@ -488,6 +488,13 @@ class LayoutContent(UnstructuredJSONReader):
     def has_menu(self) -> bool:
         return bool(self.find_unique_value_by_key("has_menu", False, bool))
 
+    def is_horizontal(self) -> bool:
+        return bool(self.find_unique_value_by_key("horizontal", False, bool))
+
+    def danger_menu_items(self) -> list[bool]:
+        """Which menu items are dangerous, e.g. cancelling the flow (Caesar)."""
+        return self.find_unique_value_by_key("danger_items", [], list)
+
     def has_flow_menu(self) -> bool:
         return bool(self.find_unique_value_by_key("has_flow_menu", False, bool))
 
@@ -501,7 +508,7 @@ def _make_input_func(
     button: messages.DebugButton | None = None,
     physical_button: messages.DebugPhysicalButton | None = None,
     swipe: messages.DebugSwipeDirection | None = None,
-) -> "InputFunc":
+) -> InputFunc:
     decision = messages.DebugLinkDecision(
         button=button,
         physical_button=physical_button,
@@ -509,7 +516,7 @@ def _make_input_func(
     )
 
     def input_func(
-        self: "DebugLink",
+        self: DebugLink,
         hold_ms: int | None = None,
         wait: bool | None = None,
     ) -> None:
@@ -521,7 +528,7 @@ def _make_input_func(
 
 
 class DebugLink:
-    def __init__(self, transport: "Transport", auto_interact: bool = True) -> None:
+    def __init__(self, transport: Transport, auto_interact: bool = True) -> None:
         transport.open(reopen=True)
 
         self.transport = transport
@@ -725,6 +732,36 @@ class DebugLink:
                 ),
                 wait=False,
             )
+
+    @contextmanager
+    def hold_button(self, button: messages.DebugPhysicalButton) -> t.Iterator[None]:
+        """Hold a physical button while the block is executed."""
+        self._decision(
+            messages.DebugLinkDecision(
+                physical_button=button,
+                touch_event_type=DebugTouchEventType.TOUCH_START,
+            ),
+            wait=False,
+        )
+        try:
+            yield
+        finally:
+            self._decision(
+                messages.DebugLinkDecision(
+                    physical_button=button,
+                    touch_event_type=DebugTouchEventType.TOUCH_END,
+                ),
+                wait=False,
+            )
+
+    def press_right_with_shift(self, count: int = 1) -> None:
+        """Press the right button `count` times while holding the left button as
+        "Shift" (Caesar), which triggers its secondary function, e.g. scrolling up."""
+        with self.hold_button(messages.DebugPhysicalButton.LEFT_BTN):
+            # wait for "Shift" to engage (200 ms in the firmware)
+            time.sleep(0.3)
+            for _ in range(count):
+                self.press_right()
 
     def synchronize_at(
         self, layout_text: str | list[str], timeout: float = 5
@@ -957,10 +994,18 @@ class DebugLink:
         )
         info = dict(sorted((item.name, item.value) for item in resp.items))
         if info["total"]:
+            # older firmware doesn't report GC stats
+            stats = "".join(
+                f" {key}={info[key]}"
+                for key in ("count", "used_min", "used_max")
+                if key in info
+            )
             LOG.debug(
-                "GC info: free=%.2f%% max_free=%.2f%%",
+                "GC info: free=%.2f%% max_free=%.2f%% total=%d%s",
                 100 * info["free"] / info["total"],
                 100 * info["max_free"] / info["total"],
+                info["total"],
+                stats,
             )
 
         prev_info = self.prev_gc_info
@@ -1043,7 +1088,7 @@ class DebugUI:
         next(self.input_flow)  # start default input flow generator
 
     def default_input_flow(
-        self, on_page: t.Callable[["LayoutContent"], None] | None = None
+        self, on_page: t.Callable[[LayoutContent], None] | None = None
     ) -> InputFlowType:
         while True:
             br = yield
@@ -1113,6 +1158,56 @@ class DebugUI:
             assert "ScrolledVerticalMenu" in menu_layout.all_components()
         assert gen is None
 
+    def _visit_bolt_info(
+        self, layout: LayoutContent, gen: t.Generator[None, t.Any, None] | None
+    ) -> LayoutContent:
+        assert self.debuglink.layout_type is LayoutType.Bolt
+        assert layout.has_menu()
+
+        if gen:
+            next(gen)
+
+        # Open the info layout behind the corner info button.
+        self.debuglink.click(self.debuglink.screen_buttons.menu())
+        info_layout = self.debuglink.read_layout()
+        assert (
+            "SimplePage" in info_layout.all_components()
+            or "ButtonPage" in info_layout.all_components()
+        )
+
+        gen = _step(gen)
+
+        for _ in range(info_layout.page_count() - 1):
+            # Go through the info screen pages
+            if info_layout.is_horizontal():
+                self.debuglink.swipe_left()
+            else:
+                self.debuglink.swipe_up()
+
+        # Info layouts with a cancel button are closed with the corner button,
+        # while property lists have a "Close" button at the bottom.
+        if "SimplePage" in info_layout.all_components():
+            self.debuglink.click(self.debuglink.screen_buttons.menu())
+        else:
+            self.debuglink.click(self.debuglink.screen_buttons.ok())
+
+        assert gen is None
+        restored_layout = self.debuglink.read_layout()
+        assert restored_layout.all_components() == layout.all_components()
+
+        # A manual INFO handler (e.g. `show_address`) rebuilds the main layout
+        # after the detour, restarting it at page 0. Advance back to the page
+        # the visit started from, so that pagination continues undisturbed.
+        expected_page = layout.active_page()
+        for _ in range(expected_page):
+            if restored_layout.active_page() == expected_page:
+                break
+            self.debuglink.swipe_up()
+            restored_layout = self.debuglink.read_layout()
+        assert restored_layout.active_page() == expected_page
+
+        return restored_layout
+
     def visit_menu_items(
         self, gen: t.Generator[None, t.Any, None] | None = None
     ) -> LayoutContent:
@@ -1124,13 +1219,19 @@ class DebugUI:
         ):
             return layout
 
+        if self.debuglink.layout_type is LayoutType.Bolt:
+            # On Bolt, `has_menu` marks the corner info button (Bolt has an info
+            # page rather than a multi-item menu). The visit below returns to
+            # this layout, so no confirmation happens here.
+            return self._visit_bolt_info(layout, gen)
+
         # enter menu layout and click its items
         is_menu = False
         is_flow_menu = False
         if layout.has_menu():
             is_menu = True
             if self.debuglink.layout_type is LayoutType.Caesar:
-                self.debuglink.press_right()
+                self.debuglink.press_left()
             else:
                 self.debuglink.click(self.debuglink.screen_buttons.menu())
 
@@ -1154,11 +1255,13 @@ class DebugUI:
                 raise UnexpectedMenuError(menu_layout.json_str)
         elif self.debuglink.layout_type is LayoutType.Caesar:
             assert gen is None, "Menu visiting callback not yet supported on Caesar"
-            menu_items_count = self.debuglink.read_layout().page_count()
-            for _ in range(menu_items_count):
-                self.debuglink.press_middle()
-                # paginate through all properties and confirm
-                self._paginate_and_confirm(None)
+            menu_layout = self.debuglink.read_layout()
+            danger_items = menu_layout.danger_menu_items()
+            for i in range(menu_layout.page_count()):
+                if i >= len(danger_items) or not danger_items[i]:
+                    self.debuglink.press_middle()
+                    # paginate through all properties and confirm
+                    self._paginate_and_confirm(None)
                 # paginate to next menu item
                 self.debuglink.press_right()
 
@@ -1173,7 +1276,7 @@ class DebugUI:
     def _paginate_and_confirm(
         self,
         pages: int | None,
-        on_page: t.Callable[["LayoutContent"], None] | None = None,
+        on_page: t.Callable[[LayoutContent], None] | None = None,
     ) -> None:
         # TODO: we should check for `debuglink.layout` instead of `debuglink.model` but it fails emu sanity check of T3W1
         if pages is None:
@@ -1242,7 +1345,7 @@ class MessageFilter:
         self.fields: dict[str, t.Any] = {}
         self.update_fields(**fields)
 
-    def update_fields(self, **fields: t.Any) -> "MessageFilter":
+    def update_fields(self, **fields: t.Any) -> MessageFilter:
         for name, value in fields.items():
             try:
                 self.fields[name] = self.from_message_or_type(value)
@@ -1252,9 +1355,7 @@ class MessageFilter:
         return self
 
     @classmethod
-    def from_message_or_type(
-        cls, message_or_type: "ExpectedMessage"
-    ) -> "MessageFilter":
+    def from_message_or_type(cls, message_or_type: ExpectedMessage) -> MessageFilter:
         if isinstance(message_or_type, cls):
             return message_or_type
         if isinstance(message_or_type, protobuf.MessageType):
@@ -1266,7 +1367,7 @@ class MessageFilter:
         raise TypeError("Invalid kind of expected response")
 
     @classmethod
-    def from_message(cls, message: protobuf.MessageType) -> "MessageFilter":
+    def from_message(cls, message: protobuf.MessageType) -> MessageFilter:
         fields = {}
         for field in message.FIELDS.values():
             value = getattr(message, field.name)
@@ -1320,7 +1421,7 @@ class MessageFilter:
 
 
 class MessageFilterGenerator:
-    def __getattr__(self, key: str) -> t.Callable[..., "MessageFilter"]:
+    def __getattr__(self, key: str) -> t.Callable[..., MessageFilter]:
         message_type = getattr(messages, key)
         return MessageFilter(message_type).update_fields
 
@@ -1331,7 +1432,7 @@ message_filters = MessageFilterGenerator()
 if t.TYPE_CHECKING:
 
     class DebugSession(client.Session[client.TrezorClient, t.Any]):
-        test_ctx: "TrezorTestContext"
+        test_ctx: TrezorTestContext
         debug: DebugLink
         layout_type: LayoutType
 
@@ -1637,7 +1738,7 @@ class TrezorTestContext:
         else:
             return msg
 
-    def __enter__(self) -> "TrezorTestContext":
+    def __enter__(self) -> TrezorTestContext:
         # For usage in with/expected_responses
         if self.in_with_statement:
             raise RuntimeError("Do not nest!")
@@ -2062,7 +2163,7 @@ class ScreenButtons:
             raise ValueError("Wrong layout type")
 
     # select word component buttons
-    def word_check_words(self) -> "list[Coords]":
+    def word_check_words(self) -> list[Coords]:
         if self.layout_type in (LayoutType.Bolt, LayoutType.Delizia):
             return [
                 (self._mid(), self._grid(self._height(), 4, 1)),
@@ -2079,7 +2180,7 @@ class ScreenButtons:
             raise ValueError("Wrong layout type")
 
     # vertical menu buttons
-    def vertical_menu_items(self) -> "list[Coords]":
+    def vertical_menu_items(self) -> list[Coords]:
         if self.layout_type is LayoutType.Delizia:
             return [
                 (self._mid(), self._grid(self._height(), 4, 1)),
@@ -2096,7 +2197,7 @@ class ScreenButtons:
             raise ValueError("Wrong layout type")
 
     # vertical menu buttons
-    def vertical_menu_prev_next(self) -> "list[Coords]":
+    def vertical_menu_prev_next(self) -> list[Coords]:
         if self.layout_type is LayoutType.Delizia:
             return [
                 (self._left(), self._grid(self._height(), 4, 3)),
@@ -2202,7 +2303,7 @@ class ButtonActions:
     def __init__(self, debuglink: DebugLink) -> None:
         self.debuglink = debuglink
 
-    def _passphrase_choices(self, char: str) -> "tuple[str, ...]":
+    def _passphrase_choices(self, char: str) -> tuple[str, ...]:
         if char in " *#" or char.islower():
             if self.debuglink.layout_type is LayoutType.Bolt:
                 return PASSPHRASE_LOWERCASE_BOLT
@@ -2222,7 +2323,7 @@ class ButtonActions:
         else:
             return PASSPHRASE_SPECIAL
 
-    def _label_choices(self, char: str) -> "tuple[str, ...]":
+    def _label_choices(self, char: str) -> tuple[str, ...]:
         if char in " *#" or char.islower():
             if self.debuglink.layout_type is LayoutType.Eckhart:
                 return LABEL_LOWERCASE_ECKHART
@@ -2257,9 +2358,11 @@ class ButtonActions:
             yield from self._type_word_bip39(word)
 
     def _type_word_slip39(self, word: str) -> t.Iterator[Coords]:
-        for l in word:
+        for letter in word:
             idx = next(
-                i for i, letters in enumerate(BUTTON_LETTERS_SLIP39) if l in letters
+                i
+                for i, letters in enumerate(BUTTON_LETTERS_SLIP39)
+                if letter in letters
             )
             yield self.debuglink.screen_buttons.mnemonic_from_index(idx)
 
@@ -2283,8 +2386,32 @@ class ButtonActions:
         click_amount = BUTTON_LETTERS_BIP39[idx].index(letter) + 1
         return self.debuglink.screen_buttons.mnemonic_from_index(idx), click_amount
 
+    def _navigate_to_caesar_menu_item(self, idx: int) -> str:
+        """Move to the nth item of the menu carousel and select it."""
+        layout = self.debuglink.synchronize_at("SimpleChoice")
+        current = layout.active_page()
+        for _ in range(idx - current):
+            self.debuglink.press_right()
+        for _ in range(current - idx):
+            self.debuglink.press_left()
+        layout = self.debuglink.read_layout()
+        assert layout.active_page() == idx
+        current_choice = layout.find_unique_value_by_key("current_choice", {}, dict)
+        self.debuglink.press_middle()
+        return current_choice.get("content", "")
+
+    def close_menu(self) -> None:
+        """Close the menu carousel (Caesar) by moving to its first item and
+        pressing the cross."""
+        assert self.debuglink.layout_type is LayoutType.Caesar
+        layout = self.debuglink.synchronize_at("SimpleChoice")
+        for _ in range(layout.active_page() + 1):
+            self.debuglink.press_left()
+
     def navigate_to_menu_item(self, idx: int) -> str:
         """Navigate to the nth item in the vertical menu. Starts from 0. Returns the selected item text."""
+        if self.debuglink.layout_type is LayoutType.Caesar:
+            return self._navigate_to_caesar_menu_item(idx)
         item_buttons = self.debuglink.screen_buttons.vertical_menu_items()
         layout = self.debuglink.read_layout()
         if self.debuglink.layout_type is LayoutType.Delizia:

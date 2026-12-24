@@ -66,9 +66,7 @@ ifneq ($(FUZZER),1) # This can be removed once the fuzzer machine uses at least 
 endif
 
 ZKP_CFLAGS = \
-	-DECMULT_GEN_PREC_BITS=4 \
 	-DECMULT_WINDOW_SIZE=2 \
-	-DENABLE_MODULE_GENERATOR \
 	-DENABLE_MODULE_RECOVERY \
 	-DENABLE_MODULE_SCHNORRSIG \
 	-DENABLE_MODULE_EXTRAKEYS \
@@ -87,7 +85,6 @@ CFLAGS += -I..
 CFLAGS += -DUSE_ETHEREUM=1
 CFLAGS += -DUSE_KECCAK=1
 CFLAGS += -DUSE_MONERO=1
-CFLAGS += -DUSE_NEM=1
 CFLAGS += -DUSE_CARDANO=1
 CFLAGS += -DUSE_INSECURE_PRNG=1
 CFLAGS += -DAES_128
@@ -119,10 +116,8 @@ SRCS  += noise_xxpsk3.c
 SRCS  += blake256.c
 SRCS  += blake2b.c blake2s.c
 SRCS  += chacha_drbg.c
-SRCS  += groestl.c
 SRCS  += chacha20poly1305/chacha20poly1305.c chacha20poly1305/chacha_merged.c chacha20poly1305/poly1305-donna.c chacha20poly1305/rfc7539.c
 SRCS  += rc4.c
-SRCS  += nem.c
 SRCS  += segwit_addr.c cash_addr.c
 SRCS  += memzero.c
 SRCS  += shamir.c

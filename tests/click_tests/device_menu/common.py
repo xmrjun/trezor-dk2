@@ -180,7 +180,7 @@ class Menu(Enum):
                 content.append(TR.auto_lock__title)
                 content.append(TR.wipe_code__title)
             if not needs_backup and not no_backup and not unfinished_backup:
-                content.append(TR.reset__check_backup_title)
+                content.append(TR.recovery__title_dry_run)
             return content
 
         def pin_content():
@@ -226,7 +226,7 @@ class Menu(Enum):
             content.extend([TR.regulatory__title, TR.words__about, TR.wipe__title])
             return content
 
-        lookup: dict["Menu", Callable[[], list[str] | None]] = {
+        lookup: dict[Menu, Callable[[], list[str] | None]] = {
             Menu.ROOT: root_content,
             Menu.PAIR_AND_CONNECT: connection_content,
             Menu.SETTINGS: settings_content,

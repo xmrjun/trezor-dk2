@@ -33,7 +33,7 @@
   },
   "header": {
     "language": "fr-FR",
-    "version": "2.13.1.0"
+    "version": "2.13.2.0"
   },
   "translations": {
     "addr_mismatch__contact_support_at": {
@@ -106,7 +106,7 @@
       "Bolt": "",
       "Caesar": "",
       "Delizia": "",
-      "Eckhart": "Ce n'est PAS votre adresse"
+      "Eckhart": "Ce n'est PAS votre adresse."
     },
     "address__xpub": {
       "Bolt": "XPUB",
@@ -114,6 +114,7 @@
       "Delizia": "XPUB",
       "Eckhart": "Clé publique (XPUB)"
     },
+    "address__xpub_export_warning": "Un ordinateur quantique pourrait déduire toutes les clés dérivées de cette clé publique.",
     "address_details__account_info": {
       "Bolt": "Infos compte",
       "Caesar": "Infos du compte",
@@ -184,9 +185,9 @@
     },
     "backup__new_wallet_created": {
       "Bolt": "",
-      "Caesar": "Portefeuille créé.\n",
-      "Delizia": "Portefeuille créé.\n",
-      "Eckhart": "Portefeuille créé.\n"
+      "Caesar": "Portefeuille créé.",
+      "Delizia": "Portefeuille créé.",
+      "Eckhart": "Portefeuille créé."
     },
     "backup__new_wallet_successfully_created": {
       "Bolt": "Portefeuille créé avec succès.",
@@ -212,12 +213,6 @@
       "Delizia": "Sauvegarde du portefeuille terminée.",
       "Eckhart": "Sauvegarde du portefeuille terminée."
     },
-    "backup__title_backup_wallet": {
-      "Bolt": "",
-      "Caesar": "Sauvegarder le portefeuille",
-      "Delizia": "",
-      "Eckhart": ""
-    },
     "backup__title_create_wallet_backup": "Créez une sauvegarde de portefeuille",
     "backup__title_skip": {
       "Bolt": "",
@@ -227,7 +222,7 @@
     },
     "backup__type_create": "",
     "backup__type_have": "",
-    "backup__type_n1w1": "",
+    "backup__type_k1n1": "",
     "backup__type_wordlist": "",
     "backup__want_to_skip": {
       "Bolt": "Voulez-vous vraiment ignorer la sauvegarde ?",
@@ -275,7 +270,6 @@
     },
     "bitcoin__multiple_accounts": "Plusieurs comptes",
     "bitcoin__new_fee_rate": "Nouveau taux de frais",
-    "bitcoin__simple_send_of": "Envoi simple de",
     "bitcoin__ticket_amount": "Montant du ticket",
     "bitcoin__title_confirm_details": {
       "Bolt": "Conf. détails",
@@ -302,7 +296,6 @@
       "Eckhart": "Mettre à jour la transaction"
     },
     "bitcoin__unknown_path": "Chemin inconnu",
-    "bitcoin__unknown_transaction": "Transaction inconnue",
     "bitcoin__unusually_high_fee": {
       "Bolt": "Frais anormalement élevés.",
       "Caesar": "Frais exceptionnellement élevés.",
@@ -475,7 +468,7 @@
     },
     "buttons__back": "Retour",
     "buttons__back_up": {
-      "Bolt": "Sauveg.",
+      "Bolt": "Sauve- garder",
       "Caesar": "Sauvegarder",
       "Delizia": "Sauvegarder",
       "Eckhart": "Sauvegarder"
@@ -500,12 +493,7 @@
       "Eckhart": ""
     },
     "buttons__continue": "Continuer",
-    "buttons__continue_anyway": {
-      "Bolt": "",
-      "Caesar": "",
-      "Delizia": "Continuer quand même",
-      "Eckhart": "Continuer quand même"
-    },
+    "buttons__continue_anyway": "Continuer quand même",
     "buttons__details": "Détails",
     "buttons__disconnect": {
       "Bolt": "",
@@ -527,7 +515,7 @@
     "buttons__go_back": "Retour",
     "buttons__hold_to_confirm": {
       "Bolt": "Maintenez pour confirmer",
-      "Caesar": "Maintenez pr conf.",
+      "Caesar": "Confirmer",
       "Delizia": "Maintenez pour confirmer",
       "Eckhart": "Maintenez pour confirmer"
     },
@@ -557,7 +545,13 @@
     },
     "buttons__select": "Sélectionner",
     "buttons__set": "Définir",
-    "buttons__show_all": "Tout afficher",
+    "buttons__shift": {
+      "Bolt": "",
+      "Caesar": "Shift",
+      "Delizia": "",
+      "Eckhart": ""
+    },
+    "buttons__show_all": "Affichage complet",
     "buttons__show_details": "Afficher les détails",
     "buttons__show_next": {
       "Bolt": "Afficher la suite",
@@ -610,12 +604,7 @@
     "cardano__confirming_pool_registration": "Confirmation de l'enregistrement du pool en tant que propriétaire.",
     "cardano__confirming_transaction": "Confirmation d'une transaction.",
     "cardano__cost": "Coût",
-    "cardano__credential_intro_template": {
-      "Bolt": "L'identifiant de {0} est un(e) {1}",
-      "Caesar": "L'identifiant de {0} est un(e) {1}",
-      "Delizia": "L'identifiant de {0} est un(e) {1} :",
-      "Eckhart": "L'identifiant de {0} est un(e) {1} :"
-    },
+    "cardano__credential_intro_template": "L'identifiant de {0} est un(e) {1}",
     "cardano__credential_mismatch": "L'identifiant ne correspond pas à l'identifiant de paiement.",
     "cardano__datum_hash": "Hash du datum",
     "cardano__delegating_to": "Délégation à",
@@ -642,6 +631,7 @@
     "cardano__no_output_tx": "La transaction n'a pas de sortie, le réseau ne peut pas être vérifié.",
     "cardano__nonce": "Nonce",
     "cardano__other": "Autres",
+    "cardano__output_contains_datum_or_ref_script": "La sortie contient un datum ou un script de référence.",
     "cardano__path": "chemin",
     "cardano__pledge": {
       "Bolt": "Montant engagé",
@@ -684,7 +674,12 @@
     "cardano__script_n_of_k": "N sur K",
     "cardano__script_reward": "récompense de script",
     "cardano__sending": "Envoi",
-    "cardano__show_simple": "Affich. simplif.",
+    "cardano__show_simple": {
+      "Bolt": "Affichage simplifié",
+      "Caesar": "Affich. simplif.",
+      "Delizia": "Affichage simplifié",
+      "Eckhart": "Affichage simplifié"
+    },
     "cardano__sign_message_path_template": "Signer le message avec {0}",
     "cardano__sign_tx_path_template": "Signer la transaction avec {0}",
     "cardano__stake_delegation": "Délégation du staking",
@@ -727,7 +722,7 @@
     "coinjoin__max_rounds": "Nombre max de tours",
     "coinjoin__title": "Autoriser le Coinjoin",
     "coinjoin__title_progress": "Coinjoin en cours...",
-    "coinjoin__waiting_for_others": "En attente des autres",
+    "coinjoin__waiting_for_others": "En attente des autres...",
     "confirm_total__fee_rate": "Taux des frais",
     "confirm_total__title_fee": "Infos sur les frais",
     "confirm_total__title_sending_from": {
@@ -747,222 +742,6 @@
       "Caesar": "Confirmer l'entropie",
       "Delizia": "Confirmer l'entropie",
       "Eckhart": "Confirmer l'entropie"
-    },
-    "eos__about_to_sign_template": {
-      "Bolt": "Vous êtes sur le point de signer {0}.",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__action_name": {
-      "Bolt": "Nom de l'action",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__arbitrary_data": {
-      "Bolt": "Données arbitraires",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__buy_ram": {
-      "Bolt": "Acheter de la RAM",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__bytes": {
-      "Bolt": "Octets",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__cancel_vote": {
-      "Bolt": "Annuler le vote",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__checksum": {
-      "Bolt": "Checksum",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__code": {
-      "Bolt": "Code",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__contract": {
-      "Bolt": "Contrat",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__cpu": {
-      "Bolt": "CPU",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__creator": {
-      "Bolt": "Créateur",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__delete_auth": {
-      "Bolt": "Supprimer l'autorisation",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__link_auth": {
-      "Bolt": "Lier auth.",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__memo": {
-      "Bolt": "Mémo",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__name": {
-      "Bolt": "Nom",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__net": {
-      "Bolt": "NET",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__new_account": {
-      "Bolt": "Nouveau compte",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__owner": {
-      "Bolt": "Propriétaire",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__parent": {
-      "Bolt": "Parent",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__payer": {
-      "Bolt": "Payeur",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__permission": {
-      "Bolt": "Permissions",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__proxy": {
-      "Bolt": "Proxy",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__receiver": {
-      "Bolt": "Destinataire",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__refund": {
-      "Bolt": "Rembourser",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__requirement": {
-      "Bolt": "Exigence",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__sell_ram": {
-      "Bolt": "Vendre de la RAM",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__sender": {
-      "Bolt": "Expéditeur",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__threshold": {
-      "Bolt": "Seuil",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__to": {
-      "Bolt": "À",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__transfer": {
-      "Bolt": "Transfert",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__type": {
-      "Bolt": "Type",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__unlink_auth": {
-      "Bolt": "Dissocier l'autorisation",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__update_auth": {
-      "Bolt": "Mettre à jour l'autorisation",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__vote_for_producers": {
-      "Bolt": "Voter pour les producteurs",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__vote_for_proxy": {
-      "Bolt": "Voter pour le mandataire",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__voter": {
-      "Bolt": "Votant",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
     },
     "ethereum__all_evms": "Tous les EVM",
     "ethereum__approve": {
@@ -1107,25 +886,15 @@
       "Eckhart": "Données :\n{0} / {1} octets"
     },
     "ethereum__title_signing_address": "Adresse de signature",
-    "ethereum__title_token_contract": {
-      "Bolt": "Adresse de token",
-      "Caesar": "Adresse de contrat du jeton",
-      "Delizia": "Adresse de token",
-      "Eckhart": "Adresse de contrat du jeton"
-    },
+    "ethereum__title_token_contract": "Adresse du contrat",
     "ethereum__to": "À",
-    "ethereum__token_contract": {
-      "Bolt": "Adresse de contrat du jeton",
-      "Caesar": "Contrat du jeton",
-      "Delizia": "Adresse de contrat du jeton",
-      "Eckhart": "Adresse de contrat du jeton"
-    },
+    "ethereum__token_contract": "Adresse du contrat",
     "ethereum__units_template": "{0} unités",
     "ethereum__unknown_contract_address": {
       "Bolt": "Adresse de contrat inconnue.",
       "Caesar": "Adresse de contrat inconnue",
       "Delizia": "Adresse de contrat inconnue.",
-      "Eckhart": "Adresse de contrat du jeton inconnue."
+      "Eckhart": "Adresse de contrat inconnue."
     },
     "ethereum__unknown_token": "Jeton inconnu",
     "ethereum__valid_signature": "La signature est valide.",
@@ -1137,6 +906,7 @@
       "Delizia": "Vérifiez pour déposer dans le coffre.",
       "Eckhart": "Vérifiez les détails pour déposer dans le coffre."
     },
+    "ethereum__vault_owner_address": "Adresse du propriétaire",
     "ethereum__vault_redeem_intro": {
       "Bolt": "Vérifiez pour récupérer depuis le coffre.",
       "Caesar": "Vérifiez pour récupérer depuis le coffre.",
@@ -1460,14 +1230,27 @@
       "Delizia": "",
       "Eckhart": ""
     },
+    "k1n1__err_damaged": "",
+    "k1n1__err_empty": "",
+    "k1n1__err_nonempty": "",
+    "k1n1__footer_first": "",
+    "k1n1__footer_last": "",
+    "k1n1__footer_next": "",
+    "k1n1__hold_first": "",
+    "k1n1__hold_last": "",
+    "k1n1__hold_next": "",
+    "k1n1__reading": "",
+    "k1n1__writing": "",
     "language__change_to_template": "Changer la langue en {0} ?",
-    "language__changed": {
-      "Bolt": "La langue a été changée avec succès.",
-      "Caesar": "La langue a été changée avec succès",
-      "Delizia": "La langue a été changée avec succès.",
-      "Eckhart": "La langue a été changée avec succès."
-    },
+    "language__changed": "La langue a été changée avec succès.",
+    "language__czech": "Tchèque",
+    "language__english": "Anglais",
+    "language__french": "Français",
+    "language__german": "Allemand",
+    "language__indonesian": "Indonésien",
+    "language__portuguese": "Portugais ",
     "language__progress": "Changement de langue...",
+    "language__spanish": "Espagnol",
     "language__title": "Paramètres de langue",
     "led__disable": {
       "Bolt": "",
@@ -1516,6 +1299,12 @@
       "Caesar": "",
       "Delizia": "",
       "Eckhart": "Déverrouiller"
+    },
+    "menu__turn_off": {
+      "Bolt": "",
+      "Caesar": "",
+      "Delizia": "",
+      "Eckhart": "Éteindre"
     },
     "misc__decrypt_value": "Déchiffrer la valeur",
     "misc__enable_labeling": "Activer l'étiquetage ?",
@@ -1570,7 +1359,12 @@
       "Delizia": "Frais inchangés.",
       "Eckhart": "Frais inchangés"
     },
-    "modify_fee__title": "Modifier les frais",
+    "modify_fee__title": {
+      "Bolt": "",
+      "Caesar": "Modifier les frais",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "modify_fee__transaction_fee": {
       "Bolt": "Frais de transaction :",
       "Caesar": "Frais de transaction :",
@@ -1595,323 +1389,6 @@
     "monero__wanna_export_watchkey": "Voulez-vous vraiment exporter les identifiants en lecture seule ?",
     "monero__wanna_start_refresh": "Voulez-vous vraiment\ndémarrer l'actualisation ?",
     "monero__wanna_sync_key_images": "Voulez-vous vraiment\nsynchroniser les images clés ?",
-    "n1w1__err_damaged": "",
-    "n1w1__err_empty": "",
-    "n1w1__err_nonempty": "",
-    "n1w1__footer_first": "",
-    "n1w1__footer_last": "",
-    "n1w1__footer_next": "",
-    "n1w1__hold_first": "",
-    "n1w1__hold_last": "",
-    "n1w1__hold_next": "",
-    "n1w1__reading": "",
-    "n1w1__writing": "",
-    "nem__absolute": {
-      "Bolt": "absolu(e)(s)",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__activate": {
-      "Bolt": "Activer",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__add": {
-      "Bolt": "Ajouter",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_action": {
-      "Bolt": "Confirmer action",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_address": {
-      "Bolt": "Confirmer adresse",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_creation_fee": {
-      "Bolt": "Confirmer les frais de création",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_mosaic": {
-      "Bolt": "Confirmer la mosaïque",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_multisig_fee": {
-      "Bolt": "Confirmer les frais de multi-signature",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_namespace": {
-      "Bolt": "Confirmer l'espace de noms",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_payload": {
-      "Bolt": "Confirmer la payload",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_properties": {
-      "Bolt": "Confirmer les propriétés",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_rental_fee": {
-      "Bolt": "Confirmer les frais de location",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_transfer_of": {
-      "Bolt": "Confirmer le transfert de",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__convert_account_to_multisig": {
-      "Bolt": "Convertir le compte en compte multisig ?",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__cosign_transaction_for": {
-      "Bolt": "Cosigner la transaction pour",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__cosignatory": {
-      "Bolt": " cosignataire",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__create_mosaic": {
-      "Bolt": "Créer une mosaïque",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__create_namespace": {
-      "Bolt": "Créer un espace de noms",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__deactivate": {
-      "Bolt": "Désactiver",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__decrease": {
-      "Bolt": "Diminuer",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__description": {
-      "Bolt": "Description",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__divisibility_and_levy_cannot_be_shown": {
-      "Bolt": "La divisibilité et la commission ne peuvent pas être affichés pour les mosaïques inconnues.",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__encrypted": {
-      "Bolt": "Chiffré",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__final_confirm": {
-      "Bolt": "Confirmation finale",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__immutable": {
-      "Bolt": "non modifiable",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__increase": {
-      "Bolt": "Augmenter",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__initial_supply": {
-      "Bolt": "Offre initiale",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__initiate_transaction_for": {
-      "Bolt": "Initier une transaction pour",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_divisibility": {
-      "Bolt": "Divisibilité de la commission",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_fee": {
-      "Bolt": "Commission",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_fee_of": {
-      "Bolt": "Confirmer la commission de la mosaïque de",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_mosaic": {
-      "Bolt": "Mosaïque de la commission",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_namespace": {
-      "Bolt": "Espace de noms de la commission",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_recipient": {
-      "Bolt": "Bénéficiaire de la commission",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_type": {
-      "Bolt": "Type de commission",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__modify_supply_for": {
-      "Bolt": "Modifier l'offre pour",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__modify_the_number_of_cosignatories_by": {
-      "Bolt": "Modifier le nombre de cosignataires de ",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__mutable": {
-      "Bolt": "modifiable",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__of": {
-      "Bolt": "de",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__percentile": {
-      "Bolt": "percentile",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__raw_units_template": {
-      "Bolt": "{0} unités brutes",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__remote_harvesting": {
-      "Bolt": " récolte à distance ?",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__remove": {
-      "Bolt": "Supprimer",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__set_minimum_cosignatories_to": {
-      "Bolt": "Définir le nombre min de cosignataires à ",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__sign_tx_fee_template": {
-      "Bolt": "Signer cette transaction\net payer {0}\nde frais de réseau ?",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__supply_change": {
-      "Bolt": "Modification de l'offre",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__supply_units_template": {
-      "Bolt": "{0} l'offre de {1} unités entières ?",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__transferable": {
-      "Bolt": "Transférable",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__under_namespace": {
-      "Bolt": "sous l'espace de noms",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__unencrypted": {
-      "Bolt": "Non chiffré(e)(s)",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__unknown_mosaic": {
-      "Bolt": "Mosaïque inconnue !",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
     "nostr__event_kind_template": "Type d'événement : {0}",
     "passphrase__access_wallet": {
       "Bolt": "Accéder à la Passphrase du portefeuille ?",
@@ -1996,7 +1473,7 @@
       "Eckhart": "Modifier le PIN"
     },
     "pin__change_question": "Modifier le PIN ?",
-    "pin__changed": "PIN modifié.",
+    "pin__changed": "Code PIN modifié.",
     "pin__cursor_will_change": {
       "Bolt": "",
       "Caesar": "La position du curseur changera entre les saisies pour une meilleure sécurité.",
@@ -2074,7 +1551,7 @@
     "pin__turn_off": "Voulez-vous vraiment désactiver la protection par PIN ?",
     "pin__turn_on": "Activer la protection par code PIN ?",
     "pin__wipe_code_exists_description": {
-      "Bolt": "Le code d'effacement doit être désactivé avant le code PIN.",
+      "Bolt": "Désactivez le code d'effacement avant le PIN.",
       "Caesar": "Désactivez le code d'effacement avant de désactiver la protection par code PIN.",
       "Delizia": "Désactivez le code d'effacement avant de désactiver la protection par code PIN.",
       "Eckhart": "Désactivez le code d'effacement avant de désactiver la protection par code PIN."
@@ -2112,7 +1589,7 @@
     "recovery__cancel_dry_run": {
       "Bolt": "",
       "Caesar": "",
-      "Delizia": "Annuler la vérif. de la sauveg.",
+      "Delizia": "Annuler la vérification",
       "Eckhart": ""
     },
     "recovery__check_dry_run": {
@@ -2167,24 +1644,19 @@
     },
     "recovery__enter_share_from_diff_group": "Saisissez un fragment d'un autre groupe.",
     "recovery__group_num_template": "Groupe {0}",
-    "recovery__group_threshold_reached": "Seuil de groupe atteint.",
+    "recovery__group_threshold_reached": {
+      "Bolt": "Seuil de groupe atteint.",
+      "Caesar": "Seuil de groupe atteint",
+      "Delizia": "Seuil de groupe atteint",
+      "Eckhart": "Seuil de groupe atteint."
+    },
     "recovery__invalid_share_entered": "Fragment de récupération saisi invalide.",
     "recovery__invalid_wallet_backup_entered": "Sauvegarde de portefeuille saisie invalide.",
-    "recovery__more_shares_needed": {
-      "Bolt": "Plus de fragments requis",
-      "Caesar": "Plus de fragments requis",
-      "Delizia": "Plus de fragments requis",
-      "Eckhart": "Plus de fragments requis."
-    },
-    "recovery__num_of_words": {
-      "Bolt": "Choisir le nbre de mots de la sauveg.",
-      "Caesar": "Sélectionnez le nombre de mots de votre sauvegarde.",
-      "Delizia": "Sélectionnez le nombre de mots de votre sauvegarde.",
-      "Eckhart": "Sélectionnez le nombre de mots de votre sauvegarde."
-    },
+    "recovery__more_shares_needed": "Plus de fragments requis.",
+    "recovery__num_of_words": "Sélectionnez le nombre de mots de votre sauvegarde.",
     "recovery__progress_will_be_lost": "Toute progression sera perdue.",
     "recovery__share_already_entered": {
-      "Bolt": "Fragment déjà saisi",
+      "Bolt": "Fragment déjà saisi.",
       "Caesar": "Fragment déjà saisi",
       "Delizia": "Fragment déjà saisi",
       "Eckhart": "Fragment déjà saisi. Veuillez en saisir un autre."
@@ -2193,7 +1665,7 @@
       "Bolt": "",
       "Caesar": "",
       "Delizia": "",
-      "Eckhart": "Le fragment ne correspond pas"
+      "Eckhart": "Le fragment ne correspond pas."
     },
     "recovery__share_from_another_multi_share_backup": "Vous avez saisi un fragment d'une autre sauvegarde.",
     "recovery__share_from_group_entered_template": {
@@ -2211,18 +1683,13 @@
       "Eckhart": "Récupérer un portefeuille"
     },
     "recovery__title_cancel_dry_run": {
-      "Bolt": "Annuler la vérif. de la sauveg.",
-      "Caesar": "Annuler la vérif. de la sauveg.",
-      "Delizia": "Annuler la vérif. de la sauveg.",
+      "Bolt": "Annuler la vérification de la sauvegarde",
+      "Caesar": "Annuler la vérification de la sauvegarde",
+      "Delizia": "Annuler la vérification de la sauvegarde",
       "Eckhart": ""
     },
     "recovery__title_cancel_recovery": "Annuler la récupération",
-    "recovery__title_dry_run": {
-      "Bolt": "Vérif. sauvegarde",
-      "Caesar": "Vérif. de la sauveg.",
-      "Delizia": "Vérification de la sauvegarde",
-      "Eckhart": "Vérification de la sauvegarde"
-    },
+    "recovery__title_dry_run": "Vérification de la sauvegarde",
     "recovery__title_recover": {
       "Bolt": "Récupérer un portefeuille",
       "Caesar": "Récupérer portefeuille",
@@ -2234,12 +1701,7 @@
     "recovery__type_word_x_of_y_template": "Tapez le mot {0} sur {1}",
     "recovery__unlock_repeated_backup": "Créer une sauvegarde supplémentaire ?",
     "recovery__unlock_repeated_backup_verb": "Créer une sauvegarde",
-    "recovery__wallet_recovered": {
-      "Bolt": "Récupération du portefeuille terminée.",
-      "Caesar": "Récupération du portefeuille terminée",
-      "Delizia": "Récupération du portefeuille terminée.",
-      "Eckhart": "Récupération du portefeuille terminée."
-    },
+    "recovery__wallet_recovered": "Récupération du portefeuille terminée.",
     "recovery__wanna_cancel_dry_run": "Voulez-vous vraiment annuler la vérification de la sauvegarde ?",
     "recovery__wanna_cancel_recovery": "Voulez-vous vraiment annuler le processus de récupération ?",
     "recovery__word_count_template": "({0} mots)",
@@ -2255,18 +1717,8 @@
       "Delizia": "{count} {plural} supplémentaires commençant par",
       "Eckhart": "Il vous faut {count} {plural} supplémentaires commençant par"
     },
-    "recovery__x_more_shares_needed_template_plural": {
-      "Bolt": "{count} {plural} supplémentaire(s) requis",
-      "Caesar": "{count} {plural} restant(s)",
-      "Delizia": "{count} {plural} supplémentaire(s) requis",
-      "Eckhart": "{count} {plural} supplémentaire(s) requis."
-    },
-    "recovery__x_of_y_entered_template": {
-      "Bolt": "{0} sur {1} fragments saisi(s)",
-      "Caesar": "{0} sur {1} fragments saisi(s)",
-      "Delizia": "{0} sur {1} fragments saisi(s)",
-      "Eckhart": "{0} sur {1} fragments saisi(s)."
-    },
+    "recovery__x_more_shares_needed_template_plural": "{count} {plural} supplémentaire(s) requis.",
+    "recovery__x_of_y_entered_template": "{0} sur {1} fragments saisi(s).",
     "recovery__you_have_entered": {
       "Bolt": "Vous avez saisi",
       "Caesar": "Vous avez saisi",
@@ -2298,7 +1750,7 @@
       "Eckhart": ""
     },
     "reset__button_create": {
-      "Bolt": "Créer un portef.",
+      "Bolt": "Créer un portefeuille",
       "Caesar": "Créer un portef.",
       "Delizia": "",
       "Eckhart": ""
@@ -2322,12 +1774,6 @@
       "Delizia": "Vérifions rapidement votre sauvegarde.",
       "Eckhart": "Vérifions rapidement votre sauvegarde."
     },
-    "reset__check_backup_title": {
-      "Bolt": "",
-      "Caesar": "Vérifier la sauvegarde",
-      "Delizia": "",
-      "Eckhart": "Vérifier la sauvegarde"
-    },
     "reset__check_group_share_title_template": {
       "Bolt": "Fragment {1}/Groupe {0}",
       "Caesar": "",
@@ -2347,9 +1793,9 @@
       "Eckhart": ""
     },
     "reset__check_wallet_backup_title": {
-      "Bolt": "Vérifiez la sauveg.",
+      "Bolt": "Vérifier la sauvegarde",
       "Caesar": "Vérifier la sauvegarde du portefeuille",
-      "Delizia": "Vérifiez la sauveg.",
+      "Delizia": "Vérifier la sauvegarde",
       "Eckhart": "Vérifier la sauvegarde du portefeuille"
     },
     "reset__continue_with_next_share": {
@@ -2445,7 +1891,7 @@
     },
     "reset__never_make_digital_copy": "Ne conservez jamais votre sauvegarde sous forme numérique.",
     "reset__num_of_share_holders_template": {
-      "Bolt": "{0} personnes ou emplacements.",
+      "Bolt": "{0} personnes ou emplacements auront un fragment.",
       "Caesar": "",
       "Delizia": "",
       "Eckhart": ""
@@ -2511,12 +1957,7 @@
       "Delizia": "Fragm. de récupération {0}",
       "Eckhart": ""
     },
-    "reset__recovery_wallet_backup_title": {
-      "Bolt": "Sauvegarde du portef.",
-      "Caesar": "Sauvegarde du portefeuille",
-      "Delizia": "Sauvegarde du portef.",
-      "Eckhart": "Sauvegarde du portefeuille"
-    },
+    "reset__recovery_wallet_backup_title": "Sauvegarde du portefeuille",
     "reset__repeat_for_all_shares": {
       "Bolt": "",
       "Caesar": "",
@@ -2524,7 +1965,7 @@
       "Eckhart": "Répéter pour tous les fragments."
     },
     "reset__required_number_of_groups": {
-      "Bolt": "Nombre de groupes requis pour la récup.",
+      "Bolt": "Le nombre de groupes requis pour la récupération.",
       "Caesar": "",
       "Delizia": "Le nombre de groupes requis pour la récupération.",
       "Eckhart": "Le nombre de groupes requis pour la récupération."
@@ -2538,7 +1979,7 @@
     "reset__select_threshold": {
       "Bolt": "",
       "Caesar": "",
-      "Delizia": "Sélectionnez le nbre de fragm. min requis pour la récupération.",
+      "Delizia": "Fragments minimum requis pour récupérer votre portefeuille.",
       "Eckhart": "Sélectionnez le nombre de fragments minimum requis pour récupérer votre portefeuille."
     },
     "reset__select_word_from_share_template": {
@@ -2616,8 +2057,8 @@
     "reset__slip39_checklist_num_shares_x_template": {
       "Bolt": "",
       "Caesar": "",
-      "Delizia": "Nombre de fragm. : {0}",
-      "Eckhart": "Nombre de fragments : {0}"
+      "Delizia": "Nombre de fragments : {0}",
+      "Eckhart": "Nombre de fragments : {0}"
     },
     "reset__slip39_checklist_set_num_groups": {
       "Bolt": "Définir le nombre de groupes",
@@ -2736,10 +2177,10 @@
       "Bolt": "trezor.io/tos",
       "Caesar": "trezor.io/tos",
       "Delizia": "trezor.io/tos",
-      "Eckhart": "Plus d'infos sur trezor.io/tos"
+      "Eckhart": "Plus d'infos sur trezor.io/tos."
     },
     "reset__total_number_of_shares_in_group_template": {
-      "Bolt": "Nombre total de fragments du groupe {0}.",
+      "Bolt": "Définir le nombre total de fragments dans le groupe {0}.",
       "Caesar": "",
       "Delizia": "Définir le nombre total de fragments dans le groupe {0}.",
       "Eckhart": "Définir le nombre total de fragments dans le groupe {0}."
@@ -2759,8 +2200,8 @@
     },
     "reset__write_down_words_template": {
       "Bolt": "",
-      "Caesar": "Écrivez les {0} mots suivants dans l'ordre.",
-      "Delizia": "Écrivez les {0} mots suivants dans l'ordre sur la carte de sauvegarde de portefeuille.",
+      "Caesar": "Écrivez les {0} mots suivants dans l'ordre sur la carte de sauvegarde.",
+      "Delizia": "Écrivez les {0} mots suivants dans l'ordre sur la carte de sauvegarde.",
       "Eckhart": "Écrivez les {0} mots suivants dans l'ordre sur la carte de sauvegarde de portefeuille."
     },
     "reset__wrong_word_selected": {
@@ -2924,7 +2365,7 @@
       "Eckhart": ""
     },
     "sd_card__wrong_sd_card": {
-      "Bolt": "Mauvaise carte SD.",
+      "Bolt": "Mauvaise carte SD",
       "Caesar": "",
       "Delizia": "Mauvaise carte SD.",
       "Eckhart": ""
@@ -2950,7 +2391,12 @@
       "Eckhart": ""
     },
     "send__maximum_fee": "Frais max",
-    "send__multisig_different_paths": "Utiliser des chemins différents pour différents XPUB.",
+    "send__multisig_different_paths": {
+      "Bolt": "Utiliser des chemins différents pour différents XPUB.",
+      "Caesar": "Utiliser des chemins différents pour différents XPUB",
+      "Delizia": "Utiliser des chemins différents pour différents XPUB.",
+      "Eckhart": "Utiliser des chemins différents pour différents XPUB."
+    },
     "send__receiving_to_multisig": "Réception sur une adresse multisig.",
     "send__send_from": "Envoyer depuis",
     "send__send_in_the_app": {
@@ -2975,8 +2421,8 @@
     "send__to_the_total_amount": {
       "Bolt": "Pour un total de :",
       "Caesar": "",
-      "Delizia": "Pour un total de :",
-      "Eckhart": "Pour un total de :"
+      "Delizia": "Pour un total de",
+      "Eckhart": "Pour un total de"
     },
     "send__total_amount": "Montant total",
     "send__transaction_id": "ID de transaction",
@@ -2989,8 +2435,8 @@
     "send__you_are_contributing": {
       "Bolt": "Vous contribuez :",
       "Caesar": "",
-      "Delizia": "Vous contribuez :",
-      "Eckhart": "Vous contribuez :"
+      "Delizia": "Vous contribuez",
+      "Eckhart": "Vous contribuez"
     },
     "setting__adjust": "Ajuster",
     "setting__apply": "Appliquer",
@@ -3031,6 +2477,12 @@
     "solana__claim_question": "Récupérer les SOL du compte de staking ?",
     "solana__claim_recipient_warning": "Réclamation des SOL à une adresse externe à ce portefeuille.",
     "solana__confirm_multisig": "Confirmer la multi-signature",
+    "solana__details_not_reviewed": {
+      "Bolt": "",
+      "Caesar": "",
+      "Delizia": "",
+      "Eckhart": "Vous êtes sur le point de signer sans vérifier les détails de la transaction."
+    },
     "solana__expected_fee": "Frais attendus",
     "solana__instruction_accounts_template": "L'instruction contient {0} comptes et ses données font {1} octets.",
     "solana__instruction_data": "Données d'instruction",
@@ -3046,6 +2498,18 @@
     "solana__multiple_signers": "Plusieurs signataires",
     "solana__offchain_is_multisig": "Le message suivant nécessite plusieurs signataires.",
     "solana__priority_fee": "Frais de priorité",
+    "solana__skip_details": {
+      "Bolt": "",
+      "Caesar": "",
+      "Delizia": "Passer les détails",
+      "Eckhart": "Passer les détails"
+    },
+    "solana__skip_details_hint": {
+      "Bolt": "",
+      "Caesar": "",
+      "Delizia": "En cas de délais d'attente dépassé, signez directement depuis le menu.",
+      "Eckhart": "En cas de délais d'attente dépassé, signez directement depuis le menu."
+    },
     "solana__stake": "Mettre en staking",
     "solana__stake_account": "Compte de staking",
     "solana__stake_on_question": "Mettre en staking des SOL sur {0} ?",
@@ -3057,6 +2521,12 @@
     },
     "solana__stake_withdrawal_warning": "Le portefeuille actuel n'est pas l'autorité de retrait du staking SOL.",
     "solana__stake_withdrawal_warning_title": "Adresse de l'autorité de retrait",
+    "solana__title_blind_signing": {
+      "Bolt": "",
+      "Caesar": "",
+      "Delizia": "Signature aveugle",
+      "Eckhart": "Signature aveugle"
+    },
     "solana__transaction_contains_unknown_instructions": "La transaction contient des instructions inconnues.",
     "solana__transaction_requires_x_signers_template": "La transaction nécessite {0} signataires, ce qui augmente les frais.",
     "solana__unknown_token": "Jeton inconnu",
@@ -3068,6 +2538,12 @@
     },
     "solana__unstake": "Retirer du staking",
     "solana__unstake_question": "Retirer les SOL du compte de staking ?",
+    "solana__view_details_in_menu": {
+      "Bolt": "",
+      "Caesar": "",
+      "Delizia": "",
+      "Eckhart": "Voir les détails dans le menu."
+    },
     "solana__vote_account": "Compte de vote",
     "stellar__account_merge": "Fusion de comptes",
     "stellar__account_thresholds": "Seuils de compte",
@@ -3093,7 +2569,7 @@
     "stellar__destination": "Destination",
     "stellar__exchanges_require_memo": "Mémo non défini. Généralement requis pour un envoi vers une plateforme d'échange.",
     "stellar__ext_auth": "Autorisations Externes",
-    "stellar__ext_auth_message": "La transaction contient des invocations autorisées de manière externe.",
+    "stellar__ext_auth_message": "Transaction incluant des appels autorisés par un tiers.",
     "stellar__final_confirm": "Confirmation finale",
     "stellar__from": "Depuis",
     "stellar__hash": "Hash",
@@ -3161,18 +2637,6 @@
       "Delizia": "Voulez-vous vraiment renouveler la clé d'identité déléguée utilisée pour Suite Sync ? Cela invalidera les clés précédentes.",
       "Eckhart": "Vous êtes sur le point de renouveler la clé d'identité déléguée utilisée pour Suite Sync. Cela invalidera les clés précédentes. Voulez-vous continuer ?"
     },
-    "tezos__baker_address": "Adresse du Baker",
-    "tezos__balance": "Solde",
-    "tezos__ballot": "Vote",
-    "tezos__confirm_delegation": "Confirmer la délégation",
-    "tezos__confirm_origination": "Confirmer l'origine",
-    "tezos__delegator": "Délégateur",
-    "tezos__proposal": "Proposition",
-    "tezos__register_delegate": "Enregistrer le délégué",
-    "tezos__remove_delegation": "Révoquer la délégation",
-    "tezos__submit_ballot": "Soumettre le vote",
-    "tezos__submit_proposal": "Soumettre une proposition",
-    "tezos__submit_proposals": "Soumettre des propositions",
     "thp__autoconnect": {
       "Bolt": "",
       "Caesar": "",
@@ -3188,7 +2652,7 @@
     "thp__autoconnect_title": {
       "Bolt": "",
       "Caesar": "",
-      "Delizia": "",
+      "Delizia": "Identifiant de connexion auto",
       "Eckhart": "Identifiant de connexion auto"
     },
     "thp__code_entry": {
@@ -3281,6 +2745,12 @@
     },
     "tron__owner_address": "Adresse du propriétaire",
     "tron__undelegate_resource": "Annuler la délégation",
+    "tutorial__complete": {
+      "Bolt": "",
+      "Caesar": "Finir le tutoriel",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "tutorial__continue": {
       "Bolt": "",
       "Caesar": "",
@@ -3305,6 +2775,12 @@
       "Delizia": "Le Trezor Model One, créé en 2013,\nétait le premier portefeuille physique crypto au monde.",
       "Eckhart": ""
     },
+    "tutorial__hold_left_press_right": {
+      "Bolt": "",
+      "Caesar": "Maintenez GAUCHE, appuyez sur DROITE.",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "tutorial__last_one": {
       "Bolt": "",
       "Caesar": "",
@@ -3313,13 +2789,13 @@
     },
     "tutorial__lets_begin": {
       "Bolt": "",
-      "Caesar": "",
+      "Caesar": "Découvrez les bases de la navigation de votre appareil.",
       "Delizia": "Apprenez à utiliser et naviguer facilement sur cet appareil.",
       "Eckhart": ""
     },
     "tutorial__menu": {
       "Bolt": "",
-      "Caesar": "",
+      "Caesar": "Trouvez des actions et options spécifiques au contexte dans le menu.",
       "Delizia": "Trouvez des actions et options spécifiques au contexte dans le menu.",
       "Eckhart": "Trouvez des actions et options spécifiques au contexte dans le menu."
     },
@@ -3329,9 +2805,15 @@
       "Delizia": "",
       "Eckhart": "Afficher plus d'infos, quitter le flux ..."
     },
+    "tutorial__menu_later": {
+      "Bolt": "",
+      "Caesar": "Le menu donne des informations contextuelles. Nous y reviendrons.",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "tutorial__middle_click": {
       "Bolt": "",
-      "Caesar": "Appuyez simultanément sur les boutons de gauche et de droite\npour confirmer",
+      "Caesar": "Appuyez simultanément sur les boutons gauche et droit pour continuer.",
       "Delizia": "",
       "Eckhart": ""
     },
@@ -3355,13 +2837,25 @@
     },
     "tutorial__press_and_hold": {
       "Bolt": "",
-      "Caesar": "Maintenez enfoncé le bouton de droite pour accepter les opérations importantes.",
+      "Caesar": "Maintenez le bouton droit pour valider les opérations importantes.",
+      "Delizia": "",
+      "Eckhart": ""
+    },
+    "tutorial__press_both": {
+      "Bolt": "",
+      "Caesar": "Appuyez sur les DEUX boutons en même temps.",
+      "Delizia": "",
+      "Eckhart": ""
+    },
+    "tutorial__press_left": {
+      "Bolt": "",
+      "Caesar": "Appuyez sur GAUCHE.",
       "Delizia": "",
       "Eckhart": ""
     },
     "tutorial__ready_to_use": {
       "Bolt": "",
-      "Caesar": "Vous êtes prêt à\nutiliser votre Trezor.",
+      "Caesar": "Vous êtes prêt à utiliser votre Trezor.",
       "Delizia": "",
       "Eckhart": ""
     },
@@ -3373,13 +2867,19 @@
     },
     "tutorial__restart_tutorial": {
       "Bolt": "",
-      "Caesar": "",
+      "Caesar": "Recommencer le tutoriel",
       "Delizia": "Recommencer le tutoriel",
       "Eckhart": "Recommencer le tutoriel"
     },
     "tutorial__scroll_down": {
       "Bolt": "",
-      "Caesar": "Appuyez sur le bouton droit pour lire tout le contenu lorsqu'il dépasse de l'écran.\nAppuyez sur le bouton gauch pour défiler vers le haut.",
+      "Caesar": "Appuyez sur DROITE pour continuer.",
+      "Delizia": "",
+      "Eckhart": ""
+    },
+    "tutorial__scroll_up": {
+      "Bolt": "",
+      "Caesar": "Maintenez GAUCHE et appuyez sur DROITE pour faire défiler l'écran.",
       "Delizia": "",
       "Eckhart": ""
     },
@@ -3413,11 +2913,17 @@
       "Delizia": "Navigation facile",
       "Eckhart": ""
     },
+    "tutorial__title_go_back": {
+      "Bolt": "",
+      "Caesar": "Revenir en arrière ?",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "tutorial__title_handy_menu": {
       "Bolt": "",
-      "Caesar": "",
-      "Delizia": "Menu pratique",
-      "Eckhart": "Menu pratique"
+      "Caesar": "Menu",
+      "Delizia": "Menu",
+      "Eckhart": "Menu"
     },
     "tutorial__title_hello": {
       "Bolt": "",
@@ -3437,9 +2943,21 @@
       "Delizia": "Commençons",
       "Eckhart": ""
     },
+    "tutorial__title_middle_button": {
+      "Bolt": "",
+      "Caesar": "Bouton du milieu",
+      "Delizia": "",
+      "Eckhart": ""
+    },
+    "tutorial__title_remember": {
+      "Bolt": "",
+      "Caesar": "Mémoriser",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "tutorial__title_screen_scroll": {
       "Bolt": "",
-      "Caesar": "Défilement de l'écran",
+      "Caesar": "Essayez de faire défiler",
       "Delizia": "",
       "Eckhart": ""
     },
@@ -3452,6 +2970,12 @@
     "tutorial__title_tutorial_complete": {
       "Bolt": "",
       "Caesar": "Tutoriel terminé",
+      "Delizia": "",
+      "Eckhart": ""
+    },
+    "tutorial__title_welcome": {
+      "Bolt": "",
+      "Caesar": "Bienvenue sur Trezor",
       "Delizia": "",
       "Eckhart": ""
     },
@@ -3469,7 +2993,7 @@
     },
     "tutorial__use_trezor": {
       "Bolt": "",
-      "Caesar": "Utilisez votre Trezor\navec les boutons de gauche et de droite.\n\rContinuez avec droite.",
+      "Caesar": "Utilisez votre Trezor en appuyant sur les boutons gauche et droit.",
       "Delizia": "",
       "Eckhart": ""
     },
@@ -3535,7 +3059,12 @@
       "Delizia": "Code invalide",
       "Eckhart": ""
     },
-    "wipe_code__mismatch": "Les codes d'effacement que vous avez saisis ne correspondent pas.",
+    "wipe_code__mismatch": {
+      "Bolt": "Les codes d'effacement que vous avez saisis ne correspondent pas.",
+      "Caesar": "Les codes d'effacement que vous avez saisis ne correspondent pas",
+      "Delizia": "Les codes d'effacement que vous avez saisis ne correspondent pas.",
+      "Eckhart": "Les codes d'effacement que vous avez saisis ne correspondent pas."
+    },
     "wipe_code__pin_not_set_description": {
       "Bolt": "Définissez un PIN avant d'activer le code d'effacement.",
       "Caesar": "Définissez un PIN avant d'activer le code d'effacement.",
@@ -3811,7 +3340,12 @@
       "Delizia": "Réessayez.",
       "Eckhart": "Réessayer"
     },
-    "words__undelegate": "Révoquer la délégation",
+    "words__undelegate": {
+      "Bolt": "Révoquer la délégation",
+      "Caesar": "",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "words__unknown": "Inconnu(e)(s)",
     "words__unlimited": "Illimité(e)(s)",
     "words__unlocked": {

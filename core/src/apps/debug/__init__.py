@@ -28,7 +28,7 @@ if __debug__:
             DebugLinkGetGcInfo,
             DebugLinkGetPairingInfo,
             DebugLinkGetState,
-            DebugLinkN1W1Connected,
+            DebugLinkK1N1Connected,
             DebugLinkOptigaSetSecMax,
             DebugLinkPairingInfo,
             DebugLinkRecordScreen,
@@ -130,9 +130,7 @@ if __debug__:
             ui.CURRENT_LAYOUT.layout.touch_event, io.TOUCH_END, x, y
         )
 
-    async def _layout_press_button(
-        debug_btn: DebugPhysicalButton, hold_ms: int = 0
-    ) -> None:
+    def _physical_buttons(debug_btn: DebugPhysicalButton) -> list[int]:
         from trezor.enums import DebugPhysicalButton
 
         buttons = []
@@ -144,6 +142,17 @@ if __debug__:
         elif debug_btn == DebugPhysicalButton.MIDDLE_BTN:
             buttons.append(io.BUTTON_LEFT)
             buttons.append(io.BUTTON_RIGHT)
+        return buttons
+
+    def _layout_button_event(debug_btn: DebugPhysicalButton, event: int) -> None:
+        assert isinstance(ui.CURRENT_LAYOUT, ui.Layout)
+        for btn in _physical_buttons(debug_btn):
+            ui.CURRENT_LAYOUT._event(ui.CURRENT_LAYOUT.layout.button_event, event, btn)
+
+    async def _layout_press_button(
+        debug_btn: DebugPhysicalButton, hold_ms: int = 0
+    ) -> None:
+        buttons = _physical_buttons(debug_btn)
 
         assert isinstance(ui.CURRENT_LAYOUT, ui.Layout)
         for btn in buttons:
@@ -245,7 +254,13 @@ if __debug__:
                     await _layout_click(x, y, msg.hold_ms or 0)
             # press specific button
             elif msg.physical_button is not None:
-                await _layout_press_button(msg.physical_button, msg.hold_ms or 0)
+                # `touch_event_type` allows holding a button while pressing another
+                if msg.touch_event_type == DebugTouchEventType.TOUCH_START:
+                    _layout_button_event(msg.physical_button, io.BUTTON_PRESSED)
+                elif msg.touch_event_type == DebugTouchEventType.TOUCH_END:
+                    _layout_button_event(msg.physical_button, io.BUTTON_RELEASED)
+                else:
+                    await _layout_press_button(msg.physical_button, msg.hold_ms or 0)
             elif msg.swipe is not None:
                 await _layout_swipe(msg.swipe)
             elif msg.button is not None:
@@ -482,11 +497,11 @@ if __debug__:
         finally:
             raise RestartEventLoop
 
-    if utils.USE_N1W1:
+    if utils.USE_K1N1:
 
-        async def dispatch_DebugLinkConnected(msg: DebugLinkN1W1Connected) -> Success:
-            """Exchange a sequence of N1W1 messages."""
-            from .n1w1_mock import ctx
+        async def dispatch_DebugLinkConnected(msg: DebugLinkK1N1Connected) -> Success:
+            """Exchange a sequence of K1N1 messages."""
+            from .k1n1_mock import ctx
 
             assert DEBUG_CONTEXT is not None
             await ctx.handle(DEBUG_CONTEXT)
@@ -611,8 +626,8 @@ if __debug__:
         MessageType.WipeDevice: dispatch_WipeDevice,
     }
 
-    if utils.USE_N1W1:
-        WORKFLOW_HANDLERS[MessageType.DebugLinkN1W1Connected] = (
+    if utils.USE_K1N1:
+        WORKFLOW_HANDLERS[MessageType.DebugLinkK1N1Connected] = (
             dispatch_DebugLinkConnected
         )
 

@@ -39,7 +39,7 @@ async def confirm_action(
     verb: str | None = None,
     verb_cancel: str | None = None,
     hold: bool = False,
-    hold_danger: bool = False,
+    danger: bool = False,
     reverse: bool = False,
     exc: ExceptionType = ActionCancelled,
     br_code: ButtonRequestType = BR_CODE_OTHER,
@@ -54,7 +54,7 @@ async def confirm_action(
         verb=verb,
         verb_cancel=verb_cancel,
         hold=hold,
-        hold_danger=hold_danger,
+        danger=danger,
         reverse=reverse,
     ) as layout:
         return await raise_if_not_confirmed(
@@ -172,6 +172,20 @@ async def confirm_path_warning(path: str, path_type: str | None = None) -> None:
         return await raise_if_not_confirmed(
             layout,
             "path_warning",
+            br_code=ButtonRequestType.UnknownDerivationPath,
+        )
+
+
+async def confirm_xpub_export_warning(path: str) -> None:
+    with trezorui_api.show_warning(
+        title=TR.address__xpub_export_warning,
+        value=path,
+        description=TR.words__continue_anyway_question,
+        button=TR.buttons__continue,
+    ) as layout:
+        return await raise_if_not_confirmed(
+            layout,
+            "warning_xpub_export",
             br_code=ButtonRequestType.UnknownDerivationPath,
         )
 
@@ -1644,6 +1658,14 @@ if not utils.BITCOIN_ONLY:
             "unknown_token_warning", content=TR.solana__unknown_token_address
         )
 
+    async def confirm_solana_blind_signing() -> bool:
+        """Skipping the review is not offered on this layout."""
+        await show_warning(
+            "warning_blind_signing",
+            TR.solana__transaction_contains_unknown_instructions,
+        )
+        return False
+
     def confirm_solana_recipient(
         recipient: str,
         title: str,
@@ -2159,7 +2181,7 @@ async def confirm_modify_output(
             value=address,
             verb=TR.buttons__continue,
             verb_cancel=None,
-            description=TR.words__address + ":",
+            description=with_colon(TR.words__address),
         ) as layout:
             await interact(
                 layout,

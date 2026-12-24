@@ -26,7 +26,7 @@ use crate::ui::component::text::paragraphs::{
 };
 use crate::ui::component::text::TextStyle;
 use crate::ui::component::{
-    Border, ComponentExt, Empty, FlowMsg, FormattedText, Jpeg, Label, Never, Timeout,
+    Border, ComponentExt, Empty, FlowMsg, FormattedText, Jpeg, Never, Timeout,
 };
 use crate::ui::layout::obj::{LayoutMaybeTrace, LayoutObj, RootComponent};
 use crate::ui::layout::util::{ConfirmValueParams, PropsList, RecoveryType};
@@ -47,7 +47,7 @@ impl FirmwareUI for UIBolt {
         _cancel: bool,
         verb_cancel: Option<TString<'static>>,
         hold: bool,
-        hold_danger: bool,
+        danger: bool,
         reverse: bool,
         _prompt_screen: bool,
         _prompt_title: Option<TString<'static>>,
@@ -74,7 +74,7 @@ impl FirmwareUI for UIBolt {
         } else {
             ButtonPage::new(paragraphs, theme::BG).with_cancel_confirm(verb_cancel, verb)
         };
-        if hold && hold_danger {
+        if danger {
             page = page.with_confirm_style(theme::button_danger())
         }
         let layout = RootComponent::new(Frame::left_aligned(theme::label_title(), title, page));
@@ -146,6 +146,7 @@ impl FirmwareUI for UIBolt {
         _verb_view_all: Option<TString<'static>>,
         _hold: bool,
         _chunkify: bool,
+        _external_menu: bool,
     ) -> Result<Gc<LayoutObj>, Error> {
         Err::<Gc<LayoutObj>, Error>(Error::NotImplementedError)
     }
@@ -250,29 +251,6 @@ impl FirmwareUI for UIBolt {
         let fido_page = FidoConfirm::new(app_name, get_page, page_count, icon, controls);
 
         let layout = RootComponent::new(Frame::centered(theme::label_title(), title, fido_page));
-        Ok(layout)
-    }
-
-    fn confirm_firmware_update(
-        description: TString<'static>,
-        fingerprint: TString<'static>,
-    ) -> Result<impl LayoutMaybeTrace, Error> {
-        use super::component::bl_confirm::{Confirm, ConfirmTitle};
-
-        let title_str = TR::firmware_update__title.into();
-        let title = Label::left_aligned(title_str, theme::TEXT_BOLD).vertically_centered();
-        let msg = Label::left_aligned(description, theme::TEXT_NORMAL);
-
-        let left = Button::with_text(TR::buttons__cancel.into()).styled(theme::button_default());
-        let right = Button::with_text(TR::buttons__install.into()).styled(theme::button_confirm());
-
-        let layout = RootComponent::new(
-            Confirm::new(theme::BG, left, right, ConfirmTitle::Text(title), msg).with_info(
-                TR::firmware_update__title_fingerprint.into(),
-                fingerprint,
-                theme::button_moreinfo(),
-            ),
-        );
         Ok(layout)
     }
 
@@ -1348,43 +1326,48 @@ fn new_show_modal(
             .with_value(value)
             .with_description(description),
         )?,
-        ModalButtons::CancelAndConfirm => LayoutObj::new(
-            IconDialog::new(
-                icon,
-                title,
-                Button::cancel_confirm(
-                    Button::with_icon(theme::ICON_CANCEL),
-                    Button::with_icon(theme::ICON_CONFIRM).styled(button_style),
-                    false,
-                ),
+        // The button variants are paginated: the icon stays visible on all
+        // pages and only the text is paginated by `ButtonPage`. The `Border`
+        // keeps the whole dialog offset from the screen edges as before. The
+        // text is vertically centered, so like the non-paginated `IconDialog`
+        // it may span all the way down to the buttons.
+        ModalButtons::CancelAndConfirm => LayoutObj::new(Border::new(
+            theme::borders(),
+            ButtonPage::new(
+                IconDialog::new_paginated(icon, title)
+                    .with_value(value)
+                    .with_description(description),
+                theme::BG,
             )
-            .with_value(value)
-            .with_description(description),
-        )?,
-        ModalButtons::CancelAndText(text) => LayoutObj::new(
-            IconDialog::new(
-                icon,
-                title,
-                Button::cancel_confirm(
-                    Button::with_icon(theme::ICON_CANCEL),
-                    Button::with_text(text).styled(button_style),
-                    false,
-                ),
+            .without_content_spacing()
+            .with_cancel_confirm(None, None)
+            .with_confirm_style(button_style),
+        ))?,
+        ModalButtons::CancelAndText(text) => LayoutObj::new(Border::new(
+            theme::borders(),
+            ButtonPage::new(
+                IconDialog::new_paginated(icon, title)
+                    .with_value(value)
+                    .with_description(description),
+                theme::BG,
             )
-            .with_value(value)
-            .with_description(description),
-        )?,
-        ModalButtons::ConfirmText(text) => LayoutObj::new(
-            IconDialog::new(
-                icon,
-                title,
-                theme::button_bar(Button::with_text(text).styled(button_style).map(|msg| {
-                    (matches!(msg, ButtonMsg::Clicked)).then(|| CancelConfirmMsg::Confirmed)
-                })),
+            .without_content_spacing()
+            .with_cancel_confirm(None, Some(text))
+            .with_confirm_style(button_style),
+        ))?,
+        ModalButtons::ConfirmText(text) => LayoutObj::new(Border::new(
+            theme::borders(),
+            ButtonPage::new(
+                IconDialog::new_paginated(icon, title)
+                    .with_value(value)
+                    .with_description(description),
+                theme::BG,
             )
-            .with_value(value)
-            .with_description(description),
-        )?,
+            .without_content_spacing()
+            .with_cancel_confirm(None, Some(text))
+            .without_cancel()
+            .with_confirm_style(button_style),
+        ))?,
     };
     Ok(obj)
 }

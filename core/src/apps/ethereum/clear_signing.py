@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 
 from trezor import TR
 from trezor.wire import DataError
+from trezor.wire.context import UnexpectedMessageException
 
 from .definitions import Definitions
 from .helpers import (
@@ -10,6 +11,8 @@ from .helpers import (
     bytes_from_address,
     format_ethereum_amount,
     get_account_and_path,
+    lookup_known_address,
+    request_definitions,
 )
 
 if TYPE_CHECKING:
@@ -18,6 +21,7 @@ if TYPE_CHECKING:
 
     from trezor.messages import (
         EthereumABIValueInfo,
+        EthereumDisplayFormatInfo,
         EthereumERC7730FieldInfo,
         EthereumTokenInfo,
     )
@@ -113,6 +117,10 @@ class InvalidFormatDefinition(ClearSigningFailed):
     pass
 
 
+class MustMatchViolation(ValueError):
+    pass
+
+
 def _check_padding_zero(
     raw_data: memoryview, used_bytes: int, exc: type[ValueOverflow] = ValueOverflow
 ) -> None:
@@ -196,6 +204,21 @@ def _word_bytes(value: AnyValue) -> AnyValue:
     return value
 
 
+def _to_bytes(value: AnyValue) -> bytes:
+    """Byte form of a decoded value as compared against `ifNotIn` /
+    `mustMatch`: ints (uint/int/bool/@.value) as a 32-byte two's-complement
+    word, strings as UTF-8, address/bytesN/bytes/slices as-is. Anything else
+    (None, arrays) is rejected."""
+    # bool listed explicitly: in MicroPython it is not an int subclass
+    if isinstance(value, (int, bool)):
+        return (value % (1 << _EVM_WORD_BITS)).to_bytes(_EVM_WORD_SIZE, "big")
+    if isinstance(value, str):
+        return value.encode()
+    if isinstance(value, (bytes, bytearray)):
+        return bytes(value)
+    raise InvalidFormatDefinition  # Arrays not expected.
+
+
 def parse_bool(raw_data: memoryview) -> Value:
     if len(raw_data) < _EVM_WORD_SIZE:
         raise OutOfBounds
@@ -232,6 +255,8 @@ def _get_parser(t: int, is_dynamic: bool) -> Parser:
         return parse_uint256
     elif t == T.ABI_UINT248:
         return make_uint_parser(248)
+    elif t == T.ABI_UINT216:
+        return make_uint_parser(216)
     elif t == T.ABI_UINT160:
         return make_uint_parser(160)
     elif t == T.ABI_UINT128:
@@ -260,8 +285,18 @@ def _get_parser(t: int, is_dynamic: bool) -> Parser:
         return make_uint_parser(8)
     elif t == T.ABI_BOOL:
         return parse_bool
+    elif t == T.ABI_INT256:
+        return make_int_parser(256)
     elif t == T.ABI_INT160:
         return make_int_parser(160)
+    elif t == T.ABI_INT128:
+        return make_int_parser(128)
+    elif t == T.ABI_INT64:
+        return make_int_parser(64)
+    elif t == T.ABI_INT32:
+        return make_int_parser(32)
+    elif t == T.ABI_INT24:
+        return make_int_parser(24)
     elif t == T.ABI_BYTES32:
         return make_fixed_bytes_parser(32)
     elif t == T.ABI_BYTES20:
@@ -292,14 +327,17 @@ class FieldFormatter:
         if formatting this value implied dealing with a new token
         (like getting a token from parameters using `token_path`).
         """
-        raise NotImplementedError
+        raise InvalidFormatDefinition
 
 
 class AddressNameFormatter(FieldFormatter):
+    def __init__(self, lookup_address: bool = False) -> None:
+        self.lookup_address = lookup_address
+
     async def format(
         self,
         address: AnyValue,
-        _msg: MsgInSignTx,
+        msg: MsgInSignTx,
         defs: Definitions,
         _path_walker: PathWalker,
     ) -> FormattedValue:
@@ -310,6 +348,18 @@ class AddressNameFormatter(FieldFormatter):
         else:
             if not isinstance(address, bytes):
                 raise InvalidFormatDefinition
+            if self.lookup_address:
+                try:
+                    address_name = await lookup_known_address(
+                        msg.chain_id, address, msg
+                    )
+                except UnexpectedMessageException:
+                    # the host may abort the workflow by sending a new message
+                    raise
+                except Exception:
+                    address_name = None
+                if address_name is not None:
+                    return address_name, None, None
             return address_from_bytes(address, defs.network), None, None
 
 
@@ -366,6 +416,7 @@ class TokenAmountFormatter(FieldFormatter):
         if not isinstance(amount, int):
             raise InvalidFormatDefinition
 
+        token_address: AnyBytes | None
         if self.const_token_address is not None:
             # token given as a literal constant address
             token_address = self.const_token_address
@@ -375,47 +426,36 @@ class TokenAmountFormatter(FieldFormatter):
                 raise InvalidFormatDefinition
             token_address = walked
         else:
-            raise InvalidFormatDefinition
+            # The descriptor does not say which token this is. Per ERC-7730,
+            # show the raw value as an unknown token.
+            token_address = None
 
-        # TODO: Dead code. We don't pull this externally but we should.
-        if self.native_currency_address is not None:
-            if token_address in self.native_currency_address:
-                if self.threshold is not None and amount >= self.threshold:
-                    return (
-                        AboveThreshold(self.threshold_message or TR.words__unlimited),
-                        None,
-                        None,
+        token: EthereumTokenInfo | None
+        if token_address is None:
+            token = UNKNOWN_TOKEN
+        elif (
+            # Addresses the descriptor declares as the native currency.
+            # Typically zero's (0x000..), or ERC-7528 (0xeeee..) address.
+            self.native_currency_address is not None
+            and token_address in self.native_currency_address
+        ):
+            token = None
+            token_address = None
+        else:
+            token = defs.get_token(token_address)
+            if token is UNKNOWN_TOKEN:
+                if msg.supports_definition_request:
+                    received_definitions, _ = await request_definitions(
+                        msg.chain_id, token_address, func_sig=None
                     )
-                else:
-                    return (
-                        format_ethereum_amount(amount, None, defs.network),
-                        None,
-                        None,
-                    )
-
-        # Non-native currency - dealing with tokens
-
-        token = defs.get_token(token_address)
-        if token is UNKNOWN_TOKEN:
-            if msg.supports_definition_request:
-                received_definitions, _ = await request_definitions(
-                    msg.chain_id, token_address, func_sig=None
-                )
-                if received_definitions is not None:
-                    token = received_definitions.get_token(token_address)
+                    if received_definitions is not None:
+                        token = received_definitions.get_token(token_address)
 
         if self.threshold is not None and amount >= self.threshold:
-            return (
-                AboveThreshold(self.threshold_message or TR.words__unlimited),
-                token,
-                token_address,
-            )
+            formatted = AboveThreshold(self.threshold_message or TR.words__unlimited)
         else:
-            return (
-                format_ethereum_amount(amount, token, defs.network),
-                token,
-                token_address,
-            )
+            formatted = format_ethereum_amount(amount, token, defs.network)
+        return formatted, token, token_address
 
 
 class UnitFormatter(FieldFormatter):
@@ -575,6 +615,8 @@ class EnumFormatter(FieldFormatter):
         if isinstance(value, (bytes, bytearray)):
             # byte sliced to be read as an int
             value = int.from_bytes(value, "big")
+        if isinstance(value, bool):
+            value = int(value)
         if type(value) is not int:
             raise InvalidFormatDefinition
         formatted = self.entries.get(value)
@@ -684,7 +726,7 @@ class ABIValue:
 
     def parse_body(self, raw_data: memoryview, pos: int) -> AnyValue:
         """Parse the value body located directly at `pos` (no indirection)."""
-        raise NotImplementedError
+        raise InvalidFormatDefinition
 
     @staticmethod
     def from_proto(
@@ -697,6 +739,9 @@ class ABIValue:
         Array lengths come from calldata and element bodies can alias, so nested
         arrays multiply; tuple fan-out is bounded by the definition."""
         if depth > _MAX_ABI_NESTING or arrays > _MAX_NESTED_ARRAYS:
+            raise InvalidFormatDefinition
+        if info.skip_item:
+            # TODO: skippable parameters are not implemented yet.
             raise InvalidFormatDefinition
         if info.atomic is not None:
             return Atomic(_get_parser(info.atomic, is_dynamic=False))
@@ -828,6 +873,7 @@ class ContainerPath:
     From = 1
     Value = 2
     To = 3
+    ChainId = 4  # TODO
 
 
 class FieldDefinition:
@@ -836,10 +882,24 @@ class FieldDefinition:
         path: Path,
         label: str,
         formatter: FieldFormatter | type[FieldFormatter],
+        if_not_in: list[bytes] | None = None,
+        must_match: list[bytes] | None = None,
     ) -> None:
         self.path = path
         self.label = label
         self.formatter = formatter
+        self.if_not_in = if_not_in
+        self.must_match = must_match
+
+    def is_hidden(self, value: AnyValue) -> bool:
+        """Raise if mustMatch is violated, return True if ifNotIn suggests hiding"""
+        if self.must_match:
+            if _to_bytes(value) not in self.must_match:
+                raise MustMatchViolation
+            return True
+        if self.if_not_in:
+            return _to_bytes(value) in self.if_not_in
+        return False
 
     @staticmethod
     def from_proto(info: EthereumERC7730FieldInfo) -> "FieldDefinition":
@@ -862,10 +922,15 @@ class FieldDefinition:
             return tuple(steps)
 
         path = decode_path(info.path)
+        if isinstance(path, str) and (info.if_not_in or info.must_match):
+            # Constant path = metadata stuff. No validation required.
+            # Definitions should drop it already
+            # https://github.com/trezor/definitions/pull/156
+            raise InvalidFormatDefinition
 
         fmt_type = info.formatter
         if fmt_type == FT.FORMATTER_ADDRESS_NAME:
-            formatter = AddressNameFormatter
+            formatter = AddressNameFormatter(info.lookup_address)
         elif fmt_type == FT.FORMATTER_AMOUNT:
             formatter = AmountFormatter
         elif fmt_type == FT.FORMATTER_TOKEN_AMOUNT:
@@ -919,7 +984,13 @@ class FieldDefinition:
         else:
             raise InvalidFormatDefinition
 
-        return FieldDefinition(path=path, label=info.label, formatter=formatter)
+        return FieldDefinition(
+            path=path,
+            label=info.label,
+            formatter=formatter,
+            if_not_in=[bytes(b) for b in info.if_not_in],
+            must_match=[bytes(b) for b in info.must_match],
+        )
 
     def get_formatter(self) -> FieldFormatter:
         # instantiate formatters only if needed
@@ -1019,12 +1090,14 @@ class DisplayFormat:
                     # risking a confidently wrong display.
                     raise InvalidFormatDefinition
                 if path == ContainerPath.From:
+                    # Conditional visibility check not required.
+                    # Sending account label is fine.
                     account, _ = get_account_and_path(msg.address_n)
                     return account
                 elif path == ContainerPath.Value:
                     return int.from_bytes(msg.value, "big")
                 else:
-                    raise NotImplementedError  # TODO
+                    raise InvalidFormatDefinition  # TODO
             else:
                 if len(path) == 0:
                     # can't get anywhere by walking an inexisting path!
@@ -1065,6 +1138,9 @@ class DisplayFormat:
         fields: list[RenderedField] = []
         for field_definition in self.field_definitions:
             try:
+                value = get_value_for_path(field_definition.path)
+                if field_definition.is_hidden(value):
+                    continue
                 formatter = field_definition.get_formatter()
                 if isinstance(formatter, CalldataFormatter):
                     # Expands into multiple rows (the subcall's provider and
@@ -1081,7 +1157,6 @@ class DisplayFormat:
                         )
                     )
                     continue
-                value = get_value_for_path(field_definition.path)
                 formatted, token, token_address = await _format_field_value(
                     formatter, value, msg, defs, get_value_for_path
                 )
@@ -1113,8 +1188,14 @@ class DisplayFormat:
 
         from apps.common.definitions import decode_definition
 
-        proto = decode_definition(encoded, EthereumDisplayFormatInfo)
+        return cls.from_proto(decode_definition(encoded, EthereumDisplayFormatInfo))
 
+    @classmethod
+    def from_proto(cls, proto: EthereumDisplayFormatInfo) -> Self:
+        # Clear signing needs a 4-byte selector. Name-only definitions (see
+        # `lookup_known_address`) use a longer one and must not be used for clear signing.
+        if len(proto.func_sig) != SC_FUNC_SIG_BYTES:
+            raise DataError("Invalid display format")
         return cls(
             binding_context=BindingContext([(proto.chain_id, bytes(proto.address))]),
             func_sig=bytes(proto.func_sig),
@@ -1127,35 +1208,6 @@ class DisplayFormat:
                 FieldDefinition.from_proto(f) for f in proto.field_definitions
             ],
         )
-
-
-async def request_definitions(
-    chain_id: int, token_address: bytes, func_sig: bytes | None
-) -> tuple[Definitions | None, DisplayFormat | None]:
-    from trezor.messages import EthereumDefinitionAck, EthereumDefinitionRequest
-    from trezor.wire.context import call
-
-    req = EthereumDefinitionRequest(
-        chain_id=chain_id,
-        token_address=token_address,
-        func_sig=func_sig,
-    )
-    res = await call(req, EthereumDefinitionAck)
-
-    if res.definitions is None:
-        return None, None
-
-    definitions = Definitions.from_encoded(
-        res.definitions.encoded_network, res.definitions.encoded_token, chain_id
-    )
-
-    display_format = (
-        DisplayFormat.from_encoded(res.definitions.encoded_display_format)
-        if res.definitions.encoded_display_format is not None
-        else None
-    )
-
-    return definitions, display_format
 
 
 async def find_display_format(
@@ -1179,9 +1231,8 @@ async def find_display_format(
             return display_format
 
     if msg.supports_definition_request:
-        _, display_format = await request_definitions(
-            msg.chain_id, contract_address, func_sig
-        )
+        _, proto = await request_definitions(msg.chain_id, contract_address, func_sig)
+        display_format = DisplayFormat.from_proto(proto) if proto is not None else None
         if display_format is not None and display_format.matches_call(
             func_sig, msg.chain_id, contract_address
         ):
@@ -1257,7 +1308,6 @@ async def _expand_one_subcall(
     callee and the raw hex blob, instead of failing the outer transaction.
     `index` is the subcall's 1-based position when it comes from an array of
     subcalls, reflected in the label prefix: "(Subcall #<index>)"."""
-    from .sc_constants import lookup_known_address
 
     if not isinstance(blob, bytes):
         # Calldata should be a bytes field
@@ -1270,12 +1320,14 @@ async def _expand_one_subcall(
     if index is not None:
         subcall = f"{subcall} #{index}"
 
-    def callee_str() -> str:
-        return lookup_known_address(msg.chain_id, callee) or address_from_bytes(
-            callee, defs.network
+    async def callee_str() -> str:
+        # already inside a subcall: no tertiary lookups
+        known = await lookup_known_address(
+            msg.chain_id, callee, None if nested else msg
         )
+        return known or address_from_bytes(callee, defs.network)
 
-    def raw_rows() -> list[RenderedField]:
+    async def raw_rows() -> list[RenderedField]:
         """No subparsing. Show the callee and the raw hex blob."""
         to_label = TR.ethereum__subcall_to
         blob_label = field_definition.label
@@ -1283,13 +1335,13 @@ async def _expand_one_subcall(
             to_label = f"({subcall}) {TR.ethereum__to}"
             blob_label = f"({subcall}) {blob_label}"
         return [
-            ((to_label, callee_str(), None), None, None),
+            ((to_label, await callee_str(), None), None, None),
             ((blob_label, blob.hex(), None), None, None),
         ]
 
     if nested:
         # already inside a subcall: no tertiary lookups
-        return raw_rows()
+        return await raw_rows()
 
     if formatter.selector is not None:
         # per ERC-7730, an explicit selector means the blob is args-only
@@ -1299,12 +1351,12 @@ async def _expand_one_subcall(
         func_sig = bytes(blob[:SC_FUNC_SIG_BYTES])
         body = memoryview(blob)[SC_FUNC_SIG_BYTES:]
     else:
-        return raw_rows()
+        return await raw_rows()
 
     try:
         inner_format = await find_display_format(func_sig, callee, msg, nested=True)
         if inner_format is None:
-            return raw_rows()
+            return await raw_rows()
         _, inner_fields = await inner_format.parse_calldata(
             body, msg, defs, nested=True, override_callee=callee
         )
@@ -1318,13 +1370,13 @@ async def _expand_one_subcall(
                 field_definition.label,
                 type(e).__name__,
             )
-        return raw_rows()
+        return await raw_rows()
 
     rows: list[RenderedField] = [
         (
             (
                 f"({subcall}) {TR.words__provider}",
-                inner_format.provider_name or callee_str(),
+                inner_format.provider_name or await callee_str(),
                 None,
             ),
             None,
@@ -1418,8 +1470,6 @@ async def _handle_approve(
     fee_items: Iterable[StrPropertyType],
 ) -> None:
     from .layout import require_confirm_approve
-    from .sc_constants import lookup_known_address
-    from .yielding_vaults import UNKNOWN_VAULT, lookup_vault
 
     # approve() is not payable; surface any native ETH sent along with it.
     native_value = int.from_bytes(msg.value, "big")
@@ -1449,18 +1499,10 @@ async def _handle_approve(
 
     assert isinstance(arg1_raw_value, int)
 
-    recipient_str = (
-        lookup_known_address(msg.chain_id, arg0_raw_value)
-        if display_format.provider_name is None
-        else display_format.provider_name
-    )
+    recipient_str = display_format.provider_name
 
-    # Ideally our vault name and definition should also be added in the ERC-7730 registry
-    # Until that is verified, we'll keep our vault information hardcoded.
     if recipient_str is None:
-        vault = lookup_vault(defs.network, arg0_raw_value)
-        if vault is not UNKNOWN_VAULT:
-            recipient_str = vault.name
+        recipient_str = await lookup_known_address(msg.chain_id, arg0_raw_value, msg)
 
     # In revocation, the approved amount is set to zero:
     is_revoke = arg1_raw_value == 0
@@ -1570,7 +1612,6 @@ async def _handle_generic_ui(
     from .helpers import bytes_from_address
     from .layout import require_confirm_clear_signing
     from .networks import UNKNOWN_NETWORK
-    from .sc_constants import lookup_known_address
 
     # Surface the native ETH value in the summary when non-zero - unless one of
     # the display format's own fields already renders it (e.g. a swap's "Amount
@@ -1590,18 +1631,21 @@ async def _handle_generic_ui(
         if amount is not None and formatted == amount:
             value_shown_as_field = True
         properties_to_confirm.append((label, formatted, is_mono))
-        if actual_token is tokens.UNKNOWN_TOKEN:
-            assert actual_token_address is not None
+        # a tokenless amount has no contract address to show
+        if actual_token is tokens.UNKNOWN_TOKEN and actual_token_address is not None:
             token_address_str = address_from_bytes(actual_token_address, defs.network)
             token_address_property: StrPropertyType = (
-                TR.ethereum__token_contract,
+                f"{TR.words__address} ({TR.ethereum__unknown_token})",
                 token_address_str,
                 None,
             )
             properties_to_confirm.append(token_address_property)
 
     contract_name = (
-        (lookup_known_address(msg.chain_id, bytes_from_address(msg.to)) or msg.to)
+        (
+            await lookup_known_address(msg.chain_id, bytes_from_address(msg.to), msg)
+            or msg.to
+        )
         if display_format.provider_name is None
         else display_format.provider_name
     )

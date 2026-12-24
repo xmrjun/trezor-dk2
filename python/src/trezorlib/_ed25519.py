@@ -42,7 +42,7 @@ __version__ = "1.0.dev1"
 
 b = 256
 q: int = 2**255 - 19
-l: int = 2**252 + 27742317777372353535851937790883648493
+l: int = 2**252 + 27742317777372353535851937790883648493  # noqa: E741
 
 COORD_MASK = ~(1 + 2 + 4 + (1 << b - 1))
 COORD_HIGH_BIT = 1 << b - 2
@@ -78,7 +78,7 @@ def inv(z: int) -> int:
 
 
 d = -121665 * inv(121666) % q
-I = pow(2, (q - 1) // 4, q)
+I = pow(2, (q - 1) // 4, q)  # noqa: E741
 
 
 def xrecover(y: int) -> int:
@@ -251,6 +251,24 @@ def signature_unsafe(m: bytes, sk: bytes, pk: bytes) -> bytes:
     h = H(sk)
     a = decodecoord(h)
     r = Hint(h[b // 8 : b // 4] + m)
+    R = scalarmult_B(r)
+    S = (r + Hint(encodepoint(R) + pk + m) * a) % l
+    return encodepoint(R) + encodeint(S)
+
+
+def signature_unsafe_expanded(m: bytes, scalar: bytes, prefix: bytes) -> bytes:
+    """
+    Signature with an expanded secret key (scalar + prefix), which is how
+    e.g. Tropic stores Ed25519 keys. Skips the seed expansion step of
+    `signature_unsafe`, the rest of the algorithm is identical.
+
+    Not safe to use with secret keys or secret data.
+
+    See module docstring.  This function should be used for testing only.
+    """
+    a = decodeint(scalar)
+    pk = encodepoint(scalarmult_B(a))
+    r = Hint(prefix + m)
     R = scalarmult_B(r)
     S = (r + Hint(encodepoint(R) + pk + m) * a) % l
     return encodepoint(R) + encodeint(S)

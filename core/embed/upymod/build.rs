@@ -76,8 +76,8 @@ fn main() -> Result<()> {
             lib.add_define("USE_TRACKED_ALLOCATOR", Some("1"));
         }
 
-        if cfg!(feature = "n1w1") {
-            lib.add_define("USE_N1W1", Some("1"));
+        if cfg!(feature = "k1n1") {
+            lib.add_define("USE_K1N1", Some("1"));
         }
 
         if cfg!(feature = "nfc") {
@@ -963,7 +963,7 @@ impl<'a> MpyBuilder<'a> {
         let haptic = py_bool(cfg!(feature = "haptic"));
         let mcu_attestation = py_bool(cfg!(feature = "mcu_attestation"));
         let miniscript = py_bool(cfg!(feature = "miniscript"));
-        let n1w1 = py_bool(cfg!(feature = "n1w1"));
+        let k1n1 = py_bool(cfg!(feature = "k1n1"));
         let optiga = py_bool(cfg!(feature = "optiga"));
         let power_manager = py_bool(cfg!(feature = "power_manager"));
         let rgb_led = py_bool(cfg!(feature = "rgb_led"));
@@ -973,7 +973,11 @@ impl<'a> MpyBuilder<'a> {
         let touch_wakeup = py_bool(cfg!(feature = "touch_wakeup"));
         let tropic = py_bool(cfg!(feature = "tropic"));
         let ward = py_bool(cfg!(feature = "ward"));
-        let scm_revision_xor2 = self.scm_revision_xor2;
+        // Offset by 256 so the inlined constant always encodes with the same
+        // bytecode length (values 0..=63 encode shorter than 64..=255), keeping
+        // the binary size independent of the git revision. The C side masks
+        // the argument with 0xFF, so the effective key is unchanged.
+        let scm_revision_xor2 = u16::from(self.scm_revision_xor2) + 0x100;
         let nfc = py_bool(cfg!(feature = "nfc"));
 
         let layout_bolt = py_bool(cfg!(feature = "layout_bolt"));
@@ -988,7 +992,7 @@ impl<'a> MpyBuilder<'a> {
             format!(r"s/utils\.USE_BLE/{ble}/g"),
             format!(r"s/utils\.USE_BUTTON/{button}/g"),
             format!(r"s/utils\.USE_HAPTIC/{haptic}/g"),
-            format!(r"s/utils\.USE_N1W1/{n1w1}/g"),
+            format!(r"s/utils\.USE_K1N1/{k1n1}/g"),
             format!(r"s/utils\.USE_MINISCRIPT/{miniscript}/g"),
             format!(r"s/utils\.USE_MCU_ATTESTATION/{mcu_attestation}/g"),
             format!(r"s/utils\.USE_OPTIGA/{optiga}/g"),
@@ -1121,14 +1125,11 @@ impl<'a> MpyBuilder<'a> {
         files.remove(enums, "Cardano*.py");
         files.remove(enums, "DebugMonero*.py");
         files.remove(enums, "DefinitionType.py");
-        files.remove(enums, "Eos*.py");
         files.remove(enums, "Ethereum*.py");
         files.remove(enums, "Monero*.py");
-        files.remove(enums, "NEM*.py");
         files.remove(enums, "Ripple*.py");
         files.remove(enums, "Solana*.py");
         files.remove(enums, "Stellar*.py");
-        files.remove(enums, "Tezos*.py");
         files.remove(enums, "Zcash*.py");
         files.remove(enums, "Tron*.py");
 
@@ -1153,7 +1154,7 @@ impl<'a> MpyBuilder<'a> {
             files.add(src, "apps/debug/*.py")?;
 
             if current_model != "T3W1" {
-                files.remove(src, "apps/debug/n1w1_mock.py");
+                files.remove(src, "apps/debug/k1n1_mock.py");
             }
         }
 
@@ -1214,6 +1215,10 @@ impl<'a> MpyBuilder<'a> {
             files.add(src, "apps/thp/*.py")?;
         }
 
+        if cfg!(feature = "ward") {
+            files.add(src, "apps/ward/*.py")?;
+        }
+
         if cfg!(feature = "app_loading") {
             files.add(src, "apps/extapp/*.py")?;
         }
@@ -1226,12 +1231,6 @@ impl<'a> MpyBuilder<'a> {
             files.add(src, "apps/cardano/*/*.py")?;
             files.add(src, "trezor/enums/Cardano*.py")?;
 
-            if cfg!(feature = "eos") {
-                files.add(src, "apps/eos/*.py")?;
-                files.add(src, "apps/eos/*/*.py")?;
-                files.add(src, "trezor/enums/Eos*.py")?;
-            }
-
             files.add(src, "apps/ethereum/*.py")?;
             files.add(src, "trezor/enums/Ethereum*.py")?;
 
@@ -1240,12 +1239,6 @@ impl<'a> MpyBuilder<'a> {
             files.add(src, "apps/monero/*/*/*.py")?;
             files.add(src, "trezor/enums/DebugMonero*.py")?;
             files.add(src, "trezor/enums/Monero*.py")?;
-
-            if cfg!(feature = "nem") {
-                files.add(src, "apps/nem/*.py")?;
-                files.add(src, "apps/nem/*/*.py")?;
-                files.add(src, "trezor/enums/NEM*.py")?;
-            }
 
             if cfg!(not(feature = "pyopt")) {
                 files.add(src, "apps/nostr/*.py")?;
@@ -1266,9 +1259,6 @@ impl<'a> MpyBuilder<'a> {
             files.add(src, "apps/stellar/*.py")?;
             files.add(src, "apps/stellar/*/*.py")?;
             files.add(src, "trezor/enums/Stellar*.py")?;
-
-            files.add(src, "apps/tezos/*.py")?;
-            files.add(src, "trezor/enums/Tezos*.py")?;
 
             files.add(src, "apps/zcash/*.py")?;
 

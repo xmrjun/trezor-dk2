@@ -21,8 +21,12 @@ fn main() -> Result<()> {
             add_aes_gcm(lib, &attrs)?;
         }
 
-        if cfg!(feature = "noise") {
-            add_noise(lib, &attrs)?;
+        if cfg!(feature = "noise_kk1") {
+            add_noise_kk1(lib, &attrs)?;
+        }
+
+        if cfg!(feature = "noise_xxpsk3") {
+            add_noise_xxpsk3(lib, &attrs)?;
         }
 
         if cfg!(feature = "secp256k1_zkp") {
@@ -97,13 +101,11 @@ fn add_crypto_base(lib: &mut CLibrary, common_attrs: &CompileAttrs) -> Result<()
             "ed25519-donna/ed25519.c",
             "ed25519-donna/modm-donna-32bit.c",
             "elligator2.c",
-            "groestl.c",
             "hash_to_curve.c",
             "hasher.c",
             "hmac.c",
             "hmac_drbg.c",
             "memzero.c",
-            "nem.c",
             "nist256p1.c",
             "pbkdf2.c",
             "rand.c",
@@ -128,11 +130,6 @@ fn add_crypto_base(lib: &mut CLibrary, common_attrs: &CompileAttrs) -> Result<()
         ("USE_MONERO", val),
         ("USE_CARDANO", val),
     ]);
-
-    let nem = cfg!(feature = "universal_fw") && cfg!(feature = "nem");
-    lib.add_define("USE_NEM", Some(if nem { "1" } else { "0" }));
-    let eos = cfg!(feature = "universal_fw") && cfg!(feature = "eos");
-    lib.add_define("USE_EOS", Some(if eos { "1" } else { "0" }));
 
     if cfg!(feature = "universal_fw") {
         lib.add_sources_in_dir_with_attrs(
@@ -256,12 +253,33 @@ fn add_aes_gcm(lib: &mut CLibrary, attrs: &CompileAttrs) -> Result<()> {
     Ok(())
 }
 
-fn add_noise(lib: &mut CLibrary, attrs: &CompileAttrs) -> Result<()> {
-    lib.add_sources_in_dir_with_attrs(
-        CRYPTO_PATH,
-        ["noise_kk1.c", "noise_xxpsk3.c"],
-        Some(attrs.clone()),
-    );
+fn add_noise_kk1(lib: &mut CLibrary, attrs: &CompileAttrs) -> Result<()> {
+    lib.add_sources_in_dir_with_attrs(CRYPTO_PATH, ["noise_kk1.c"], Some(attrs.clone()));
+
+    Ok(())
+}
+
+fn add_noise_xxpsk3(lib: &mut CLibrary, attrs: &CompileAttrs) -> Result<()> {
+    lib.add_sources_in_dir_with_attrs(CRYPTO_PATH, ["noise_xxpsk3.c"], Some(attrs.clone()));
+
+    lib.add_rust_bindings(|builder| {
+        Ok(builder
+            .header(format!("{CRYPTO_PATH}/noise_xxpsk3.h"))
+            .allowlist_var("NOISE_XXPSK3_DHLEN")
+            .allowlist_var("NOISE_XXPSK3_TAG_SIZE")
+            .allowlist_type("noise_xxpsk3_initiator_t")
+            .no_copy("noise_xxpsk3_cipher_state_t")
+            .no_copy("noise_xxpsk3_symmetric_state_t")
+            .no_copy("noise_xxpsk3_transport_state_t")
+            .no_copy("noise_xxpsk3_handshake_state_t")
+            .no_copy("noise_xxpsk3_initiator_t")
+            .allowlist_function("noise_xxpsk3_initiator_init")
+            .allowlist_function("noise_xxpsk3_initiator_create_request1")
+            .allowlist_function("noise_xxpsk3_initiator_handle_response1")
+            .allowlist_function("noise_xxpsk3_initiator_create_request2")
+            .allowlist_function("noise_xxpsk3_send_message")
+            .allowlist_function("noise_xxpsk3_receive_message"))
+    })?;
 
     Ok(())
 }
@@ -280,9 +298,7 @@ fn add_secp256k1_zkp(lib: &mut CLibrary, _attrs: &CompileAttrs) -> Result<()> {
         ("USE_SECP256K1_ZKP", None),
         ("USE_SECP256K1_ZKP_ECDSA", None),
         ("USE_EXTERNAL_DEFAULT_CALLBACKS", None),
-        ("ECMULT_GEN_PREC_BITS", Some("2")),
         ("ECMULT_WINDOW_SIZE", Some("2")),
-        ("ENABLE_MODULE_GENERATOR", None),
         ("ENABLE_MODULE_RECOVERY", None),
         ("ENABLE_MODULE_SCHNORRSIG", None),
         ("ENABLE_MODULE_EXTRAKEYS", None),
@@ -349,6 +365,7 @@ fn add_mldsa(lib: &mut CLibrary, attrs: &CompileAttrs) -> Result<()> {
     lib.add_defines([
         ("MLD_CONFIG_NAMESPACE_PREFIX", Some("mldsa")),
         ("MLD_CONFIG_NO_RANDOMIZED_API", Some("1")),
+        ("MLD_CONFIG_REDUCE_RAM", Some("1")),
     ]);
 
     lib.add_sources_in_dir_with_attrs(
@@ -361,6 +378,7 @@ fn add_mldsa(lib: &mut CLibrary, attrs: &CompileAttrs) -> Result<()> {
             "src/poly.c",
             "src/poly_kl.c",
             "src/polyvec.c",
+            "src/polyvec_lazy.c",
             "src/sign.c",
         ],
         Some(attrs.clone()),

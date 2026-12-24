@@ -20,15 +20,12 @@ FEATURES = {
     "Ethereum": "ethereum",
     #
     "Cardano": "cardano",
-    "EOS": "eos",
     "Evolu": "evolu",
     "Monero": "monero",
-    "NEM": "nem",
     "Nostr": "nostr",
     "Ripple": "ripple",
     "Solana": "solana",
     "Stellar": "stellar",
-    "Tezos": "tezos",
     "Tron": "tron",
     "WebAuthn": "webauthn",
 }

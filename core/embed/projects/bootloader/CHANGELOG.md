@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## 2.1.19 [16th December 2026]
+
+### Changed
+- [T3W1] Power button suspends the device on the connect screen instead of starting pairing.
+
+### Fixed
+- Show the error screen instead of freezing when the bootloader crashes inside an interrupt handler.  [#noissue]
+- Fix a crash when a USB host sends unexpected data in the status stage of a control transfer.  [#8166]
+- Fixed storage being erased when an interaction-less firmware update was cancelled.
+
+### Security
+- Hardened USB endpoint reception handling.
+
+## 2.1.18 [18th November 2026]
+
+### Changed
+- [T2B1,T3B1] New navigation: the left button opens the menu (or cancels when there is none), the firmware fingerprint is shown from the installation menu, and factory reset is confirmed with both buttons.  [#7694]
+
 ## 2.1.17 [21st May 2026]
 
 ### Added
@@ -249,3 +267,5 @@ Internal only release for Model R prototypes.
 [#6245]: https://github.com/trezor/trezor-firmware/pull/6245
 [#6307]: https://github.com/trezor/trezor-firmware/pull/6307
 [#6807]: https://github.com/trezor/trezor-firmware/pull/6807
+[#7694]: https://github.com/trezor/trezor-firmware/pull/7694
+[#8166]: https://github.com/trezor/trezor-firmware/pull/8166

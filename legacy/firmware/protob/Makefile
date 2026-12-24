@@ -4,11 +4,11 @@ ifneq ($(V),1)
 Q := @
 endif
 
-SKIPPED_MESSAGES := Cardano DebugMonero Eos Monero Ontology Ripple SdProtect Tezos Tron WebAuthn \
+SKIPPED_MESSAGES := Cardano DebugMonero Monero Ontology Ripple SdProtect Tron WebAuthn \
 	DebugLinkGetPairingInfo DebugLinkPairingInfo DebugLinkGetGcInfo DebugLinkGcInfoItem \
 	DebugLinkGcInfo DebugLinkRecordScreen DebugLinkEraseSdCard DebugLinkWatchLayout \
 	DebugLinkLayout DebugLinkResetDebugEvents  DebugLinkSetBatteryState \
-	DebugLinkN1W1Connected DebugLinkN1W1Read DebugLinkN1W1Write DebugLinkN1W1Response \
+	DebugLinkK1N1Connected DebugLinkK1N1Read DebugLinkK1N1Write DebugLinkK1N1Response \
 	DebugLinkOptigaSetSecMax DebugLinkSetLogFilter \
 	GetNonce TxAckInput TxAckOutput TxAckPrev PaymentRequest \
 	EthereumABITupleInfo EthereumABIValueInfo EthereumERC7730FieldInfo EthereumDisplayFormatInfo EthereumERC7730Path \
@@ -30,11 +30,11 @@ SKIPPED_MESSAGES := Cardano DebugMonero Eos Monero Ontology Ripple SdProtect Tez
 	ExtAppMessage ExtAppResponse
 
 ifeq ($(BITCOIN_ONLY), 1)
-SKIPPED_MESSAGES += Ethereum NEM Stellar
+SKIPPED_MESSAGES += Ethereum Stellar
 endif
 
 PROTO_NAMES = messages messages-bitcoin messages-common messages-crypto messages-debug \
-	messages-ethereum messages-definitions messages-management messages-nem \
+	messages-ethereum messages-definitions messages-management \
 	messages-stellar options
 
 PROTO_OPTIONS = $(PROTO_NAMES:=.options)

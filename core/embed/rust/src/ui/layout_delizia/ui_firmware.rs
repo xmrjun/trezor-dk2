@@ -51,11 +51,11 @@ impl FirmwareUI for UIDelizia {
         action: Option<TString<'static>>,
         description: Option<TString<'static>>,
         subtitle: Option<TString<'static>>,
-        _verb: Option<TString<'static>>,
+        verb: Option<TString<'static>>,
         _cancel: bool,
         verb_cancel: Option<TString<'static>>,
         hold: bool,
-        hold_danger: bool,
+        danger: bool,
         reverse: bool,
         prompt_screen: bool,
         prompt_title: Option<TString<'static>>,
@@ -66,10 +66,11 @@ impl FirmwareUI for UIDelizia {
             action,
             description,
             subtitle,
+            verb,
             if external_menu { None } else { verb_cancel },
             reverse,
             hold,
-            hold_danger,
+            danger,
             prompt_screen,
             prompt_title.unwrap_or(TString::empty()),
             external_menu,
@@ -161,6 +162,7 @@ impl FirmwareUI for UIDelizia {
         verb_view_all: Option<TString<'static>>,
         hold: bool,
         chunkify: bool,
+        external_menu: bool,
     ) -> Result<Gc<LayoutObj>, Error> {
         const CONFIRM_VALUE_INTRO_MARGIN: u8 = 24;
         ConfirmValue::new(
@@ -178,6 +180,7 @@ impl FirmwareUI for UIDelizia {
         .with_footer_description(verb)
         .with_chunkify(chunkify)
         .with_classic_ellipsis(true)
+        .with_external_menu(external_menu)
         .with_options(
             ConfirmActionOptions::new()
                 .with_page_limit(Some(1))
@@ -287,15 +290,6 @@ impl FirmwareUI for UIDelizia {
         flow::confirm_fido::new_confirm_fido(title, app_name, icon, accounts)
     }
 
-    fn confirm_firmware_update(
-        description: TString<'static>,
-        fingerprint: TString<'static>,
-    ) -> Result<impl LayoutMaybeTrace, Error> {
-        let flow =
-            flow::confirm_firmware_update::new_confirm_firmware_update(description, fingerprint)?;
-        Ok(flow)
-    }
-
     fn confirm_modify_fee(
         title: TString<'static>,
         sign: i32,
@@ -330,10 +324,7 @@ impl FirmwareUI for UIDelizia {
 
         let flow = flow::new_confirm_action_simple(
             paragraphs.into_paragraphs(),
-            ConfirmActionExtra::Menu(
-                ConfirmActionMenuStrings::new()
-                    .with_verb_info(Some(TR::words__title_information.into())),
-            ),
+            ConfirmActionExtra::ExternalMenu,
             ConfirmActionStrings::new(title, None, None, Some(title)),
             ConfirmActionOptions::new().with_hold(true),
         )?;
@@ -472,8 +463,13 @@ impl FirmwareUI for UIDelizia {
         verb: TString<'static>,
         verb_info: Option<TString<'static>>,
         _verb_cancel: Option<TString<'static>>,
-        _external_menu: bool,
+        external_menu: bool,
     ) -> Result<Gc<LayoutObj>, Error> {
+        if external_menu && verb_info.is_some() {
+            // the info item belongs to the external menu
+            return Err(Error::NotImplementedError);
+        }
+
         let mut paragraphs = ParagraphVecShort::new();
 
         for para in IterBuf::new().try_iterate(items)? {
@@ -498,7 +494,11 @@ impl FirmwareUI for UIDelizia {
         }
         let flow = flow::new_confirm_action_simple(
             paragraphs.into_paragraphs(),
-            ConfirmActionExtra::Menu(ConfirmActionMenuStrings::new().with_verb_info(verb_info)),
+            if external_menu {
+                ConfirmActionExtra::ExternalMenu
+            } else {
+                ConfirmActionExtra::Menu(ConfirmActionMenuStrings::new().with_verb_info(verb_info))
+            },
             strings,
             ConfirmActionOptions::new(),
         )?;

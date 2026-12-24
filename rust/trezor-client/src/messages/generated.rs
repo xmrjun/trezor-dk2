@@ -93,10 +93,10 @@ trezor_message_impl! {
     DebugLinkGetPairingInfo => MessageType_DebugLinkGetPairingInfo,
     DebugLinkPairingInfo => MessageType_DebugLinkPairingInfo,
     DebugLinkSetLogFilter => MessageType_DebugLinkSetLogFilter,
-    DebugLinkN1W1Connected => MessageType_DebugLinkN1W1Connected,
-    DebugLinkN1W1Write => MessageType_DebugLinkN1W1Write,
-    DebugLinkN1W1Read => MessageType_DebugLinkN1W1Read,
-    DebugLinkN1W1Response => MessageType_DebugLinkN1W1Response,
+    DebugLinkK1N1Connected => MessageType_DebugLinkK1N1Connected,
+    DebugLinkK1N1Write => MessageType_DebugLinkK1N1Write,
+    DebugLinkK1N1Read => MessageType_DebugLinkK1N1Read,
+    DebugLinkK1N1Response => MessageType_DebugLinkK1N1Response,
     DebugLinkSetBatteryState => MessageType_DebugLinkSetBatteryState,
     ThpCreateNewSession => MessageType_ThpCreateNewSession,
     ThpCredentialRequest => MessageType_ThpCredentialRequest,
@@ -175,16 +175,6 @@ trezor_message_impl! {
     CardanoMessageSignature => MessageType_CardanoMessageSignature,
 }
 
-#[cfg(feature = "eos")]
-trezor_message_impl! {
-    EosGetPublicKey => MessageType_EosGetPublicKey,
-    EosPublicKey => MessageType_EosPublicKey,
-    EosSignTx => MessageType_EosSignTx,
-    EosTxActionRequest => MessageType_EosTxActionRequest,
-    EosTxActionAck => MessageType_EosTxActionAck,
-    EosSignedTx => MessageType_EosSignedTx,
-}
-
 #[cfg(feature = "ethereum")]
 trezor_message_impl! {
     EthereumGetPublicKey => MessageType_EthereumGetPublicKey,
@@ -261,16 +251,6 @@ trezor_message_impl! {
     MoneroLiveRefreshFinalAck => MessageType_MoneroLiveRefreshFinalAck,
 }
 
-#[cfg(feature = "nem")]
-trezor_message_impl! {
-    NEMGetAddress => MessageType_NEMGetAddress,
-    NEMAddress => MessageType_NEMAddress,
-    NEMSignTx => MessageType_NEMSignTx,
-    NEMSignedTx => MessageType_NEMSignedTx,
-    NEMDecryptMessage => MessageType_NEMDecryptMessage,
-    NEMDecryptedMessage => MessageType_NEMDecryptedMessage,
-}
-
 #[cfg(feature = "nostr")]
 trezor_message_impl! {
     NostrGetPubkey => MessageType_NostrGetPubkey,
@@ -326,16 +306,6 @@ trezor_message_impl! {
     StellarTxExt => MessageType_StellarTxExt,
     StellarSignSorobanAuthorization => MessageType_StellarSignSorobanAuthorization,
     StellarSorobanAuthorizationSignature => MessageType_StellarSorobanAuthorizationSignature,
-}
-
-#[cfg(feature = "tezos")]
-trezor_message_impl! {
-    TezosGetAddress => MessageType_TezosGetAddress,
-    TezosAddress => MessageType_TezosAddress,
-    TezosSignTx => MessageType_TezosSignTx,
-    TezosSignedTx => MessageType_TezosSignedTx,
-    TezosGetPublicKey => MessageType_TezosGetPublicKey,
-    TezosPublicKey => MessageType_TezosPublicKey,
 }
 
 #[cfg(feature = "tron")]

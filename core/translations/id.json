@@ -7,7 +7,7 @@
   },
   "header": {
     "language": "id-ID",
-    "version": "2.13.1.0"
+    "version": "2.13.2.0"
   },
   "translations": {
     "addr_mismatch__contact_support_at": "Hubungi Dukungan Trezor di",
@@ -65,7 +65,7 @@
       "Bolt": "",
       "Caesar": "",
       "Delizia": "",
-      "Eckhart": "Ini BUKAN alamat Anda"
+      "Eckhart": "Ini BUKAN alamat Anda."
     },
     "address__xpub": {
       "Bolt": "XPUB",
@@ -73,6 +73,7 @@
       "Delizia": "XPUB",
       "Eckhart": "Kunci publik (XPUB)"
     },
+    "address__xpub_export_warning": "Komputer kuantum bisa memakai kunci publik ini untuk mengungkap semua kunci turunannya.",
     "address_details__account_info": "Info akun",
     "address_details__derivation_path": "Derivation path",
     "address_details__title_receive_address": "Alamat penerimaan",
@@ -128,9 +129,9 @@
     },
     "backup__new_wallet_created": {
       "Bolt": "",
-      "Caesar": "Dompet dibuat.\n",
-      "Delizia": "Dompet dibuat.\n",
-      "Eckhart": "Dompet dibuat.\n"
+      "Caesar": "Dompet dibuat.",
+      "Delizia": "Dompet dibuat.",
+      "Eckhart": "Dompet dibuat."
     },
     "backup__new_wallet_successfully_created": {
       "Bolt": "Dompet berhasil dibuat.",
@@ -156,12 +157,6 @@
       "Delizia": "Pencadangan dompet selesai.",
       "Eckhart": "Pencadangan dompet selesai."
     },
-    "backup__title_backup_wallet": {
-      "Bolt": "",
-      "Caesar": "Cadangkan dompet",
-      "Delizia": "",
-      "Eckhart": ""
-    },
     "backup__title_create_wallet_backup": "Buat cadangan dompet",
     "backup__title_skip": {
       "Bolt": "",
@@ -171,7 +166,7 @@
     },
     "backup__type_create": "",
     "backup__type_have": "",
-    "backup__type_n1w1": "",
+    "backup__type_k1n1": "",
     "backup__type_wordlist": "",
     "backup__want_to_skip": {
       "Bolt": "Anda yakin ingin melewati pencadangan?",
@@ -194,7 +189,6 @@
     },
     "bitcoin__multiple_accounts": "Banyak akun",
     "bitcoin__new_fee_rate": "Kurs biaya baru",
-    "bitcoin__simple_send_of": "Kirim sederhana sebesar",
     "bitcoin__ticket_amount": "Jumlah tiket",
     "bitcoin__title_confirm_details": "Konfirmasi detail",
     "bitcoin__title_finalize_transaction": "Finalisasi transaksi",
@@ -206,7 +200,6 @@
     "bitcoin__title_purchase_ticket": "Beli tiket",
     "bitcoin__title_update_transaction": "Perbarui transaksi",
     "bitcoin__unknown_path": "Jalur tidak dikenal",
-    "bitcoin__unknown_transaction": "Transaksi tidak dikenal",
     "bitcoin__unusually_high_fee": "Biaya sedang tinggi.",
     "bitcoin__unverified_external_inputs": "Transaksi berisi input eksternal yang belum diverifikasi.",
     "bitcoin__valid_signature": "Tanda tangan valid.",
@@ -394,12 +387,7 @@
       "Eckhart": ""
     },
     "buttons__continue": "Lanjutkan",
-    "buttons__continue_anyway": {
-      "Bolt": "",
-      "Caesar": "",
-      "Delizia": "Lanjutkan saja",
-      "Eckhart": "Lanjutkan saja"
-    },
+    "buttons__continue_anyway": "Lanjutkan saja",
     "buttons__details": "Detail",
     "buttons__disconnect": {
       "Bolt": "",
@@ -421,7 +409,7 @@
     "buttons__go_back": "Kembali",
     "buttons__hold_to_confirm": {
       "Bolt": "Tahan untuk konfirmasi",
-      "Caesar": "Tahan, konfirmasi",
+      "Caesar": "Konfirmasi",
       "Delizia": "Tahan untuk konfirmasi",
       "Eckhart": "Tahan untuk konfirmasi"
     },
@@ -441,6 +429,12 @@
     },
     "buttons__select": "Pilih",
     "buttons__set": "Atur",
+    "buttons__shift": {
+      "Bolt": "",
+      "Caesar": "Geser",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "buttons__show_all": "Lihat semua",
     "buttons__show_details": "Lihat detail",
     "buttons__show_next": {
@@ -494,12 +488,7 @@
     "cardano__confirming_pool_registration": "Mengofirmasi pendaftaran pool sebagai pemilik.",
     "cardano__confirming_transaction": "Mengonfirmasi transaksi.",
     "cardano__cost": "Biaya",
-    "cardano__credential_intro_template": {
-      "Bolt": "Kredensial {0} adalah {1}",
-      "Caesar": "Kredensial {0} adalah {1}",
-      "Delizia": "Kredensial {0} adalah {1}:",
-      "Eckhart": "Kredensial {0} adalah {1}:"
-    },
+    "cardano__credential_intro_template": "Kredensial {0} adalah {1}",
     "cardano__credential_mismatch": "Kredensial tidak cocok dengan kredensial pembayaran.",
     "cardano__datum_hash": "Hash datum",
     "cardano__delegating_to": "Mendelegasikan ke",
@@ -526,6 +515,7 @@
     "cardano__no_output_tx": "Transaksi tidak memiliki output, jaringan tidak dapat diverifikasi.",
     "cardano__nonce": "Nonce",
     "cardano__other": "Lainnya",
+    "cardano__output_contains_datum_or_ref_script": "Output berisi datum atau skrip referensi.",
     "cardano__path": "jalur",
     "cardano__pledge": "Pledge",
     "cardano__pointer": "pointer",
@@ -591,7 +581,7 @@
     "coinjoin__max_rounds": "Maks. putaran",
     "coinjoin__title": "Otorisasi coinjoin",
     "coinjoin__title_progress": "Coinjoin berlangsung...",
-    "coinjoin__waiting_for_others": "Menunggu yang lain",
+    "coinjoin__waiting_for_others": "Menunggu yang lain...",
     "confirm_total__fee_rate": "Kurs biaya",
     "confirm_total__title_fee": "Info biaya",
     "confirm_total__title_sending_from": {
@@ -607,222 +597,6 @@
     "device_name__title": "Nama perangkat",
     "entropy__send": "Anda yakin ingin mengirim entropi?",
     "entropy__title_confirm": "Konfirmasi entropi",
-    "eos__about_to_sign_template": {
-      "Bolt": "Anda akan menandatangani {0}.",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__action_name": {
-      "Bolt": "Nama Tindakan",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__arbitrary_data": {
-      "Bolt": "Data arbitrer",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__buy_ram": {
-      "Bolt": "Beli RAM",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__bytes": {
-      "Bolt": "Byte",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__cancel_vote": {
-      "Bolt": "Batalkan suara",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__checksum": {
-      "Bolt": "Checksum",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__code": {
-      "Bolt": "Kode",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__contract": {
-      "Bolt": "Kontrak",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__cpu": {
-      "Bolt": "CPU",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__creator": {
-      "Bolt": "Pembuat",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__delete_auth": {
-      "Bolt": "Hapus otorisasi",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__link_auth": {
-      "Bolt": "Tautkan otorisasi",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__memo": {
-      "Bolt": "Memo",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__name": {
-      "Bolt": "Nama",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__net": {
-      "Bolt": "NET",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__new_account": {
-      "Bolt": "Akun baru",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__owner": {
-      "Bolt": "Pemilik",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__parent": {
-      "Bolt": "Induk",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__payer": {
-      "Bolt": "Pembayar",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__permission": {
-      "Bolt": "Izin",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__proxy": {
-      "Bolt": "Proxy",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__receiver": {
-      "Bolt": "Penerima",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__refund": {
-      "Bolt": "Refund",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__requirement": {
-      "Bolt": "Persyaratan",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__sell_ram": {
-      "Bolt": "Jual RAM",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__sender": {
-      "Bolt": "Pengirim",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__threshold": {
-      "Bolt": "Ambang batas",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__to": {
-      "Bolt": "Ke",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__transfer": {
-      "Bolt": "Transfer",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__type": {
-      "Bolt": "Jenis",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__unlink_auth": {
-      "Bolt": "Batalkan tautan otorisasi",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__update_auth": {
-      "Bolt": "Pebarui otorisasi",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__vote_for_producers": {
-      "Bolt": "Pilih produsen",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__vote_for_proxy": {
-      "Bolt": "Pilih proxy",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__voter": {
-      "Bolt": "Pemilih",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
     "ethereum__all_evms": "Semua EVM",
     "ethereum__approve": {
       "Bolt": "Setujui",
@@ -931,31 +705,22 @@
       "Eckhart": "Data:\n{0} / {1} byte"
     },
     "ethereum__title_signing_address": "Alamat penandatanganan",
-    "ethereum__title_token_contract": {
-      "Bolt": "Kontrak token",
-      "Caesar": "Alamat kontrak token",
-      "Delizia": "Kontrak token",
-      "Eckhart": "Alamat kontrak token"
-    },
+    "ethereum__title_token_contract": "Alamat kontrak",
     "ethereum__to": "Ke",
-    "ethereum__token_contract": {
-      "Bolt": "Alamat kontrak token",
-      "Caesar": "Kontrak token",
-      "Delizia": "Alamat kontrak token",
-      "Eckhart": "Alamat kontrak token"
-    },
+    "ethereum__token_contract": "Alamat kontrak",
     "ethereum__units_template": "{0} unit",
     "ethereum__unknown_contract_address": {
       "Bolt": "Alamat kontrak tidak dikenal.",
       "Caesar": "Alamat kontrak tidak dikenal",
       "Delizia": "Alamat kontrak tidak dikenal.",
-      "Eckhart": "Alamat kontrak token tidak dikenal."
+      "Eckhart": "Alamat kontrak tidak dikenal."
     },
     "ethereum__unknown_token": "Token tidak dikenal",
     "ethereum__valid_signature": "Tanda tangan valid.",
     "ethereum__vault_claim_intro": "Klaim imbalan dari Merkl.xyz",
     "ethereum__vault_claim_to": "Klaim ke",
     "ethereum__vault_deposit_intro": "Tinjau detail untuk deposit ke vault.",
+    "ethereum__vault_owner_address": "Alamat pemilik",
     "ethereum__vault_redeem_intro": "Tinjau detail untuk tukar dari vault.",
     "ethereum__vault_redeem_to": "Tukar ke",
     "ethereum__vault_withdraw_intro": "Tinjau detail untuk menarik dari vault.",
@@ -1259,14 +1024,27 @@
       "Delizia": "",
       "Eckhart": ""
     },
+    "k1n1__err_damaged": "",
+    "k1n1__err_empty": "",
+    "k1n1__err_nonempty": "",
+    "k1n1__footer_first": "",
+    "k1n1__footer_last": "",
+    "k1n1__footer_next": "",
+    "k1n1__hold_first": "",
+    "k1n1__hold_last": "",
+    "k1n1__hold_next": "",
+    "k1n1__reading": "",
+    "k1n1__writing": "",
     "language__change_to_template": "Ubah bahasa ke {0}?",
-    "language__changed": {
-      "Bolt": "Bahasa berhasil diubah.",
-      "Caesar": "Bahasa berhasil diubah",
-      "Delizia": "Bahasa berhasil diubah.",
-      "Eckhart": "Bahasa berhasil diubah."
-    },
+    "language__changed": "Bahasa berhasil diubah.",
+    "language__czech": "Ceko",
+    "language__english": "Inggris",
+    "language__french": "Prancis",
+    "language__german": "Jerman",
+    "language__indonesian": "Indonesia",
+    "language__portuguese": "Portugis",
     "language__progress": "Mengubah bahasa...",
+    "language__spanish": "Spanyol",
     "language__title": "Pengaturan bahasa",
     "led__disable": {
       "Bolt": "",
@@ -1315,6 +1093,12 @@
       "Caesar": "",
       "Delizia": "",
       "Eckhart": "Buka kunci"
+    },
+    "menu__turn_off": {
+      "Bolt": "",
+      "Caesar": "",
+      "Delizia": "",
+      "Eckhart": "Matikan"
     },
     "misc__decrypt_value": "Dekripsi nilai",
     "misc__enable_labeling": "Aktifkan pelabelan?",
@@ -1369,7 +1153,12 @@
       "Delizia": "Biaya tidak berubah.\n",
       "Eckhart": "Biaya tidak berubah"
     },
-    "modify_fee__title": "Atur biaya",
+    "modify_fee__title": {
+      "Bolt": "",
+      "Caesar": "Atur biaya",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "modify_fee__transaction_fee": {
       "Bolt": "Biaya transaksi:",
       "Caesar": "Biaya transaksi:",
@@ -1394,323 +1183,6 @@
     "monero__wanna_export_watchkey": "Anda yakin ingin mengekspor kredensial watch-only?",
     "monero__wanna_start_refresh": "Anda yakin ingin memulai\npemuatan ulang?",
     "monero__wanna_sync_key_images": "Anda yakin ingin sync\nkey image?",
-    "n1w1__err_damaged": "",
-    "n1w1__err_empty": "",
-    "n1w1__err_nonempty": "",
-    "n1w1__footer_first": "",
-    "n1w1__footer_last": "",
-    "n1w1__footer_next": "",
-    "n1w1__hold_first": "",
-    "n1w1__hold_last": "",
-    "n1w1__hold_next": "",
-    "n1w1__reading": "",
-    "n1w1__writing": "",
-    "nem__absolute": {
-      "Bolt": "absolut",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__activate": {
-      "Bolt": "Aktifkan",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__add": {
-      "Bolt": "Tambahkan",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_action": {
-      "Bolt": "Konfirmasi tindakan",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_address": {
-      "Bolt": "Konfirmasi alamat",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_creation_fee": {
-      "Bolt": "Konfirmasi biaya pembuatan",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_mosaic": {
-      "Bolt": "Konfirmasi mosaic",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_multisig_fee": {
-      "Bolt": "Konfirmasi biaya multisig",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_namespace": {
-      "Bolt": "Konfirmasi namespace",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_payload": {
-      "Bolt": "Konfirmasi payload",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_properties": {
-      "Bolt": "Konfirmasi properti",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_rental_fee": {
-      "Bolt": "Konfirmasi biaya sewa",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_transfer_of": {
-      "Bolt": "Konfirmasi transfer",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__convert_account_to_multisig": {
-      "Bolt": "Konversi akun ke akun multisig?",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__cosign_transaction_for": {
-      "Bolt": "Tandatangani transaksi untuk",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__cosignatory": {
-      "Bolt": " penjamin",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__create_mosaic": {
-      "Bolt": "Buat mosaic",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__create_namespace": {
-      "Bolt": "Buat namespace",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__deactivate": {
-      "Bolt": "Nonaktifkan",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__decrease": {
-      "Bolt": "Kurangi",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__description": {
-      "Bolt": "Deskripsi",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__divisibility_and_levy_cannot_be_shown": {
-      "Bolt": "Divisibilitas dan levy tidak dapat ditampilkan untuk mosaic yang tidak dikenal",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__encrypted": {
-      "Bolt": "Terenkripsi",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__final_confirm": {
-      "Bolt": "Konfirmasi akhir",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__immutable": {
-      "Bolt": "imutabel",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__increase": {
-      "Bolt": "Tingkatkan",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__initial_supply": {
-      "Bolt": "Persediaan awal",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__initiate_transaction_for": {
-      "Bolt": "Mulai transaksi untuk",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_divisibility": {
-      "Bolt": "Divisibilitas levy",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_fee": {
-      "Bolt": "Biaya levy",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_fee_of": {
-      "Bolt": "Konfirmasi biaya levy mosaic sebesar",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_mosaic": {
-      "Bolt": "Mosaic levy",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_namespace": {
-      "Bolt": "Namespace levy",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_recipient": {
-      "Bolt": "Penerima levy",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_type": {
-      "Bolt": "Jenis levy",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__modify_supply_for": {
-      "Bolt": "Atur suplai untuk",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__modify_the_number_of_cosignatories_by": {
-      "Bolt": "Atur jumlah penjamin sebesar ",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__mutable": {
-      "Bolt": "mutabel",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__of": {
-      "Bolt": "dari",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__percentile": {
-      "Bolt": "persentil",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__raw_units_template": {
-      "Bolt": "{0} unit mentah",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__remote_harvesting": {
-      "Bolt": " panen jarak jauh?",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__remove": {
-      "Bolt": "Hapus",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__set_minimum_cosignatories_to": {
-      "Bolt": "Atur jumlah minimum penjamin ke ",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__sign_tx_fee_template": {
-      "Bolt": "Tandatangani transaksi ini\ndan bayar {0}\nuntuk biaya jaringan?",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__supply_change": {
-      "Bolt": "Perubahan suplai",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__supply_units_template": {
-      "Bolt": "{0} suplai sebesar {1} unit utuh?",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__transferable": {
-      "Bolt": "Transferabel",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__under_namespace": {
-      "Bolt": "di bawah namespace",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__unencrypted": {
-      "Bolt": "Tidak terenkripsi",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__unknown_mosaic": {
-      "Bolt": "Mosaic tidak dikenal!",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
     "nostr__event_kind_template": "Jenis peristiwa: {0}",
     "passphrase__access_wallet": {
       "Bolt": "Akses Dompet passphrase?",
@@ -1931,19 +1403,19 @@
     "recovery__enter_each_word": "Masukkan setiap kata cadangan dompet Anda berurutan.",
     "recovery__enter_share_from_diff_group": "Masukkan bagian dari grup lain.",
     "recovery__group_num_template": "Grup {0}",
-    "recovery__group_threshold_reached": "Ambang batas grup tercapai.",
+    "recovery__group_threshold_reached": {
+      "Bolt": "Ambang batas grup tercapai.",
+      "Caesar": "Ambang batas grup tercapai",
+      "Delizia": "Ambang batas grup tercapai",
+      "Eckhart": "Ambang batas grup tercapai."
+    },
     "recovery__invalid_share_entered": "Bagian pemulihan yang dimasukkan tidak valid.",
     "recovery__invalid_wallet_backup_entered": "Cadangan dompet yang dimasukkan tidak valid.",
-    "recovery__more_shares_needed": {
-      "Bolt": "Butuh lebih banyak bagian",
-      "Caesar": "Butuh lebih banyak bagian",
-      "Delizia": "Butuh lebih banyak bagian",
-      "Eckhart": "Butuh lebih banyak bagian."
-    },
+    "recovery__more_shares_needed": "Butuh lebih banyak bagian.",
     "recovery__num_of_words": "Pilih jumlah kata dalam cadangan Anda.",
     "recovery__progress_will_be_lost": "Semua progres akan hilang.",
     "recovery__share_already_entered": {
-      "Bolt": "Bagian sudah dimasukkan",
+      "Bolt": "Bagian sudah dimasukkan.",
       "Caesar": "Bagian sudah dimasukkan",
       "Delizia": "Bagian sudah dimasukkan",
       "Eckhart": "Bagian sudah dimasukkan. Masukkan bagian lain."
@@ -1952,7 +1424,7 @@
       "Bolt": "",
       "Caesar": "",
       "Delizia": "",
-      "Eckhart": "Bagian tidak cocok"
+      "Eckhart": "Bagian tidak cocok."
     },
     "recovery__share_from_another_multi_share_backup": "Anda telah memasukkan bagian dari cadangan berbeda.",
     "recovery__share_from_group_entered_template": {
@@ -1978,12 +1450,7 @@
     "recovery__type_word_x_of_y_template": "Ketik kata {0} dari {1}",
     "recovery__unlock_repeated_backup": "Buat cadangan tambahan?",
     "recovery__unlock_repeated_backup_verb": "Buat cadangan",
-    "recovery__wallet_recovered": {
-      "Bolt": "Pemulihan dompet selesai.",
-      "Caesar": "Pemulihan dompet selesai",
-      "Delizia": "Pemulihan dompet selesai.",
-      "Eckhart": "Pemulihan dompet selesai."
-    },
+    "recovery__wallet_recovered": "Pemulihan dompet selesai.",
     "recovery__wanna_cancel_dry_run": "Anda yakin ingin membatalkan pemeriksaan cadangan?",
     "recovery__wanna_cancel_recovery": "Anda yakin ingin membatalkan proses pemulihan?",
     "recovery__word_count_template": "({0} kata)",
@@ -1999,18 +1466,8 @@
       "Delizia": "{count} {plural} lagi dimulai",
       "Eckhart": "Anda perlu {count} {plural} lagi yang dimulai dengan"
     },
-    "recovery__x_more_shares_needed_template_plural": {
-      "Bolt": "{count} {plural} lagi diperlukan",
-      "Caesar": "{count} {plural} lagi diperlukan",
-      "Delizia": "{count} {plural} lagi diperlukan",
-      "Eckhart": "{count} {plural} lagi diperlukan."
-    },
-    "recovery__x_of_y_entered_template": {
-      "Bolt": "{0} dari {1} bagian dimasukkan",
-      "Caesar": "{0} dari {1} bagian dimasukkan",
-      "Delizia": "{0} dari {1} bagian dimasukkan",
-      "Eckhart": "{0} dari {1} bagian dimasukkan."
-    },
+    "recovery__x_more_shares_needed_template_plural": "{count} {plural} lagi diperlukan.",
+    "recovery__x_of_y_entered_template": "{0} dari {1} bagian dimasukkan.",
     "recovery__you_have_entered": {
       "Bolt": "Anda telah memasukkan",
       "Caesar": "Anda telah memasukkan",
@@ -2066,12 +1523,6 @@
       "Delizia": "Mari periksa cadangan Anda terlebih dahulu.",
       "Eckhart": "Mari periksa cadangan Anda terlebih dahulu."
     },
-    "reset__check_backup_title": {
-      "Bolt": "",
-      "Caesar": "Periksa cadangan",
-      "Delizia": "",
-      "Eckhart": "Periksa cadangan"
-    },
     "reset__check_group_share_title_template": {
       "Bolt": "Bagian {1} grup {0}",
       "Caesar": "",
@@ -2090,7 +1541,12 @@
       "Delizia": "Periksa bagian {0}",
       "Eckhart": ""
     },
-    "reset__check_wallet_backup_title": "Periksa cadangan",
+    "reset__check_wallet_backup_title": {
+      "Bolt": "Periksa cadangan",
+      "Caesar": "Periksa cadangan dompet",
+      "Delizia": "Periksa cadangan",
+      "Eckhart": "Periksa cadangan dompet"
+    },
     "reset__continue_with_next_share": {
       "Bolt": "Lanjutkan dengan bagian berikutnya.",
       "Caesar": "Lanjutkan dengan bagian berikutnya.",
@@ -2475,7 +1931,7 @@
       "Bolt": "trezor.io/tos",
       "Caesar": "trezor.io/tos",
       "Delizia": "trezor.io/tos",
-      "Eckhart": "Lainnya di trezor.io/tos"
+      "Eckhart": "Lainnya di trezor.io/tos."
     },
     "reset__total_number_of_shares_in_group_template": {
       "Bolt": "Atur jumlah total bagian di grup {0}.",
@@ -2658,7 +2114,7 @@
       "Eckhart": ""
     },
     "sd_card__wrong_sd_card": {
-      "Bolt": "Kartu SD salah.",
+      "Bolt": "Kartu SD salah",
       "Caesar": "",
       "Delizia": "Kartu SD salah.",
       "Eckhart": ""
@@ -2684,7 +2140,12 @@
       "Eckhart": ""
     },
     "send__maximum_fee": "Maks. biaya",
-    "send__multisig_different_paths": "Menggunakan jalur berbeda untuk XPUB berbeda.",
+    "send__multisig_different_paths": {
+      "Bolt": "Menggunakan jalur berbeda untuk XPUB berbeda.",
+      "Caesar": "Menggunakan jalur berbeda untuk XPUB berbeda",
+      "Delizia": "Menggunakan jalur berbeda untuk XPUB berbeda.",
+      "Eckhart": "Menggunakan jalur berbeda untuk XPUB berbeda."
+    },
     "send__receiving_to_multisig": "Menerima ke alamat multisig.",
     "send__send_from": "Kirim dari",
     "send__send_in_the_app": {
@@ -2709,8 +2170,8 @@
     "send__to_the_total_amount": {
       "Bolt": "Ke jumlah total:",
       "Caesar": "",
-      "Delizia": "Ke jumlah total:",
-      "Eckhart": "Ke jumlah total:"
+      "Delizia": "Ke jumlah total",
+      "Eckhart": "Ke jumlah total"
     },
     "send__total_amount": "Jumlah total",
     "send__transaction_id": "ID transaksi",
@@ -2723,8 +2184,8 @@
     "send__you_are_contributing": {
       "Bolt": "Anda berkontribusi:",
       "Caesar": "",
-      "Delizia": "Anda berkontribusi:",
-      "Eckhart": "Anda berkontribusi:"
+      "Delizia": "Anda berkontribusi",
+      "Eckhart": "Anda berkontribusi"
     },
     "setting__adjust": "Atur",
     "setting__apply": "Terapkan",
@@ -2765,10 +2226,15 @@
     "solana__claim_question": "Klaim SOL dari akun staking?",
     "solana__claim_recipient_warning": "Mengklaim SOL ke alamat di luar dompet Anda saat ini.",
     "solana__confirm_multisig": "Konfirmasi multisig",
+    "solana__details_not_reviewed": {
+      "Bolt": "",
+      "Caesar": "",
+      "Delizia": "",
+      "Eckhart": "Anda akan menandatangani tanpa meninjau detail transaksi."
+    },
     "solana__expected_fee": "Perkiraan biaya",
     "solana__instruction_accounts_template": "Instruksi berisi {0} akun dan datanya sepanjang {1} byte.",
     "solana__instruction_data": "Data instruksi",
-    "solana__instruction_is_multisig": "Instruksi berikut adalah instruksi multisig.",
     "solana__is_provided_via_lookup_table_template": "{0} disediakan melalui lookup table.",
     "solana__lookup_table_address": "Alamat lookup table",
     "solana__max_fees_rent": "Maks. biaya dan sewa",
@@ -2776,12 +2242,30 @@
     "solana__multiple_signers": "Beberapa penandatangan",
     "solana__offchain_is_multisig": "Pesan berikut membutuhkan beberapa penandatangan.",
     "solana__priority_fee": "Biaya prioritas",
+    "solana__skip_details": {
+      "Bolt": "",
+      "Caesar": "",
+      "Delizia": "Lewati detail",
+      "Eckhart": "Lewati detail"
+    },
+    "solana__skip_details_hint": {
+      "Bolt": "",
+      "Caesar": "",
+      "Delizia": "Jika waktu tunggu habis, langsung lanjutkan ke penandatanganan di menu.",
+      "Eckhart": "Jika waktu tunggu habis, langsung lanjutkan ke penandatanganan di menu."
+    },
     "solana__stake": "Stake",
     "solana__stake_account": "Akun staking",
     "solana__stake_on_question": "Stake SOL di {0}?",
     "solana__stake_question": "Stake SOL?",
     "solana__stake_withdrawal_warning": "Dompet saat ini bukan otoritas penarikan staking SOL.",
     "solana__stake_withdrawal_warning_title": "Alamat otoritas penarikan",
+    "solana__title_blind_signing": {
+      "Bolt": "",
+      "Caesar": "",
+      "Delizia": "Tanda tangan buta",
+      "Eckhart": "Tanda tangan buta"
+    },
     "solana__transaction_contains_unknown_instructions": "Transaksi berisi instruksi yang tidak dikenal.",
     "solana__transaction_requires_x_signers_template": "Transaksi butuh {0} penandatangan, yang meningkatkan biaya.",
     "solana__unknown_token": "Token tidak dikenal",
@@ -2793,6 +2277,12 @@
     },
     "solana__unstake": "Unstake",
     "solana__unstake_question": "Unstake SOL dari akun staking?",
+    "solana__view_details_in_menu": {
+      "Bolt": "",
+      "Caesar": "",
+      "Delizia": "",
+      "Eckhart": "Lihat detail di menu."
+    },
     "solana__vote_account": "Akun voting",
     "stellar__account_merge": "Penggabungan Akun",
     "stellar__account_thresholds": "Ambang Batas Akun",
@@ -2818,12 +2308,7 @@
     "stellar__destination": "Tujuan",
     "stellar__exchanges_require_memo": "Memo belum diatur. Biasanya dibutuhkan ketika mengirim ke bursa.",
     "stellar__ext_auth": "Otorisasi Eksternal",
-    "stellar__ext_auth_message": {
-      "Bolt": "Transaksi berisi panggilan berotorisasi eksternal.",
-      "Caesar": "Transaksi berisi pemanggilan yang diotorisasi secara eksternal.",
-      "Delizia": "Transaksi berisi pemanggilan yang diotorisasi secara eksternal.",
-      "Eckhart": "Transaksi berisi pemanggilan yang diotorisasi secara eksternal."
-    },
+    "stellar__ext_auth_message": "Transaksi berisi panggilan berotorisasi eksternal.",
     "stellar__final_confirm": "Konfirmasi akhir",
     "stellar__from": "Dari",
     "stellar__hash": "Hash",
@@ -2886,18 +2371,6 @@
     "suite_sync__delegated_identity_key_thp": "Izinkan {0} di {1} gunakan Suite Sync dengan Trezor ini?",
     "suite_sync__header": "Suite Sync",
     "suite_sync__rotate_key": "Anda akan merotasi kunci identitas terdelegasi untuk Suite Sync. Tindakan ini akan membatalkan kunci sebelumnya. Anda ingin melanjutkan?",
-    "tezos__baker_address": "Alamat baker",
-    "tezos__balance": "Saldo",
-    "tezos__ballot": "Surat suara",
-    "tezos__confirm_delegation": "Konfirmasi delegasi",
-    "tezos__confirm_origination": "Konfirmasi origination",
-    "tezos__delegator": "Pendelegasi",
-    "tezos__proposal": "Proposal",
-    "tezos__register_delegate": "Daftarkan delegasi",
-    "tezos__remove_delegation": "Hapus delegasi",
-    "tezos__submit_ballot": "Kirim suara",
-    "tezos__submit_proposal": "Kirim proposal",
-    "tezos__submit_proposals": "Kirim proposal",
     "thp__autoconnect": {
       "Bolt": "",
       "Caesar": "",
@@ -3006,6 +2479,12 @@
     },
     "tron__owner_address": "Alamat pemilik",
     "tron__undelegate_resource": "Cabut delegasi sumber daya",
+    "tutorial__complete": {
+      "Bolt": "",
+      "Caesar": "Selesaikan tutorial",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "tutorial__continue": {
       "Bolt": "",
       "Caesar": "",
@@ -3030,6 +2509,12 @@
       "Delizia": "Trezor Model One, dibuat di 2013, merupakan dompet perangkat keras pertama dunia.",
       "Eckhart": ""
     },
+    "tutorial__hold_left_press_right": {
+      "Bolt": "",
+      "Caesar": "Tahan KIRI, tekan KANAN.",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "tutorial__last_one": {
       "Bolt": "",
       "Caesar": "",
@@ -3038,13 +2523,13 @@
     },
     "tutorial__lets_begin": {
       "Bolt": "",
-      "Caesar": "",
+      "Caesar": "Pelajari dasar menavigasi perangkat Anda.",
       "Delizia": "Pelajari cara menggunakan perangkat ini dengan mudah.",
       "Eckhart": ""
     },
     "tutorial__menu": {
       "Bolt": "",
-      "Caesar": "",
+      "Caesar": "Temukan tindakan dan opsi yang sesuai konteks di menu.",
       "Delizia": "Temukan tindakan dan opsi yang sesuai konteks di menu.",
       "Eckhart": "Temukan tindakan dan opsi yang sesuai konteks di menu."
     },
@@ -3054,9 +2539,15 @@
       "Delizia": "",
       "Eckhart": "Lihat selengkapnya, keluar dari alur..."
     },
+    "tutorial__menu_later": {
+      "Bolt": "",
+      "Caesar": "Menu menyediakan informasi konteks. Kita akan membahasnya nanti.",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "tutorial__middle_click": {
       "Bolt": "",
-      "Caesar": "Tekan kedua tombol kiri dan kanan bersamaan untuk konfirmasi.",
+      "Caesar": "Tekan tombol kiri dan kanan bersamaan untuk melihat layar berikutnya.",
       "Delizia": "",
       "Eckhart": ""
     },
@@ -3080,13 +2571,25 @@
     },
     "tutorial__press_and_hold": {
       "Bolt": "",
-      "Caesar": "Tekan dan tahan tombol kanan untuk menyetujui operasi penting.",
+      "Caesar": "Tahan tombol kanan untuk menyetujui operasi penting.",
+      "Delizia": "",
+      "Eckhart": ""
+    },
+    "tutorial__press_both": {
+      "Bolt": "",
+      "Caesar": "Tekan KEDUA tombol bersamaan.",
+      "Delizia": "",
+      "Eckhart": ""
+    },
+    "tutorial__press_left": {
+      "Bolt": "",
+      "Caesar": "Tekan KIRI.",
       "Delizia": "",
       "Eckhart": ""
     },
     "tutorial__ready_to_use": {
       "Bolt": "",
-      "Caesar": "Anda siap\nmenggunakan Trezor.",
+      "Caesar": "Anda siap menggunakan Trezor.",
       "Delizia": "",
       "Eckhart": ""
     },
@@ -3098,13 +2601,19 @@
     },
     "tutorial__restart_tutorial": {
       "Bolt": "",
-      "Caesar": "",
+      "Caesar": "Ulangi tutorial",
       "Delizia": "Ulangi tutorial",
       "Eckhart": "Ulangi tutorial"
     },
     "tutorial__scroll_down": {
       "Bolt": "",
-      "Caesar": "Tekan kanan untuk menggulir ke bawah dan membaca seluruh konten jika teks tidak muat pada layar.\n\rTekan kiri untuk menggulir ke atas.",
+      "Caesar": "Tekan KANAN untuk melihat layar berikutnya.",
+      "Delizia": "",
+      "Eckhart": ""
+    },
+    "tutorial__scroll_up": {
+      "Bolt": "",
+      "Caesar": "Tahan KIRI dan tekan KANAN untuk gulir ke atas.",
       "Delizia": "",
       "Eckhart": ""
     },
@@ -3138,11 +2647,17 @@
       "Delizia": "Navigasi mudah",
       "Eckhart": ""
     },
+    "tutorial__title_go_back": {
+      "Bolt": "",
+      "Caesar": "Ingin kembali?",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "tutorial__title_handy_menu": {
       "Bolt": "",
-      "Caesar": "",
-      "Delizia": "Menu praktis",
-      "Eckhart": "Menu praktis"
+      "Caesar": "Menu",
+      "Delizia": "Menu",
+      "Eckhart": "Menu"
     },
     "tutorial__title_hello": {
       "Bolt": "",
@@ -3162,9 +2677,21 @@
       "Delizia": "Mari mulai",
       "Eckhart": ""
     },
+    "tutorial__title_middle_button": {
+      "Bolt": "",
+      "Caesar": "Tombol tengah",
+      "Delizia": "",
+      "Eckhart": ""
+    },
+    "tutorial__title_remember": {
+      "Bolt": "",
+      "Caesar": "Ingat",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "tutorial__title_screen_scroll": {
       "Bolt": "",
-      "Caesar": "Gulir layar",
+      "Caesar": "Coba gulir",
       "Delizia": "",
       "Eckhart": ""
     },
@@ -3177,6 +2704,12 @@
     "tutorial__title_tutorial_complete": {
       "Bolt": "",
       "Caesar": "Tutorial selesai",
+      "Delizia": "",
+      "Eckhart": ""
+    },
+    "tutorial__title_welcome": {
+      "Bolt": "",
+      "Caesar": "Selamat datang di Trezor",
       "Delizia": "",
       "Eckhart": ""
     },
@@ -3194,7 +2727,7 @@
     },
     "tutorial__use_trezor": {
       "Bolt": "",
-      "Caesar": "Gunakan Trezor dengan\nmenekan tombol kiri dan kanan.\n\rLanjut ke kanan.",
+      "Caesar": "Gunakan Trezor dengan menekan tombol kiri dan kanan.",
       "Delizia": "",
       "Eckhart": ""
     },
@@ -3260,7 +2793,12 @@
       "Delizia": "Kode wipe tidak valid",
       "Eckhart": ""
     },
-    "wipe_code__mismatch": "Kode wipe yang Anda masukkan tidak cocok.",
+    "wipe_code__mismatch": {
+      "Bolt": "Kode wipe yang Anda masukkan tidak cocok.",
+      "Caesar": "Kode wipe yang Anda masukkan tidak cocok",
+      "Delizia": "Kode wipe yang Anda masukkan tidak cocok.",
+      "Eckhart": "Kode wipe yang Anda masukkan tidak cocok."
+    },
     "wipe_code__pin_not_set_description": "PIN harus diatur sebelum aktifkan kode wipe.",
     "wipe_code__reenter": "Masukkan ulang kode wipe",
     "wipe_code__reenter_to_confirm": {
@@ -3521,7 +3059,12 @@
       "Delizia": "Coba lagi.",
       "Eckhart": "Coba lagi"
     },
-    "words__undelegate": "Batalkan delegasi",
+    "words__undelegate": {
+      "Bolt": "Batalkan delegasi",
+      "Caesar": "",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "words__unknown": "Tidak dikenal",
     "words__unlimited": "Tanpa batas",
     "words__unlocked": {

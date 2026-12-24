@@ -222,10 +222,12 @@ if [ $INIT -eq 1 ]; then
   echo ">>> DOCKER BUILD ALPINE_VERSION=$ALPINE_VERSION ALPINE_ARCH=$ALPINE_ARCH NIX_VERSION=$NIX_VERSION -t $CONTAINER_NAME"
   echo
 
-  # some Nix installations have problem with shell.nix -> ci/shell.nix symlink
-  # docker can't handle ci/shell.nix -> shell.nix
-  # let's copy the file and try to fix paths ...
-  sed "s|./ci/|./|" < shell.nix > ci/shell.nix
+  # The docker build context is ci/, so copy the nix environment definition
+  # there. shell.nix evaluates flake.nix (pinned by flake.lock) with src = ./.,
+  # so the files need a directory of their own.
+  rm -rf ci/env
+  mkdir ci/env
+  cp shell.nix flake.nix flake.lock ci/env/
 
   $DOCKER build \
     "${DOCKER_PLATFORM_ARGS[@]}" \
@@ -278,11 +280,13 @@ EOF
 
 if [ $INIT -eq 0 ]; then
   cat <<EOF >> "$SCRIPT_NAME"
-  if ! sed "s|./ci/|./|" shell.nix | cmp -s - /shell.nix; then
-    echo "shell.nix changed since this environment was initialized."
-    echo "Re-run without --no-init to rebuild it."
-    exit 1
-  fi
+  for f in shell.nix flake.nix flake.lock; do
+    if ! cmp -s "\$f" "/env/\$f"; then
+      echo "\$f changed since this environment was initialized."
+      echo "Re-run without --no-init to rebuild it."
+      exit 1
+    fi
+  done
 EOF
 fi
 
@@ -423,6 +427,9 @@ EOF
     echo "    (targets: ${CORE_TARGETS[@]})"
     echo
 
+    # create the bind mount source, otherwise docker creates it owned by root
+    mkdir -p "build/core$DIRSUFFIX"
+
     $DOCKER run \
       "${DOCKER_PLATFORM_ARGS[@]}" \
       --network=host \
@@ -449,6 +456,9 @@ if [ "$OPT_BUILD_NRF" -eq 1 ]; then
     # variant: nrf build
     set -e -o pipefail
 
+    # use the arm-none-eabi toolchain provided by nix-shell
+    export GNUARMEMB_TOOLCHAIN_PATH="\$(dirname "\$(dirname "\$(readlink -f "\$(command -v arm-none-eabi-gcc)")")")"
+
     echo "=== Toolchain Debug Info ==="
     echo "ZEPHYR_TOOLCHAIN_VARIANT: \$ZEPHYR_TOOLCHAIN_VARIANT"
     echo "GNUARMEMB_TOOLCHAIN_PATH: \$GNUARMEMB_TOOLCHAIN_PATH"
@@ -461,7 +471,9 @@ if [ "$OPT_BUILD_NRF" -eq 1 ]; then
     $GIT_CLEAN_REPO
     echo "=== west initializing workspace ==="
     cd /reproducible-build/trezor-firmware/nordic
-    uv run west init -l ./trezor || echo "West already initialized"
+    # t3w1_revA_nrf52832 is pinned to NCS 2.9, see verify_environment() in
+    # build_sign_flash.sh
+    uv run west init -l --mf west-ncs2.9.yml ./trezor || echo "West already initialized"
     echo "=== west update ==="
     uv run west update
 
@@ -534,6 +546,8 @@ EOF
   echo ">>> DOCKER RUN nrf PRODUCTION=$PRODUCTION"
   echo
 
+  mkdir -p build/nrf
+
   $DOCKER run \
     "${DOCKER_PLATFORM_ARGS[@]}" \
     --network=host \
@@ -541,12 +555,10 @@ EOF
     -v "$DIR:/local" \
     -v "$DIR/build/nrf":/build:z \
     --env PRODUCTION="$PRODUCTION" \
-    --env TREZOR_FIRMWARE_ACCEPT_JLINK_LICENSE="yes" \
     --env ZEPHYR_TOOLCHAIN_VARIANT="gnuarmemb" \
-    --env GNUARMEMB_TOOLCHAIN_PATH="/nix/store/n6qhvpsx5ldqazhmx5lc9lyjdbmq8zj2-gcc-arm-embedded-13.3.rel1" \
     --init \
     "$SNAPSHOT_NAME" \
-    /nix/var/nix/profiles/default/bin/nix-shell --arg devTools true --run "bash /local/build/$SCRIPT_NAME"
+    /nix/var/nix/profiles/default/bin/nix-shell --run "bash /local/build/$SCRIPT_NAME"
 fi
 
 # build legacy
@@ -588,6 +600,8 @@ EOF
     echo
     echo ">>> DOCKER RUN legacy BITCOIN_ONLY=$BITCOIN_ONLY PRODUCTION=$PRODUCTION"
     echo
+
+    mkdir -p "build/legacy$DIRSUFFIX"
 
     $DOCKER run \
       "${DOCKER_PLATFORM_ARGS[@]}" \

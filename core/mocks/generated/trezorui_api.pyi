@@ -156,13 +156,14 @@ def confirm_action(
     cancel: bool = True,
     verb_cancel: str | None = None,
     hold: bool = False,
-    hold_danger: bool = False,
+    danger: bool = False,  # unused on caesar
     reverse: bool = False,
     prompt_screen: bool = False,
     prompt_title: str | None = None,
     external_menu: bool = False,
 ) -> LayoutContext[UiResult]:
-    """Confirm action."""
+    """Confirm action. Delizia: with an external menu and no text, only the hold prompt
+    is shown."""
 
 
 # rust/src/ui/api/firmware_micropython.rs
@@ -230,6 +231,7 @@ def confirm_value_intro(
     hold: bool = False,
     chunkify: bool = False,
     verb_view_all: str | None = None,
+    external_menu: bool = False,
 ) -> LayoutContext[UiResult]:
     """Similar to `confirm_value`, but only the first page is shown.
     This function is intended as a building block for a higher level `confirm_blob`
@@ -269,15 +271,6 @@ def confirm_fido(
     """FIDO confirmation.
     Returns page index in case of confirmation and CANCELLED otherwise.
     """
-
-
-# rust/src/ui/api/firmware_micropython.rs
-def confirm_firmware_update(
-    *,
-    description: str,
-    fingerprint: str,
-) -> LayoutContext[UiResult]:
-    """Ask whether to update firmware, optionally show fingerprint."""
 
 
 # rust/src/ui/api/firmware_micropython.rs
@@ -361,9 +354,10 @@ def confirm_summary(
 ) -> LayoutContext[UiResult]:
     """Confirm summary of a transaction.
     account_items and extra_items need to be:
-     * a list (on Eckhart and Caesar)
+     * a list (on Eckhart)
      * an iterable (on Delizia)
      * None / non-None on Bolt
+     * None on Caesar (shown in the external menu instead)
     TODO: get rid of account_items and extra_items for consistency!
     """
 

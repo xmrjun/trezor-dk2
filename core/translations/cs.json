@@ -33,7 +33,7 @@
   },
   "header": {
     "language": "cs-CZ",
-    "version": "2.13.1.0"
+    "version": "2.13.2.0"
   },
   "translations": {
     "addr_mismatch__contact_support_at": "Prosím, kontaktujte podporu Trezoru na",
@@ -63,9 +63,9 @@
       "Bolt": "",
       "Caesar": "",
       "Delizia": "",
-      "Eckhart": "Ověřte adresu podle zdroje."
+      "Eckhart": "Ověřte tuto adresu s jejím zdrojem."
     },
-    "address__coin_address_template": "Adresa {0}",
+    "address__coin_address_template": "{0} adresa",
     "address__confirmed": {
       "Bolt": "Přijímací adresa potvrzena",
       "Caesar": "Přijímací adresa potvrzena",
@@ -91,7 +91,7 @@
       "Bolt": "",
       "Caesar": "",
       "Delizia": "",
-      "Eckhart": "To NENÍ Vaše adresa"
+      "Eckhart": "To NENÍ vaše adresa."
     },
     "address__xpub": {
       "Bolt": "XPUB",
@@ -99,6 +99,7 @@
       "Delizia": "XPUB",
       "Eckhart": "Veřejný klíč (XPUB)"
     },
+    "address__xpub_export_warning": "Kvantový počítač by mohl použít tento veřejný klíč k odhalení všech klíčů z něj odvozených.",
     "address_details__account_info": "Informace o účtu",
     "address_details__derivation_path": "Derivační cesta",
     "address_details__title_receive_address": "Přijímací adresa",
@@ -154,12 +155,12 @@
     },
     "backup__new_wallet_created": {
       "Bolt": "",
-      "Caesar": "Peněženka byla vytvořena.\n",
-      "Delizia": "Peněženka byla vytvořena.\n",
-      "Eckhart": "Peněženka byla vytvořena.\n"
+      "Caesar": "Peněženka vytvořena.",
+      "Delizia": "Peněženka vytvořena.",
+      "Eckhart": "Peněženka vytvořena."
     },
     "backup__new_wallet_successfully_created": {
-      "Bolt": "Peněženka byla vytvořena.",
+      "Bolt": "Peněženka úspěšně vytvořena.",
       "Caesar": "",
       "Delizia": "",
       "Eckhart": ""
@@ -182,12 +183,6 @@
       "Delizia": "Záloha peněženky dokončena.",
       "Eckhart": "Záloha peněženky dokončena."
     },
-    "backup__title_backup_wallet": {
-      "Bolt": "",
-      "Caesar": "Záloha peněženky",
-      "Delizia": "",
-      "Eckhart": ""
-    },
     "backup__title_create_wallet_backup": "Vytvoření zálohy peněženky",
     "backup__title_skip": {
       "Bolt": "",
@@ -197,7 +192,7 @@
     },
     "backup__type_create": "",
     "backup__type_have": "",
-    "backup__type_n1w1": "",
+    "backup__type_k1n1": "",
     "backup__type_wordlist": "",
     "backup__want_to_skip": {
       "Bolt": "Určitě chcete přeskočit zálohování?",
@@ -220,28 +215,21 @@
     },
     "bitcoin__multiple_accounts": "Více účtů",
     "bitcoin__new_fee_rate": "Nová výše poplatku",
-    "bitcoin__simple_send_of": "Jednoduché odeslání",
-    "bitcoin__ticket_amount": "Částka za lístek",
-    "bitcoin__title_confirm_details": "Potvrdit údaje",
-    "bitcoin__title_finalize_transaction": "Dokončit transakci",
-    "bitcoin__title_high_mining_fee": "Vysoký popl. těžby",
+    "bitcoin__ticket_amount": "Částka na lístku",
+    "bitcoin__title_confirm_details": "Potvrzení údajů",
+    "bitcoin__title_finalize_transaction": "Dokončení transakce",
+    "bitcoin__title_high_mining_fee": "Vysoký poplatek za těžbu",
     "bitcoin__title_meld_transaction": "Sloučení transakcí",
-    "bitcoin__title_modify_amount": "Upravit částku",
+    "bitcoin__title_modify_amount": "Úprava částky",
     "bitcoin__title_payjoin": "Payjoin",
     "bitcoin__title_proof_of_ownership": "Důkaz vlastnictví",
-    "bitcoin__title_purchase_ticket": "Koupit lístek",
-    "bitcoin__title_update_transaction": {
-      "Bolt": "Aktualizovat transakci",
-      "Caesar": "Aktualiz. transakci",
-      "Delizia": "Aktualizovat transakci",
-      "Eckhart": "Aktualizovat transakci"
-    },
+    "bitcoin__title_purchase_ticket": "Nákup lístku",
+    "bitcoin__title_update_transaction": "Aktualizace transakce",
     "bitcoin__unknown_path": "Neznámá cesta",
-    "bitcoin__unknown_transaction": "Neznámá transakce",
     "bitcoin__unusually_high_fee": "Nezvykle vysoký poplatek.",
     "bitcoin__unverified_external_inputs": "Transakce obsahuje neověřené externí vstupy.",
     "bitcoin__valid_signature": "Podpis je platný.",
-    "bitcoin__voting_rights": "Hlasovací práva",
+    "bitcoin__voting_rights": "Hlasovací práva pro",
     "ble__apps_connected": {
       "Bolt": "",
       "Caesar": "",
@@ -420,12 +408,7 @@
       "Eckhart": ""
     },
     "buttons__continue": "Pokračovat",
-    "buttons__continue_anyway": {
-      "Bolt": "",
-      "Caesar": "",
-      "Delizia": "Přesto pokračovat",
-      "Eckhart": "Přesto pokračovat"
-    },
+    "buttons__continue_anyway": "Přesto pokračovat",
     "buttons__details": "Podrobnosti",
     "buttons__disconnect": {
       "Bolt": "",
@@ -445,7 +428,12 @@
     },
     "buttons__format": "Formátovat",
     "buttons__go_back": "Jít zpět",
-    "buttons__hold_to_confirm": "Potvrdit podržením",
+    "buttons__hold_to_confirm": {
+      "Bolt": "Potvrdit podržením",
+      "Caesar": "Potvrdit",
+      "Delizia": "Potvrdit podržením",
+      "Eckhart": "Potvrdit podržením"
+    },
     "buttons__info": "Informace",
     "buttons__install": "Nainstalovat",
     "buttons__more_info": "Další informace",
@@ -462,6 +450,12 @@
     },
     "buttons__select": "Vybrat",
     "buttons__set": "Nastavit",
+    "buttons__shift": {
+      "Bolt": "",
+      "Caesar": "Shift",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "buttons__show_all": "Zobrazit vše",
     "buttons__show_details": "Ukázat podrobnosti",
     "buttons__show_next": {
@@ -490,7 +484,7 @@
     "cardano__addr_reward": "Odměna",
     "cardano__address_no_staking": "adresa - žádné odměny za staking.",
     "cardano__always_abstain": "Vždy se zdržet",
-    "cardano__always_no_confidence": "Vždy hlasovat Ne",
+    "cardano__always_no_confidence": "Vždy vyslovit nedůvěru",
     "cardano__amount_burned_decimals_unknown": "Spálená částka (neznámý počet desetinných míst)",
     "cardano__amount_minted_decimals_unknown": "Vytěžená částka (neznámý počet nedesetinných míst)",
     "cardano__amount_sent_decimals_unknown": "Odeslaná částka (neznámý počet desetinných míst)",
@@ -515,14 +509,9 @@
     "cardano__confirming_pool_registration": "Potvrzení registrace poolu jako vlastník.",
     "cardano__confirming_transaction": "Potvrzování transakce.",
     "cardano__cost": "Náklady",
-    "cardano__credential_intro_template": {
-      "Bolt": "{0} pověření je {1}",
-      "Caesar": "{0} pověření je {1}",
-      "Delizia": "{0} pověření je {1}:",
-      "Eckhart": "{0} pověření je {1}:"
-    },
+    "cardano__credential_intro_template": "{0} pověření je {1}",
     "cardano__credential_mismatch": "Údaje neodpovídají platebním údajům.",
-    "cardano__datum_hash": "Hash dat",
+    "cardano__datum_hash": "Hash datové položky",
     "cardano__delegating_to": "Delegování na",
     "cardano__delegating_to_key_hash": "Delegování na hash klíče",
     "cardano__delegating_to_script": "Delegování na skript",
@@ -531,7 +520,7 @@
     "cardano__for_account_template": "Pro účet {0}",
     "cardano__for_key_hash": "Pro hash klíče",
     "cardano__for_script": "Pro skript",
-    "cardano__inline_datum": "Inline data",
+    "cardano__inline_datum": "Vložená datová položka",
     "cardano__input_id": "Vstupní ID",
     "cardano__input_index": "Vstupní index",
     "cardano__intro_text_change": "Následující adresa je adresa na drobné. Její",
@@ -547,6 +536,7 @@
     "cardano__no_output_tx": "Transakce nemá žádné výstupy, síť nelze ověřit.",
     "cardano__nonce": "Nonce",
     "cardano__other": "Jiné",
+    "cardano__output_contains_datum_or_ref_script": "Výstup obsahuje datovou položku nebo referenční skript.",
     "cardano__path": "cesta",
     "cardano__pledge": "Závazek",
     "cardano__pointer": "ukazatel",
@@ -588,10 +578,10 @@
     "cardano__total_collateral": "Celková zástava",
     "cardano__transaction": "Transakce",
     "cardano__transaction_contains_minting_or_burning": "Transakce obsahuje vytváření nebo pálení tokenů.",
-    "cardano__transaction_contains_script_address_no_datum": "Následující výstup transakce obsahuje adresu skriptu, ale neobsahuje datum.",
+    "cardano__transaction_contains_script_address_no_datum": "Následující výstup transakce obsahuje adresu skriptu, ale neobsahuje datovou položku.",
     "cardano__transaction_id": "ID transakce",
     "cardano__transaction_no_collateral_input": "Transakce neobsahuje žádné vstupy zástavy. Skript Plutus nebude možné spustit.",
-    "cardano__transaction_no_script_data_hash": "Transakce neobsahuje žádný datový hash skriptu. Skript Plutus nebude možné spustit.",
+    "cardano__transaction_no_script_data_hash": "Transakce neobsahuje žádný hash dat skriptu. Skript Plutus nebude možné spustit.",
     "cardano__transaction_output_contains_tokens": "Následující výstup transakce obsahuje tokeny.",
     "cardano__ttl": "TTL",
     "cardano__unknown_collateral_amount": "Neznámá částka zástavy.",
@@ -612,7 +602,7 @@
     "coinjoin__max_rounds": "Maximum kol",
     "coinjoin__title": "Schválení coinjoinu",
     "coinjoin__title_progress": "Probíhá coinjoin...",
-    "coinjoin__waiting_for_others": "Čeká se na ostatní",
+    "coinjoin__waiting_for_others": "Čeká se na ostatní...",
     "confirm_total__fee_rate": "Výše poplatku",
     "confirm_total__title_fee": "Informace o poplatcích",
     "confirm_total__title_sending_from": {
@@ -628,222 +618,6 @@
     "device_name__title": "Název zařízení",
     "entropy__send": "Opravdu chcete odeslat entropii?",
     "entropy__title_confirm": "Potvrdit entropii",
-    "eos__about_to_sign_template": {
-      "Bolt": "Chystáte se podepsat {0}.",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__action_name": {
-      "Bolt": "Název akce",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__arbitrary_data": {
-      "Bolt": "Libovolná data",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__buy_ram": {
-      "Bolt": "Koupit RAM",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__bytes": {
-      "Bolt": "Bajty",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__cancel_vote": {
-      "Bolt": "Zrušit hlas",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__checksum": {
-      "Bolt": "Kontrolní součet",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__code": {
-      "Bolt": "Kód",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__contract": {
-      "Bolt": "Kontrakt",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__cpu": {
-      "Bolt": "Procesor",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__creator": {
-      "Bolt": "Tvůrce",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__delete_auth": {
-      "Bolt": "Odstranit ověření",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__link_auth": {
-      "Bolt": "Spojit ověření",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__memo": {
-      "Bolt": "Poznámka",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__name": {
-      "Bolt": "Název",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__net": {
-      "Bolt": "SÍŤ",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__new_account": {
-      "Bolt": "Nový účet",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__owner": {
-      "Bolt": "Vlastník",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__parent": {
-      "Bolt": "Nadřazený účet",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__payer": {
-      "Bolt": "Plátce",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__permission": {
-      "Bolt": "Oprávnění",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__proxy": {
-      "Bolt": "Proxy",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__receiver": {
-      "Bolt": "Příjemce",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__refund": {
-      "Bolt": "Vrácení",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__requirement": {
-      "Bolt": "Požadavek",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__sell_ram": {
-      "Bolt": "Prodat RAM",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__sender": {
-      "Bolt": "Odesílatel",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__threshold": {
-      "Bolt": "Prahová hodnota",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__to": {
-      "Bolt": "Komu",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__transfer": {
-      "Bolt": "Převod",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__type": {
-      "Bolt": "Typ",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__unlink_auth": {
-      "Bolt": "Odpojit ověření",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__update_auth": {
-      "Bolt": "Aktualizovat ověření",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__vote_for_producers": {
-      "Bolt": "Hlasovat pro producenty bloků",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__vote_for_proxy": {
-      "Bolt": "Hlasovat pro proxy",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "eos__voter": {
-      "Bolt": "Hlasující",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
     "ethereum__all_evms": "Všechny EVM",
     "ethereum__approve": {
       "Bolt": "Schválení",
@@ -853,7 +627,7 @@
     },
     "ethereum__approve_amount_allowance": "Limit částky",
     "ethereum__approve_chain_id": "ID sítě",
-    "ethereum__approve_intro": "Zkontrolujte údaje pro schválení utracení tokenu.",
+    "ethereum__approve_intro": "Zkontrolujte údaje pro schválení utrácení tokenu.",
     "ethereum__approve_intro_revoke": "Zkontrolujte údaje pro odvolání schválení tokenu.",
     "ethereum__approve_intro_title": "Schválení tokenu",
     "ethereum__approve_intro_title_revoke": "Odvolání tokenu",
@@ -920,7 +694,7 @@
     "ethereum__show_full_domain": "Zobrazit celou doménu",
     "ethereum__show_full_message": "Zobrazit celou zprávu",
     "ethereum__show_full_struct": "Zobrazit strukturu",
-    "ethereum__sign_eip712": "Chcete podepsat typovaná data EIP-712?",
+    "ethereum__sign_eip712": "Opravdu chcete podepsat typovaná data EIP-712?",
     "ethereum__skip_to_hash": "Přeskočit a zobrazit otisk",
     "ethereum__smart_info": "Detail kontraktu chytrého účtu",
     "ethereum__staking_claim": "Nárokovat",
@@ -943,12 +717,7 @@
     "ethereum__title_confirm_message": "Potvrdit zprávu",
     "ethereum__title_confirm_message_hash": "Potvrdit hash zprávy",
     "ethereum__title_confirm_struct": "Potvrdit strukturu",
-    "ethereum__title_confirm_typed_data": {
-      "Bolt": "Potvrdit typovaná data",
-      "Caesar": "Potvrdit typ. data",
-      "Delizia": "Potvrdit typovaná data",
-      "Eckhart": "Potvrdit typovaná data"
-    },
+    "ethereum__title_confirm_typed_data": "Potvrzení typovaných dat",
     "ethereum__title_input_data": "Data",
     "ethereum__title_input_data_bytes": {
       "Bolt": "Data:\n{0} / {1} bajtů",
@@ -957,31 +726,22 @@
       "Eckhart": "Data:\n{0} / {1} bajtů"
     },
     "ethereum__title_signing_address": "Podepisující adresa",
-    "ethereum__title_token_contract": {
-      "Bolt": "Kontrakt tokenu",
-      "Caesar": "Adresa kontraktu tokenu",
-      "Delizia": "Kontrakt tokenu",
-      "Eckhart": "Adresa kontraktu tokenu"
-    },
+    "ethereum__title_token_contract": "Adresa kontraktu",
     "ethereum__to": "Pro",
-    "ethereum__token_contract": {
-      "Bolt": "Adresa kontraktu tokenu",
-      "Caesar": "Kontrakt tokenu",
-      "Delizia": "Adresa kontraktu tokenu",
-      "Eckhart": "Adresa kontraktu tokenu"
-    },
+    "ethereum__token_contract": "Adresa kontraktu",
     "ethereum__units_template": "{0} jednotek",
     "ethereum__unknown_contract_address": {
       "Bolt": "Neznámá adresa kontraktu.",
       "Caesar": "Neznámá adresa kontraktu",
       "Delizia": "Neznámá adresa kontraktu.",
-      "Eckhart": "Neznámá adresa kontraktu tokenu."
+      "Eckhart": "Neznámá adresa kontraktu."
     },
     "ethereum__unknown_token": "Neznámý token",
     "ethereum__valid_signature": "Podpis je platný.",
     "ethereum__vault_claim_intro": "Vyzvednutí odměn od Merkl.xyz",
     "ethereum__vault_claim_to": "Vyzvednutí na",
     "ethereum__vault_deposit_intro": "Zkontrolujte údaje pro vklad do trezoru.",
+    "ethereum__vault_owner_address": "Adresa vlastníka",
     "ethereum__vault_redeem_intro": "Zkontrolujte údaje pro odkup z trezoru.",
     "ethereum__vault_redeem_to": "Odkup na",
     "ethereum__vault_withdraw_intro": "Zkontrolujte údaje pro výběr z trezoru.",
@@ -1285,14 +1045,27 @@
       "Delizia": "",
       "Eckhart": ""
     },
+    "k1n1__err_damaged": "",
+    "k1n1__err_empty": "",
+    "k1n1__err_nonempty": "",
+    "k1n1__footer_first": "",
+    "k1n1__footer_last": "",
+    "k1n1__footer_next": "",
+    "k1n1__hold_first": "",
+    "k1n1__hold_last": "",
+    "k1n1__hold_next": "",
+    "k1n1__reading": "",
+    "k1n1__writing": "",
     "language__change_to_template": "Změnit jazyk na {0}?",
-    "language__changed": {
-      "Bolt": "Jazyk byl úspěšně změněn.",
-      "Caesar": "Jazyk byl úspěšně změněn",
-      "Delizia": "Jazyk byl úspěšně změněn.",
-      "Eckhart": "Jazyk byl úspěšně změněn."
-    },
+    "language__changed": "Jazyk byl úspěšně změněn.",
+    "language__czech": "češtinu",
+    "language__english": "angličtinu",
+    "language__french": "francouzštinu",
+    "language__german": "němčinu",
+    "language__indonesian": "indonéštinu",
+    "language__portuguese": "portugalštinu",
     "language__progress": "Změna jazyka...",
+    "language__spanish": "španělštinu",
     "language__title": "Nastavení jazyka",
     "led__disable": {
       "Bolt": "",
@@ -1342,6 +1115,12 @@
       "Delizia": "",
       "Eckhart": "Odemknout"
     },
+    "menu__turn_off": {
+      "Bolt": "",
+      "Caesar": "",
+      "Delizia": "",
+      "Eckhart": "Vypnout"
+    },
     "misc__decrypt_value": "Dešifrovat hodnotu",
     "misc__enable_labeling": "Povolit popisky?",
     "misc__encrypt_value": "Zašifrovat hodnotu",
@@ -1384,7 +1163,7 @@
       "Eckhart": "Zvýšit poplatek o"
     },
     "modify_fee__new_transaction_fee": {
-      "Bolt": "Nový trans. poplatek:",
+      "Bolt": "Nový transakční poplatek:",
       "Caesar": "",
       "Delizia": "Nový transakční poplatek",
       "Eckhart": "Nový transakční poplatek"
@@ -1395,7 +1174,12 @@
       "Delizia": "Poplatek se nezměnil.\n",
       "Eckhart": "Poplatek se nezměnil"
     },
-    "modify_fee__title": "Upravit poplatek",
+    "modify_fee__title": {
+      "Bolt": "",
+      "Caesar": "Upravení poplatku",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "modify_fee__transaction_fee": {
       "Bolt": "Transakční poplatek:",
       "Caesar": "Transakční poplatek:",
@@ -1420,323 +1204,6 @@
     "monero__wanna_export_watchkey": "Opravdu chcete exportovat údaje pouze pro sledování?",
     "monero__wanna_start_refresh": "Opravdu chcete zahájit\nobnovení?",
     "monero__wanna_sync_key_images": "Opravdu chcete\nsynchronizovat obrazy klíče?",
-    "n1w1__err_damaged": "",
-    "n1w1__err_empty": "",
-    "n1w1__err_nonempty": "",
-    "n1w1__footer_first": "",
-    "n1w1__footer_last": "",
-    "n1w1__footer_next": "",
-    "n1w1__hold_first": "",
-    "n1w1__hold_last": "",
-    "n1w1__hold_next": "",
-    "n1w1__reading": "",
-    "n1w1__writing": "",
-    "nem__absolute": {
-      "Bolt": "absolutní",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__activate": {
-      "Bolt": "Aktivovat",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__add": {
-      "Bolt": "Přidat",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_action": {
-      "Bolt": "Potvrďte akci",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_address": {
-      "Bolt": "Potvrďte adresu",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_creation_fee": {
-      "Bolt": "Potvrďte poplatek za vytvoření",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_mosaic": {
-      "Bolt": "Potvrďte mozaiku",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_multisig_fee": {
-      "Bolt": "Potvrďte poplatek za multisig",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_namespace": {
-      "Bolt": "Potvrďte obor názvů",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_payload": {
-      "Bolt": "Potvrďte datovou část",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_properties": {
-      "Bolt": "Potvrďte vlastnosti",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_rental_fee": {
-      "Bolt": "Potvrďte poplatek za pronájem",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__confirm_transfer_of": {
-      "Bolt": "Potvrďte převod",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__convert_account_to_multisig": {
-      "Bolt": "Převést účet na multisig?",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__cosign_transaction_for": {
-      "Bolt": "Spolupodepsat transakci za",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__cosignatory": {
-      "Bolt": " další podepisující osoba",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__create_mosaic": {
-      "Bolt": "Vytvořit mozaiku",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__create_namespace": {
-      "Bolt": "Vytvořit namespace",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__deactivate": {
-      "Bolt": "Deaktivovat",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__decrease": {
-      "Bolt": "Snížit",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__description": {
-      "Bolt": "Popis",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__divisibility_and_levy_cannot_be_shown": {
-      "Bolt": "Dělitelnost a daň nelze zobrazit pro neznámé mozaiky",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__encrypted": {
-      "Bolt": "Zašifrováno",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__final_confirm": {
-      "Bolt": "Konečné potvrzení",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__immutable": {
-      "Bolt": "neměnné",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__increase": {
-      "Bolt": "Zvýšit",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__initial_supply": {
-      "Bolt": "Počáteční zdroj",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__initiate_transaction_for": {
-      "Bolt": "Zahájit transakci",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_divisibility": {
-      "Bolt": "Dělitelnost daně",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_fee": {
-      "Bolt": "Daň",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_fee_of": {
-      "Bolt": "Potvrdit daň mosaiky pro",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_mosaic": {
-      "Bolt": "Mozaika daně",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_namespace": {
-      "Bolt": "Obor názvů daně",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_recipient": {
-      "Bolt": "Příjemce daně",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__levy_type": {
-      "Bolt": "Typ daně",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__modify_supply_for": {
-      "Bolt": "Upravit zdroj pro",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__modify_the_number_of_cosignatories_by": {
-      "Bolt": "Upravit počet dalších podepisujících osob o ",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__mutable": {
-      "Bolt": "proměnlivé",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__of": {
-      "Bolt": "z",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__percentile": {
-      "Bolt": "percentil",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__raw_units_template": {
-      "Bolt": "{0} nezpracovaných jednotek",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__remote_harvesting": {
-      "Bolt": " vzdálená sklizeň?",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__remove": {
-      "Bolt": "Odstranit",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__set_minimum_cosignatories_to": {
-      "Bolt": "Nastavit min. počet dalších podepisujících osob na ",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__sign_tx_fee_template": {
-      "Bolt": "Podepsat transakci\na zaplatit {0}\njako síťový poplatek?",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__supply_change": {
-      "Bolt": "Změna zdrojů",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__supply_units_template": {
-      "Bolt": "{0} zdroj o {1} celých jednotek?",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__transferable": {
-      "Bolt": "Přenosné",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__under_namespace": {
-      "Bolt": "v rámci oboru názvů",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__unencrypted": {
-      "Bolt": "Nešifrováno",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
-    "nem__unknown_mosaic": {
-      "Bolt": "Neznámá mozaika!",
-      "Caesar": "",
-      "Delizia": "",
-      "Eckhart": ""
-    },
     "nostr__event_kind_template": "Druh události: {0}",
     "passphrase__access_wallet": {
       "Bolt": "Otevřít Passphrase peněženku?",
@@ -1928,7 +1395,7 @@
     "progress__x_seconds_left_template": "Zbývá {0} s",
     "reboot_to_bootloader__restart": "Trezor se restartuje v režimu bootloaderu.",
     "reboot_to_bootloader__title": "Vstup do bootloaderu",
-    "reboot_to_bootloader__version_by_template": "Verze firmwaru {0}\n{1}",
+    "reboot_to_bootloader__version_by_template": "Verze firmwaru {0}\nod firmy {1}",
     "recovery__cancel_dry_run": {
       "Bolt": "",
       "Caesar": "",
@@ -1972,28 +1439,28 @@
     "recovery__enter_each_word": "Zadejte popořadě všechna slova vaší zálohy peněženky.",
     "recovery__enter_share_from_diff_group": "Zadejte podíl z jiné skupiny.",
     "recovery__group_num_template": "Skupina {0}",
-    "recovery__group_threshold_reached": "Práh skupiny dosažen.",
+    "recovery__group_threshold_reached": {
+      "Bolt": "Práh skupiny dosažen.",
+      "Caesar": "Práh skupiny dosažen",
+      "Delizia": "Práh skupiny dosažen",
+      "Eckhart": "Práh skupiny dosažen."
+    },
     "recovery__invalid_share_entered": "Zadali jste neplatný podíl zálohy.",
     "recovery__invalid_wallet_backup_entered": "Zadali jste neplatnou zálohu.",
-    "recovery__more_shares_needed": {
-      "Bolt": "Je potřeba více podílů",
-      "Caesar": "Je potřeba více podílů",
-      "Delizia": "Je potřeba více podílů",
-      "Eckhart": "Je potřeba více podílů."
-    },
+    "recovery__more_shares_needed": "Jsou nutné další podíly.",
     "recovery__num_of_words": "Vyberte počet slov v záloze.",
     "recovery__progress_will_be_lost": "Veškerý postup bude ztracen.",
     "recovery__share_already_entered": {
-      "Bolt": "Podíl byl už zadán",
-      "Caesar": "Podíl byl už zadán",
-      "Delizia": "Podíl byl už zadán",
+      "Bolt": "Tento podíl byl už zadán.",
+      "Caesar": "Tento podíl byl už zadán",
+      "Delizia": "Tento podíl byl už zadán",
       "Eckhart": "Tento podíl byl už zadán. Zadejte jiný podíl."
     },
     "recovery__share_does_not_match": {
       "Bolt": "",
       "Caesar": "",
       "Delizia": "",
-      "Eckhart": "Podíl se neshoduje"
+      "Eckhart": "Podíl se neshoduje."
     },
     "recovery__share_from_another_multi_share_backup": "Zadali jste podíl z jiné zálohy.",
     "recovery__share_from_group_entered_template": {
@@ -2019,12 +1486,7 @@
     "recovery__type_word_x_of_y_template": "Zadejte slovo {0} z {1}",
     "recovery__unlock_repeated_backup": "Vytvořit další zálohu?",
     "recovery__unlock_repeated_backup_verb": "Vytvořit zálohu",
-    "recovery__wallet_recovered": {
-      "Bolt": "Obnovení peněženky dokončeno.",
-      "Caesar": "Obnovení peněženky dokončeno",
-      "Delizia": "Obnovení peněženky dokončeno.",
-      "Eckhart": "Obnovení peněženky dokončeno."
-    },
+    "recovery__wallet_recovered": "Obnovení peněženky dokončeno.",
     "recovery__wanna_cancel_dry_run": "Opravdu chcete zrušit kontrolu zálohy?",
     "recovery__wanna_cancel_recovery": "Opravdu chcete proces obnovení zrušit?",
     "recovery__word_count_template": "({0} slov)",
@@ -2040,18 +1502,8 @@
       "Delizia": "Ještě {count} {plural} začínající",
       "Eckhart": "Je potřeba ještě {count} {plural} začínající"
     },
-    "recovery__x_more_shares_needed_template_plural": {
-      "Bolt": "Zadejte ještě {count} {plural}",
-      "Caesar": "Zadejte ještě {count} {plural}",
-      "Delizia": "Zadejte ještě {count} {plural}",
-      "Eckhart": "Zadejte ještě {count} {plural}."
-    },
-    "recovery__x_of_y_entered_template": {
-      "Bolt": "Zadáno {0} ze {1} podílů",
-      "Caesar": "Zadáno {0} ze {1} podílů",
-      "Delizia": "Zadáno {0} ze {1} podílů",
-      "Eckhart": "Zadáno {0} ze {1} podílů."
-    },
+    "recovery__x_more_shares_needed_template_plural": "Zadejte ještě {count} {plural}.",
+    "recovery__x_of_y_entered_template": "Zadáno {0} ze {1} podílů.",
     "recovery__you_have_entered": {
       "Bolt": "Byl zadán",
       "Caesar": "Byl zadán",
@@ -2107,12 +1559,6 @@
       "Delizia": "Teď zkontrolujeme vaši zálohu.",
       "Eckhart": "Teď zkontrolujeme vaši zálohu."
     },
-    "reset__check_backup_title": {
-      "Bolt": "",
-      "Caesar": "Kontrola zálohy",
-      "Delizia": "",
-      "Eckhart": "Kontrola zálohy"
-    },
     "reset__check_group_share_title_template": {
       "Bolt": "Podíl {1} ze skupiny {0}",
       "Caesar": "",
@@ -2131,7 +1577,12 @@
       "Delizia": "Kontrola podílu {0}",
       "Eckhart": ""
     },
-    "reset__check_wallet_backup_title": "Kontrola zálohy",
+    "reset__check_wallet_backup_title": {
+      "Bolt": "Kontrola zálohy",
+      "Caesar": "Kontrola zálohy peněženky",
+      "Delizia": "Kontrola zálohy",
+      "Eckhart": "Kontrola zálohy peněženky"
+    },
     "reset__continue_with_next_share": {
       "Bolt": "Pokračujte dalším podílem.",
       "Caesar": "Následuje další podíl.",
@@ -2291,7 +1742,7 @@
       "Delizia": "Podíl zálohy {0}",
       "Eckhart": ""
     },
-    "reset__recovery_wallet_backup_title": "Záloha",
+    "reset__recovery_wallet_backup_title": "Záloha peněženky",
     "reset__repeat_for_all_shares": {
       "Bolt": "",
       "Caesar": "",
@@ -2507,7 +1958,12 @@
       "Delizia": "",
       "Eckhart": ""
     },
-    "reset__tos_link": "trezor.io/tos",
+    "reset__tos_link": {
+      "Bolt": "trezor.io/tos",
+      "Caesar": "trezor.io/tos",
+      "Delizia": "trezor.io/tos",
+      "Eckhart": "Více na trezor.io/tos."
+    },
     "reset__total_number_of_shares_in_group_template": {
       "Bolt": "Nastavte celkový počet podílů ve skupině {0}.",
       "Caesar": "",
@@ -2540,7 +1996,7 @@
       "Eckhart": ""
     },
     "reset__you_need_one_share": {
-      "Bolt": "Pro obnovení potřebujete 1 podíl.",
+      "Bolt": "Pro obnovení budete potřebovat jeden podíl.",
       "Caesar": "",
       "Delizia": "",
       "Eckhart": ""
@@ -2560,12 +2016,7 @@
     "safety_checks__approve_unsafe_always": "Trezor vám umožní schválit některé akce, které by mohly být nebezpečné.",
     "safety_checks__approve_unsafe_temporary": "Trezor vám dočasně umožní schválit některé akce, které by mohly být nebezpečné.",
     "safety_checks__enforce_strict": "Opravdu chcete zavést přísné bezpečnostní kontroly (doporučeno)?",
-    "safety_checks__title": {
-      "Bolt": "Bezpečn. kontroly",
-      "Caesar": "Bezpečn. kontroly",
-      "Delizia": "Bezpečnostní kontroly",
-      "Eckhart": "Bezpečnostní kontroly"
-    },
+    "safety_checks__title": "Bezpečnostní kontroly",
     "safety_checks__title_safety_override": "Vyřazení zabezpečení",
     "sd_card__all_data_will_be_lost": {
       "Bolt": "Všechna data na SD kartě budou ztracena.",
@@ -2694,7 +2145,7 @@
       "Eckhart": ""
     },
     "sd_card__wrong_sd_card": {
-      "Bolt": "Nesprávná SD karta.",
+      "Bolt": "Nesprávná SD karta",
       "Caesar": "",
       "Delizia": "Nesprávná SD karta.",
       "Eckhart": ""
@@ -2720,8 +2171,13 @@
       "Eckhart": ""
     },
     "send__maximum_fee": "Maximální poplatek",
-    "send__multisig_different_paths": "Jsou použity různé cesty pro různé XPUBy.",
-    "send__receiving_to_multisig": "Příjem na adresách multisig.",
+    "send__multisig_different_paths": {
+      "Bolt": "Jsou použity různé cesty pro různé XPUBy.",
+      "Caesar": "Jsou použity různé cesty pro různé XPUBy",
+      "Delizia": "Jsou použity různé cesty pro různé XPUBy.",
+      "Eckhart": "Jsou použity různé cesty pro různé XPUBy."
+    },
+    "send__receiving_to_multisig": "Přijímáte na multisig adresu.",
     "send__send_from": "Odeslání z",
     "send__send_in_the_app": {
       "Bolt": "",
@@ -2745,8 +2201,8 @@
     "send__to_the_total_amount": {
       "Bolt": "Do celkové částky:",
       "Caesar": "",
-      "Delizia": "Do celkové částky:",
-      "Eckhart": "Do celkové částky:"
+      "Delizia": "Do celkové částky",
+      "Eckhart": "Do celkové částky"
     },
     "send__total_amount": "Celková částka",
     "send__transaction_id": "ID transakce",
@@ -2759,8 +2215,8 @@
     "send__you_are_contributing": {
       "Bolt": "Přispíváte:",
       "Caesar": "",
-      "Delizia": "Přispíváte:",
-      "Eckhart": "Přispíváte:"
+      "Delizia": "Přispíváte",
+      "Eckhart": "Přispíváte"
     },
     "setting__adjust": "Upravit",
     "setting__apply": "Použít",
@@ -2798,30 +2254,49 @@
     "solana__associated_token_account": "Přidružený tokenový účet",
     "solana__base_fee": "Základní poplatek",
     "solana__claim": "Vybrat",
-    "solana__claim_question": "Vybrat SOL z stake účtu?",
+    "solana__claim_question": "Vybrat SOL ze stake účtu?",
     "solana__claim_recipient_warning": "Vybrat SOL na adresu mimo tuto peněženku.",
     "solana__confirm_multisig": "Potvrďte multisig",
+    "solana__details_not_reviewed": {
+      "Bolt": "",
+      "Caesar": "",
+      "Delizia": "",
+      "Eckhart": "Chystáte se podepsat transakci bez zkontrolování jejích podrobností."
+    },
     "solana__expected_fee": "Očekávaný poplatek",
     "solana__instruction_accounts_template": "Pokyn obsahuje účty ({0}) a jeho data mají velikost {1} bajtů.",
     "solana__instruction_data": "Pokyny",
     "solana__is_provided_via_lookup_table_template": "{0} pochází z vyhledávací tabulky.",
     "solana__lookup_table_address": "Adresa vyhledávací tabulky",
     "solana__max_fees_rent": "Maximalní poplatky a nájemné",
-    "solana__max_rent_fee": {
-      "Bolt": "Maximální poplatek za nájem",
-      "Caesar": "Maximální poplatek za nájem",
-      "Delizia": "Max. poplatek za nájem",
-      "Eckhart": "Maximální poplatek za nájem"
-    },
+    "solana__max_rent_fee": "Maximální poplatek za nájem",
     "solana__multiple_signers": "Více podepisujících",
     "solana__offchain_is_multisig": "Následující zpráva vyžaduje více podepisujících.",
     "solana__priority_fee": "Poplatek za prioritu",
+    "solana__skip_details": {
+      "Bolt": "",
+      "Caesar": "",
+      "Delizia": "Přeskočit podrobnosti",
+      "Eckhart": "Přeskočit podrobnosti"
+    },
+    "solana__skip_details_hint": {
+      "Bolt": "",
+      "Caesar": "",
+      "Delizia": "Pokud vám opakovaně vypršel čas, přejděte pomocí menu přímo k podpisu.",
+      "Eckhart": "Pokud vám opakovaně vypršel čas, přejděte pomocí menu přímo k podpisu."
+    },
     "solana__stake": "Stakovat",
     "solana__stake_account": "Stake účet",
     "solana__stake_on_question": "Stakovat SOL na {0}?",
     "solana__stake_question": "Stakovat SOL?",
     "solana__stake_withdrawal_warning": "Tato peněženka nemůže být použita pro výběr z tohoto stakingu.",
     "solana__stake_withdrawal_warning_title": "Adresa autority oprávněné k výběru",
+    "solana__title_blind_signing": {
+      "Bolt": "",
+      "Caesar": "",
+      "Delizia": "Podepisování na slepo",
+      "Eckhart": "Podepisování na slepo"
+    },
     "solana__transaction_contains_unknown_instructions": "Transakce obsahuje neznámé instrukce.",
     "solana__transaction_requires_x_signers_template": "Počet osob podepisujících transakci je {0}, což zvyšuje poplatek.",
     "solana__unknown_token": "Neznámý token",
@@ -2833,6 +2308,12 @@
     },
     "solana__unstake": "Zrušit staking",
     "solana__unstake_question": "Zrušit staking SOL ze stake účtu?",
+    "solana__view_details_in_menu": {
+      "Bolt": "",
+      "Caesar": "",
+      "Delizia": "",
+      "Eckhart": "Podrobnosti lze zobrazit v menu."
+    },
     "solana__vote_account": "Hlasovací účet",
     "stellar__account_merge": "Sloučení účtů",
     "stellar__account_thresholds": "Prahové hodnoty účtu",
@@ -2921,23 +2402,11 @@
     "suite_sync__delegated_identity_key_thp": "Povolit aplikaci {0} na zařízení {1} používat Suite Sync s tímto Trezorem?",
     "suite_sync__header": "Suite Sync",
     "suite_sync__rotate_key": "Chystáte se obměnit klíč delegované identity používaný pro Suite Sync. Tím dojde ke zneplatnění předchozích klíčů. Chcete pokračovat?",
-    "tezos__baker_address": "Adresa bakera",
-    "tezos__balance": "Zůstatek",
-    "tezos__ballot": "Hlas",
-    "tezos__confirm_delegation": "Potvrdit delegaci",
-    "tezos__confirm_origination": "Potvrdit původ",
-    "tezos__delegator": "Delegující osoba",
-    "tezos__proposal": "Návrh",
-    "tezos__register_delegate": "Zaregistrovat delegáta",
-    "tezos__remove_delegation": "Odstranit delegaci",
-    "tezos__submit_ballot": "Odeslat hlas",
-    "tezos__submit_proposal": "Odeslat návrh",
-    "tezos__submit_proposals": "Odeslat návrhy",
     "thp__autoconnect": {
       "Bolt": "",
       "Caesar": "",
-      "Delizia": "Povolit {0} automatické připojení k tomuto Trezoru?",
-      "Eckhart": "Povolit {0} automatické připojení k tomuto Trezoru?"
+      "Delizia": "Povolit {0} se automaticky připojovat k tomuto Trezoru?",
+      "Eckhart": "Povolit {0} se automaticky připojovat k tomuto Trezoru?"
     },
     "thp__autoconnect_app": {
       "Bolt": "",
@@ -2948,8 +2417,8 @@
     "thp__autoconnect_title": {
       "Bolt": "",
       "Caesar": "",
-      "Delizia": "Údaje automatického připojení",
-      "Eckhart": "Údaje automatického připojení"
+      "Delizia": "Údaje pro automatické připojování",
+      "Eckhart": "Údaje pro automatické připojování"
     },
     "thp__code_entry": {
       "Bolt": "",
@@ -3041,6 +2510,12 @@
     },
     "tron__owner_address": "Adresa vlastníka",
     "tron__undelegate_resource": "Zrušení delegace zdroje",
+    "tutorial__complete": {
+      "Bolt": "",
+      "Caesar": "Dokončit tutoriál",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "tutorial__continue": {
       "Bolt": "",
       "Caesar": "",
@@ -3065,6 +2540,12 @@
       "Delizia": "Trezor Model One, vyrobený v roce 2013,\nbyl první hardwarovou peněženkou na světě.",
       "Eckhart": ""
     },
+    "tutorial__hold_left_press_right": {
+      "Bolt": "",
+      "Caesar": "Držte LEVÉ, stiskněte PRAVÉ.",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "tutorial__last_one": {
       "Bolt": "",
       "Caesar": "",
@@ -3073,13 +2554,13 @@
     },
     "tutorial__lets_begin": {
       "Bolt": "",
-      "Caesar": "",
+      "Caesar": "Naučte se základy ovládání vašeho zařízení.",
       "Delizia": "Naučte se pohodlně používat toto zřízení.",
       "Eckhart": ""
     },
     "tutorial__menu": {
       "Bolt": "",
-      "Caesar": "",
+      "Caesar": "V nabídce najdete související akce a volby.",
       "Delizia": "V nabídce najdete související akce a volby.",
       "Eckhart": "V nabídce najdete související akce a volby."
     },
@@ -3089,9 +2570,15 @@
       "Delizia": "",
       "Eckhart": "Zobrazit více informací, ukončit proces..."
     },
+    "tutorial__menu_later": {
+      "Bolt": "",
+      "Caesar": "Nabídka poskytuje související informace. O tom si řekneme později.",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "tutorial__middle_click": {
       "Bolt": "",
-      "Caesar": "Stiskněte současně levé i pravé tlačítko\npro potvrzení.",
+      "Caesar": "Pro zobrazení další obrazovky stiskněte současně levé a pravé tlačítko.",
       "Delizia": "",
       "Eckhart": ""
     },
@@ -3115,13 +2602,25 @@
     },
     "tutorial__press_and_hold": {
       "Bolt": "",
-      "Caesar": "Podržením pravého tlačítka\nschválíte důležité operace.",
+      "Caesar": "Pro schválení důležitých operací podržete pravé tlačítko.",
+      "Delizia": "",
+      "Eckhart": ""
+    },
+    "tutorial__press_both": {
+      "Bolt": "",
+      "Caesar": "Stiskněte OBĚ tlačítka zároveň.",
+      "Delizia": "",
+      "Eckhart": ""
+    },
+    "tutorial__press_left": {
+      "Bolt": "",
+      "Caesar": "Stiskněte LEVÉ.",
       "Delizia": "",
       "Eckhart": ""
     },
     "tutorial__ready_to_use": {
       "Bolt": "",
-      "Caesar": "Teď můžete\npoužívat Trezor.",
+      "Caesar": "Váš Trezor je připraven k použití.",
       "Delizia": "",
       "Eckhart": ""
     },
@@ -3133,13 +2632,19 @@
     },
     "tutorial__restart_tutorial": {
       "Bolt": "",
-      "Caesar": "",
+      "Caesar": "Restartovat tutoriál",
       "Delizia": "Restartovat tutoriál",
       "Eckhart": "Restartovat tutoriál"
     },
     "tutorial__scroll_down": {
       "Bolt": "",
-      "Caesar": "Když se text nevejde na jednu obrazovku, pravým tlačítkem posunete text dolů.\n\rLevým tlačítkem se posunete nahoru.",
+      "Caesar": "Pro zobrazení další obrazovky stiskněte PRAVÉ.",
+      "Delizia": "",
+      "Eckhart": ""
+    },
+    "tutorial__scroll_up": {
+      "Bolt": "",
+      "Caesar": "Pro posun nahoru držte LEVÉ a stiskněte PRAVÉ.",
       "Delizia": "",
       "Eckhart": ""
     },
@@ -3173,11 +2678,17 @@
       "Delizia": "Základní navigace",
       "Eckhart": ""
     },
+    "tutorial__title_go_back": {
+      "Bolt": "",
+      "Caesar": "Chcete se vrátit?",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "tutorial__title_handy_menu": {
       "Bolt": "",
-      "Caesar": "",
-      "Delizia": "Užitečná nabídka",
-      "Eckhart": "Užitečná nabídka"
+      "Caesar": "Nabídka",
+      "Delizia": "Nabídka",
+      "Eckhart": "Nabídka"
     },
     "tutorial__title_hello": {
       "Bolt": "",
@@ -3197,9 +2708,21 @@
       "Delizia": "Jdeme na to",
       "Eckhart": ""
     },
+    "tutorial__title_middle_button": {
+      "Bolt": "",
+      "Caesar": "Prostřední tlačítko",
+      "Delizia": "",
+      "Eckhart": ""
+    },
+    "tutorial__title_remember": {
+      "Bolt": "",
+      "Caesar": "Pamatujte",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "tutorial__title_screen_scroll": {
       "Bolt": "",
-      "Caesar": "Posunutí obrazovky",
+      "Caesar": "Posuňte obrazovku",
       "Delizia": "",
       "Eckhart": ""
     },
@@ -3212,6 +2735,12 @@
     "tutorial__title_tutorial_complete": {
       "Bolt": "",
       "Caesar": "Tutoriál dokončen",
+      "Delizia": "",
+      "Eckhart": ""
+    },
+    "tutorial__title_welcome": {
+      "Bolt": "",
+      "Caesar": "Vítá vás Trezor",
       "Delizia": "",
       "Eckhart": ""
     },
@@ -3229,7 +2758,7 @@
     },
     "tutorial__use_trezor": {
       "Bolt": "",
-      "Caesar": "Trezor se ovládá\nstisky levého a pravého tlačítka.\n\rPokračujte vpravo.",
+      "Caesar": "Trezor se ovládá stisky levého a pravého tlačítka.",
       "Delizia": "",
       "Eckhart": ""
     },
@@ -3242,7 +2771,7 @@
     "tutorial__welcome_safe5": {
       "Bolt": "",
       "Caesar": "",
-      "Delizia": "Vítá vás Trezor Safe 5",
+      "Delizia": "Vítá vás\nTrezor Safe 5",
       "Eckhart": ""
     },
     "tutorial__welcome_safe7": {
@@ -3258,9 +2787,9 @@
       "Eckhart": "Co je TROPIC01?"
     },
     "u2f__get": "Zvýšit a načíst čítač U2F?",
-    "u2f__set_template": "Nastavit čítač U2F na {0}?",
+    "u2f__set_template": "Nastavit počítadlo U2F na {0}?",
     "u2f__title_get": "Získat čítač U2F",
-    "u2f__title_set": "Nastavit čítač U2F",
+    "u2f__title_set": "Nastavení počítadla U2F",
     "wipe__info": "Všechna data budou smazána.",
     "wipe__start_again": "Vymažte svůj Trezor a začněte proces nastavení znovu.",
     "wipe__title": "Vymazat zařízení",
@@ -3300,7 +2829,12 @@
       "Delizia": "Chybný kód vymazání",
       "Eckhart": ""
     },
-    "wipe_code__mismatch": "Zadané kódy pro vymazání se neshodují.",
+    "wipe_code__mismatch": {
+      "Bolt": "Zadané kódy pro vymazání se neshodují.",
+      "Caesar": "Zadané kódy pro vymazání se neshodují",
+      "Delizia": "Zadané kódy pro vymazání se neshodují.",
+      "Eckhart": "Zadané kódy pro vymazání se neshodují."
+    },
     "wipe_code__pin_not_set_description": "Před aktivací kódu pro vymazání je nutné nastavit PIN.",
     "wipe_code__reenter": {
       "Bolt": "Kód pro vymaz. znovu",
@@ -3571,7 +3105,12 @@
       "Delizia": "Zkuste to znovu.",
       "Eckhart": "Zkusit znovu"
     },
-    "words__undelegate": "Zrušení delegace",
+    "words__undelegate": {
+      "Bolt": "Zrušení delegace",
+      "Caesar": "",
+      "Delizia": "",
+      "Eckhart": ""
+    },
     "words__unknown": "Neznámé",
     "words__unlimited": "Bez limitu",
     "words__unlocked": {

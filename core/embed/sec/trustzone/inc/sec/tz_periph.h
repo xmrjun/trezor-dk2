@@ -31,9 +31,6 @@
 #ifndef SECMON
 // Sets unprivileged access to the SAES peripheral.
 void tz_set_saes_unpriv(bool unpriv);
-
-// Sets unprivileged access to the TAMP peripheral.
-void tz_set_tamper_unpriv(bool unpriv);
 #endif
 
 // Sets unprivileged access to the GFXMMU peripheral.

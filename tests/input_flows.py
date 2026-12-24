@@ -62,7 +62,8 @@ from .input_flows_helpers import (
     EthereumFlow,
     PinFlow,
     RecoveryFlow,
-    n1w1_handle_write,
+    k1n1_handle_write,
+    read_caesar_menu_item,
 )
 
 B = messages.ButtonRequestType
@@ -403,78 +404,81 @@ class InputFlowSignVerifyMessageLong(InputFlowBase):
         yield
         self.debug.press_yes()
 
+        # paginate through the whole message and confirm it
         br = yield
-        self.debug.press_info()
-
-        # paginate through the whole message
-        br = yield
-        # TODO: try load the message_read the same way as in UI bolt (T)
-        if br.pages is not None:
-            for i in range(br.pages):
-                if i < br.pages - 1:
-                    self.debug.swipe_up()
+        layouts: list[LayoutContent] = []
+        assert br.pages is not None
+        for i in range(br.pages):
+            layouts.append(self.debug.read_layout())
+            if i < br.pages - 1:
+                self.debug.swipe_up()
+        self.message_read = multipage_content(layouts)
         self.debug.press_yes()
 
-        # confirm message
-        yield
-        self.debug.press_yes()
+        if self.verify:
+            # "The signature is valid!" screen
+            br = yield
+            self.debug.press_yes()
 
     def input_flow_delizia(self) -> BRGeneratorType:
         # collect screen contents into `message_read`.
         # Using a helper debuglink function to assemble the final text.
         layouts: list[LayoutContent] = []
 
-        br = yield  # confirm address
+        yield  # confirm address
         self.debug.read_layout()
         self.debug.press_yes()
+
+        yield  # confirm message intro
 
         self.debug.click(self.debug.screen_buttons.menu())
         self.debug.synchronize_at("VerticalMenu")
         self.debug.button_actions.navigate_to_menu_item(0)
 
-        br = yield
-        self.debug.read_layout()
-        assert br.pages is not None
+        # all the data, opened from the menu (sends no ButtonRequest)
         layout = self.debug.read_layout()
+        assert "ScrolledVerticalMenu" not in layout.all_components()
         while "PromptScreen" not in layout.all_components():
             layouts.append(layout)
             self.debug.swipe_up()
             layout = self.debug.read_layout()
         self.debug.synchronize_at("PromptScreen")
 
+        assert layouts
         self.message_read = multipage_content(layouts)
 
         self.debug.press_yes()
-        br = yield
+        yield
 
         if self.verify:
             # "The signature is valid!" screen
             self.debug.press_yes()
-            br = yield
+            yield
 
     def input_flow_eckhart(self) -> BRGeneratorType:
         # collect screen contents into `message_read`.
         # Using a helper debuglink function to assemble the final text.
         layouts: list[LayoutContent] = []
 
-        br = yield  # confirm address
+        yield  # confirm address
         self.debug.read_layout()
         self.debug.press_yes()
 
-        br = yield  # confirm address intro
+        yield  # confirm address intro
 
         self.debug.click(self.debug.screen_buttons.menu())
         self.debug.synchronize_at("VerticalMenu")
         self.debug.button_actions.navigate_to_menu_item(0)
 
-        br = yield  # confirm address long
-        self.debug.read_layout()
-        assert br.pages is not None
-        for i in range(br.pages):
+        # all the data, opened from the menu (sends no ButtonRequest)
+        layout = self.debug.read_layout()
+        assert "VerticalMenu" not in layout.all_components()
+        pages = layout.page_count()
+        for i in range(pages):
             layout = self.debug.read_layout()
             layouts.append(layout)
 
-            if i < br.pages - 1:
+            if i < pages - 1:
                 self.debug.click(self.debug.screen_buttons.ok())
 
         self.message_read = multipage_content(layouts)
@@ -484,7 +488,7 @@ class InputFlowSignVerifyMessageLong(InputFlowBase):
         if self.verify:
             # "The signature is valid!" screen
             self.debug.press_yes()
-            br = yield
+            yield
 
 
 class InputFlowSignMessageInfo(InputFlowBase):
@@ -498,6 +502,18 @@ class InputFlowSignMessageInfo(InputFlowBase):
         self.debug.synchronize_at("IconDialog")
         # address mismatch? yes!
         self.debug.press_yes()
+        yield
+
+    def input_flow_caesar(self) -> BRGeneratorType:
+        yield
+        # show address/message info (visits "More info", skips "Cancel")
+        self.client.ui.visit_menu_items()
+        # cancel signature
+        self.debug.press_left()
+        self.debug.button_actions.navigate_to_menu_item(1)
+        # address mismatch? - "Quit" button aborts the flow
+        self.debug.synchronize_at("Paragraphs")
+        self.debug.press_right()
         yield
 
     def input_flow_delizia(self) -> BRGeneratorType:
@@ -541,25 +557,29 @@ class InputFlowShowAddressQRCode(InputFlowBase):
         self.debug.press_yes()
 
     def input_flow_caesar(self) -> BRGeneratorType:
-        # Find out the page-length of the address
-        br = yield
-        if br.pages is not None:
-            address_swipes = br.pages - 1
-        else:
-            address_swipes = 0
-        for _ in range(address_swipes):
-            self.debug.press_right()
-
-        # Go into details
-        self.debug.press_right()
-        # Go through details and back
-        self.debug.press_right()
+        yield
+        # menu
         self.debug.press_left()
-        self.debug.press_left()
-        # Confirm
-        for _ in range(address_swipes):
-            self.debug.press_right()
+        layout = self.debug.synchronize_at("SimpleChoice")
+        assert layout.page_count() == 3
+        # qr code
         self.debug.press_middle()
+        self.debug.synchronize_at("Qr")
+        self.debug.press_left()
+        # account info
+        self.debug.synchronize_at("SimpleChoice")
+        self.debug.press_right()
+        self.debug.press_middle()
+        self.debug.synchronize_at("Paragraphs")
+        self.debug.press_left()
+        # close the menu
+        self.debug.synchronize_at("SimpleChoice")
+        self.debug.press_left()
+        self.debug.press_left()
+        # scroll through the address and confirm
+        layout = self.debug.synchronize_at("ButtonPage")
+        for _ in range(layout.page_count()):
+            self.debug.press_right()
 
     def input_flow_delizia(self) -> BRGeneratorType:
         yield
@@ -630,15 +650,24 @@ class InputFlowShowAddressQRCodeCancel(InputFlowBase):
 
     def input_flow_caesar(self) -> BRGeneratorType:
         yield
-        # Go into details
+        # menu
+        self.debug.press_left()
+        self.debug.synchronize_at("SimpleChoice")
+        # qr code
+        self.debug.press_middle()
+        self.debug.synchronize_at("Qr")
+        self.debug.press_left()
+        # account info
+        self.debug.synchronize_at("SimpleChoice")
         self.debug.press_right()
-        # Go through details and back
+        self.debug.press_middle()
+        self.debug.synchronize_at("Paragraphs")
+        self.debug.press_left()
+        # cancel
+        self.debug.synchronize_at("SimpleChoice")
         self.debug.press_right()
-        self.debug.press_left()
-        self.debug.press_left()
-        # Cancel
-        self.debug.press_left()
-        # Confirm address mismatch
+        self.debug.press_middle()
+        # address mismatch - quit
         # Clicking right twice, as some languages can have two pages
         self.debug.press_right()
         self.debug.press_right()
@@ -720,27 +749,25 @@ class InputFlowShowAddressAccount(InputFlowBase):
         yield  # path warning
         self.debug.press_yes()
 
-        br = yield  # show address
-        # Find out the page-length of the address
-        if br.pages is not None:
-            address_swipes = br.pages - 1
-        else:
-            address_swipes = 0
-        for _ in range(address_swipes):
-            self.debug.press_right()
-
-        # qr code
-        self.debug.press_right()
-        # address details
-        self.debug.press_right()
-        self._assert_account()
-
-        # Go back and confirm
+        yield  # show address
+        # menu
         self.debug.press_left()
-        self.debug.press_left()
-        for _ in range(address_swipes):
-            self.debug.press_right()
+        self.debug.synchronize_at("SimpleChoice")
+        # account info
+        self.debug.press_right()
         self.debug.press_middle()
+        self.debug.synchronize_at("Paragraphs")
+        self._assert_account()
+        self.debug.press_left()
+
+        # close the menu
+        self.debug.synchronize_at("SimpleChoice")
+        self.debug.press_left()
+        self.debug.press_left()
+        # scroll through the address and confirm
+        layout = self.debug.synchronize_at("ButtonPage")
+        for _ in range(layout.page_count()):
+            self.debug.press_right()
 
     def input_flow_delizia(self) -> BRGeneratorType:
         yield  # path warning
@@ -852,37 +879,55 @@ class InputFlowShowMultisigXPUBs(InputFlowBase):
         assert "(MULTISIG)" in layout.title()
         assert layout.text_content().replace(" ", "") == self.address
 
-        self.debug.press_right()
-        assert "Qr" in self.all_components()
-
-        self.debug.press_right()
-        layout = self.debug.read_layout()
-        # address details
-        # TODO: locate it more precisely
-        assert "Multisig 2 of 3" in layout.json_str
-
-        # Three xpub pages with the same testing logic
-        for xpub_num in range(3):
-            self.debug.press_right()
-            layout = self.debug.read_layout()
-            self._assert_xpub_title(layout.title(), xpub_num)
-            xpub_part_1 = layout.text_content().replace(" ", "")
-            # Press "SHOW MORE"
-            self.debug.press_middle()
-            layout = self.debug.read_layout()
-            xpub_part_2 = layout.text_content().replace(" ", "")
-            # Go back
-            self.debug.press_left()
-            assert self.xpubs[xpub_num] == xpub_part_1 + xpub_part_2
-
-        for _ in range(5):
-            self.debug.press_left()
-        # show address
+        # menu
         self.debug.press_left()
-        # address mismatch
-        self.debug.press_left()
-        # show address
+        self.debug.synchronize_at("SimpleChoice")
+        # qr code
         self.debug.press_middle()
+        self.debug.synchronize_at("Qr")
+        self.debug.press_left()
+
+        # account info
+        self.debug.synchronize_at("SimpleChoice")
+        self.debug.press_right()
+        self.debug.press_middle()
+        layout = self.debug.synchronize_at("Paragraphs")
+        assert "Multisig 2 of 3" in layout.text_content()
+        content = ""
+        for page in range(layout.page_count()):
+            if page > 0:
+                self.debug.press_right()
+            content += self.debug.read_layout().text_content()
+        content = "".join(content.split())
+        for xpub_num in range(3):
+            xpub_title = TR.format(
+                "address__title_multisig_xpub_template", xpub_num + 1
+            ) + (
+                TR.address__title_yours
+                if self.index == xpub_num
+                else TR.address__title_cosigner
+            )
+            assert "".join(xpub_title.split()) in content
+            # Xpubs are split into lines and pages
+            assert self.xpubs[xpub_num][:20] in content
+        # hold left as "Shift" to scroll back up to the first page
+        self.debug.press_right_with_shift(layout.page_count() - 1)
+        assert self.debug.read_layout().active_page() == 0
+        self.debug.press_left()
+
+        # cancel
+        self.debug.synchronize_at("SimpleChoice")
+        self.debug.press_right()
+        self.debug.press_middle()
+        # address mismatch - go back to the menu
+        self.debug.press_left()
+        # close the menu
+        self.debug.synchronize_at("SimpleChoice")
+        for _ in range(3):
+            self.debug.press_left()
+        # show address
+        self.debug.synchronize_at("ButtonPage")
+        self.debug.press_right()
 
     def input_flow_delizia(self) -> BRGeneratorType:
         yield  # multisig address warning
@@ -1021,19 +1066,29 @@ class InputFlowShowXpubQRCode(InputFlowBase):
             self.debug.press_yes()
             br = yield
 
-        # Go into details
-        self.debug.press_right()
-        # Go through details and back
-        self.debug.press_right()
-        self.debug.press_right()
-        self.debug.press_right()
+        # qr code
         self.debug.press_left()
+        self.debug.button_actions.navigate_to_menu_item(0)
+        self.debug.synchronize_at("Qr")
         self.debug.press_left()
-        assert br.pages is not None
-        for _ in range(br.pages - 1):
+        # account info
+        self.debug.button_actions.navigate_to_menu_item(1)
+        self.debug.synchronize_at("Paragraphs")
+        self.debug.press_left()
+        self.debug.button_actions.close_menu()
+
+        # scroll down through the xpub, back up with "Shift" and down again
+        layout = self.debug.synchronize_at("ButtonPage")
+        pages = layout.page_count()
+        for _ in range(pages - 1):
             self.debug.press_right()
+        if pages > 1:
+            self.debug.press_right_with_shift(pages - 1)
+            assert self.debug.read_layout().active_page() == 0
+            for _ in range(pages - 1):
+                self.debug.press_right()
         # Confirm
-        self.debug.press_middle()
+        self.debug.press_right()
 
     def input_flow_delizia(self) -> BRGeneratorType:
         if self.passphrase_request_expected:
@@ -1317,21 +1372,39 @@ def sign_tx_go_to_info_caesar(
         client.debug.press_middle()
         yield
 
-    client.debug.press_right()
-    layout = client.debug.read_layout()
-    screen_texts.append(layout.visible_screen())
-
-    client.debug.press_right()
-    layout = client.debug.read_layout()
-    screen_texts.append(layout.visible_screen())
-
-    client.debug.press_left()
-    client.debug.press_left()
+    # fee info and account info in the menu
+    for item in range(2):
+        screen_texts.append(read_caesar_menu_item(client.debug, item))
 
     return "\n".join(screen_texts)
 
 
 class InputFlowSignTxBackFromAmount(InputFlowBase):
+    def input_flow_caesar(self) -> BRGeneratorType:
+        yield
+        layout = self.debug.read_layout()
+        assert TR.words__recipient + " #1" in layout.title()
+        self.debug.press_right()
+
+        yield
+        layout = self.debug.read_layout()
+        assert TR.words__amount + " #1" in layout.title()
+        # "Shift" + right button goes back
+        self.debug.press_right_with_shift()
+
+        yield
+        layout = self.debug.read_layout()
+        assert TR.words__recipient + " #1" in layout.title()
+        self.debug.press_right()
+
+        yield
+        self.debug.read_layout()
+        self.debug.press_right()
+
+        yield
+        self.debug.read_layout()
+        self.debug.press_yes()
+
     def input_flow_delizia(self) -> BRGeneratorType:
         yield
         layout = self.debug.read_layout()
@@ -1388,6 +1461,19 @@ class InputFlowSignTxBackFromAmount(InputFlowBase):
 
 
 class InputFlowSignTxCancelFromAmount(InputFlowBase):
+    def input_flow_caesar(self) -> BRGeneratorType:
+        yield  # confirm address
+        self.debug.read_layout()
+        self.debug.press_right()
+
+        yield  # amount screen
+        layout = self.debug.read_layout()
+        assert TR.words__amount + " #1" in layout.title()
+        # cancel is the last menu item
+        self.debug.press_left()
+        menu = self.debug.synchronize_at("SimpleChoice")
+        self.debug.button_actions.navigate_to_menu_item(menu.page_count() - 1)
+
     def input_flow_delizia(self) -> BRGeneratorType:
         yield  # confirm address
         layout = self.debug.read_layout()
@@ -1493,7 +1579,9 @@ class InputFlowSignTxInformationCancel(InputFlowBase):
 
     def input_flow_caesar(self) -> BRGeneratorType:
         yield from sign_tx_go_to_info_caesar(self.client)
+        # cancel from the menu
         self.debug.press_left()
+        self.debug.button_actions.navigate_to_menu_item(2)
 
     def input_flow_delizia(self) -> BRGeneratorType:
         yield from sign_tx_go_to_info_delizia(self.client)
@@ -1511,6 +1599,12 @@ class InputFlowSignTxInformationCancel(InputFlowBase):
 
 
 class InputFlowSignTxInformationReplacement(InputFlowBase):
+    """Show the fee information on the modify fee screen, then sign or cancel."""
+
+    def __init__(self, client: Client | DebugSession, cancel: bool = False):
+        super().__init__(client)
+        self.cancel = cancel
+
     def input_flow_bolt(self) -> BRGeneratorType:
         yield  # confirm txid
         self.debug.press_yes()
@@ -1524,10 +1618,13 @@ class InputFlowSignTxInformationReplacement(InputFlowBase):
         # confirm amount
         self.debug.press_yes()
 
-        yield  # transaction summary, press info
+        yield  # modify fee, show fee info
         self.debug.click(self.debug.screen_buttons.menu())
         self.debug.click(self.debug.screen_buttons.menu())
-        self.debug.press_yes()
+        if self.cancel:
+            self.debug.press_no()
+        else:
+            self.debug.press_yes()
 
     def input_flow_caesar(self) -> BRGeneratorType:
         yield  # confirm txid
@@ -1539,9 +1636,12 @@ class InputFlowSignTxInformationReplacement(InputFlowBase):
         yield  # modify amount - amount
         self.debug.press_right()
         yield  # modify fee
-        self.debug.press_right()
-        self.debug.press_right()
-        self.debug.press_right()
+        if self.cancel:
+            self.debug.press_left()
+            self.debug.button_actions.navigate_to_menu_item(1)
+        else:
+            for _ in range(self.debug.read_layout().page_count()):
+                self.debug.press_right()
 
     def input_flow_delizia(self) -> BRGeneratorType:
         yield  # confirm txid
@@ -1556,12 +1656,14 @@ class InputFlowSignTxInformationReplacement(InputFlowBase):
         # confirm amount
         self.debug.press_yes()
 
-        yield  # transaction summary, press info
-        self.debug.click(self.client.debug.screen_buttons.menu())
-        self.debug.button_actions.navigate_to_menu_item(0)
-        # close menu
-        self.debug.click(self.client.debug.screen_buttons.menu())
-        self.debug.press_yes()
+        yield  # modify fee, show fee info (visits "Information", skips "Cancel")
+        self.client.ui.visit_menu_items()
+        if self.cancel:
+            self.debug.click(self.debug.screen_buttons.menu())
+            self.debug.synchronize_at("VerticalMenu")
+            self.debug.button_actions.navigate_to_menu_item(1)
+        else:
+            self.debug.press_yes()
 
     def input_flow_eckhart(self) -> BRGeneratorType:
         yield  # confirm txid
@@ -1576,10 +1678,14 @@ class InputFlowSignTxInformationReplacement(InputFlowBase):
         # confirm amount
         self.debug.click(self.debug.screen_buttons.ok())
 
-        yield  # transaction summary, press info
-        self.debug.click(self.debug.screen_buttons.menu())
-        self.debug.click(self.debug.screen_buttons.menu())
-        self.debug.press_yes()
+        yield  # modify fee, show fee info (visits "Fee", skips "Cancel")
+        self.client.ui.visit_menu_items()
+        if self.cancel:
+            self.debug.click(self.debug.screen_buttons.menu())
+            self.debug.synchronize_at("VerticalMenu")
+            self.debug.button_actions.navigate_to_menu_item(1)
+        else:
+            self.debug.press_yes()
 
 
 def lock_time_input_flow_bolt(
@@ -1729,7 +1835,8 @@ class InputFlowEIP712ShowMore(InputFlowBase):
         if self.layout_type is LayoutType.Bolt:
             self.debug.click(self.SHOW_MORE)
         elif self.layout_type is LayoutType.Caesar:
-            self.debug.press_right()
+            self.debug.press_left()
+            self.debug.button_actions.navigate_to_menu_item(0)
         elif self.layout_type in (LayoutType.Delizia, LayoutType.Eckhart):
             self.debug.click(self.debug.screen_buttons.menu())
             self.debug.button_actions.navigate_to_menu_item(0)
@@ -1866,7 +1973,9 @@ class InputFlowEthereumSignTxData(InputFlowBase):
             confirm_tx.send(br)
 
     def _go_to_next_page(self, is_intro: bool):
-        if self.client.layout_type in (LayoutType.Bolt, LayoutType.Caesar) or is_intro:
+        if self.client.layout_type is LayoutType.Caesar:
+            self.debug.press_yes()  # pagination is the right button
+        elif self.client.layout_type is LayoutType.Bolt or is_intro:
             self.debug.press_info()  # pagination is a special button
         elif self.client.layout_type in (LayoutType.Delizia, LayoutType.Eckhart):
             self.debug.press_yes()  # pagination is a regular button
@@ -1877,7 +1986,15 @@ class InputFlowEthereumSignTxData(InputFlowBase):
         self.debug.press_no()
 
     def _confirm_all(self, is_intro: bool):
-        if self.client.layout_type in (LayoutType.Bolt, LayoutType.Caesar) or is_intro:
+        if self.client.layout_type is LayoutType.Caesar:
+            layout = self.debug.read_layout()
+            if TR.buttons__confirm_all.lower() in layout.json_str.lower():
+                self.debug.press_yes()  # confirmation is the right button
+            else:
+                # the right button scrolls, confirmation is in the menu
+                self.debug.press_left()
+                self.debug.button_actions.navigate_to_menu_item(0)
+        elif self.client.layout_type is LayoutType.Bolt or is_intro:
             self.debug.press_yes()  # confirmation is a regular button
         elif self.client.layout_type in (LayoutType.Delizia, LayoutType.Eckhart):
             self.debug.press_info()  # confirmation is available via menu
@@ -1890,7 +2007,7 @@ class InputFlowEthereumSignTxStaking(InputFlowBase):
         yield from self.ETH.confirm_tx_staking(info=True)
 
 
-def get_mnemonic(debug: DebugLink) -> Generator[None, "messages.ButtonRequest", str]:
+def get_mnemonic(debug: DebugLink) -> Generator[None, messages.ButtonRequest, str]:
     """Used for BIP39 or SLIP-39 1-of-1 backup."""
     # mnemonic phrases
     [mnemonic] = yield from load_N_shares(debug, n=1)
@@ -1914,9 +2031,9 @@ class InputFlowBip39Backup(InputFlowBase):
             # 2. Backup warning
             yield from click_through(self.debug, screens=2, code=B.ResetDevice)
             self.mnemonic = yield from get_mnemonic(self.debug)
-        elif self.method is messages.BackupMethod.N1W1:
+        elif self.method is messages.BackupMethod.K1N1:
             assert (yield).name == "backup_write"
-            self.mnemonic = n1w1_handle_write(self.debug).decode()
+            self.mnemonic = k1n1_handle_write(self.debug).decode()
             br = yield
             assert br.name == "success_backup"
             assert br.code == B.Success
@@ -1981,14 +2098,14 @@ class InputFlowBip39ResetBackup(InputFlowBase):
 
             # mnemonic phrases and rest
             self.mnemonic = yield from get_mnemonic(self.debug)
-        elif self.method is messages.BackupMethod.N1W1:
+        elif self.method is messages.BackupMethod.K1N1:
             # 1. Confirm Reset
             # 2. Wallet created
             # 3. Backup your seed
             yield from click_through(self.debug, screens=3, code=B.ResetDevice)
-            # 4. Backup using N1W1
+            # 4. Backup using K1N1
             assert (yield).name == "backup_write"
-            self.mnemonic = n1w1_handle_write(self.debug).decode()
+            self.mnemonic = k1n1_handle_write(self.debug).decode()
             # 5. Success
             br = yield
             assert br.name == "success_backup"
@@ -2082,7 +2199,7 @@ def load_N_shares(
     debug: DebugLink,
     n: int,
     method: messages.BackupMethod = messages.BackupMethod.Display,
-) -> Generator[None, "messages.ButtonRequest", list[str]]:
+) -> Generator[None, messages.ButtonRequest, list[str]]:
     mnemonics: list[str] = []
 
     for _ in range(n):
@@ -2102,15 +2219,13 @@ def load_N_shares(
                 assert br.name == expected_br_name
                 debug.press_yes()
 
-        elif method is messages.BackupMethod.N1W1:
+        elif method is messages.BackupMethod.K1N1:
             assert (yield).name == "backup_write"
-            mnemonics.append(n1w1_handle_write(debug).decode())
+            mnemonics.append(k1n1_handle_write(debug).decode())
         else:
             raise RuntimeError
 
-    br = yield
-    assert br.code == B.Success
-    assert br.name == "success_backup"
+    yield from swipe_if_necessary(debug, B.Success, "success_backup")
     debug.press_yes()
 
     return mnemonics
@@ -2120,7 +2235,7 @@ def load_N_groups(
     debug: DebugLink,
     groups: Sequence[tuple[int, int]],
     method: messages.BackupMethod = messages.BackupMethod.Display,
-) -> Generator[None, "messages.ButtonRequest", list[list[str]]]:
+) -> Generator[None, messages.ButtonRequest, list[list[str]]]:
     mnemonics: list[list[str]] = []
     expected_br_name = "success_share_confirm"
     if debug.layout_type is LayoutType.Eckhart:
@@ -2139,16 +2254,14 @@ def load_N_groups(
                 yield from swipe_if_necessary(debug, B.Success, expected_br_name)
                 debug.press_yes()
 
-            elif method is messages.BackupMethod.N1W1:
+            elif method is messages.BackupMethod.K1N1:
                 assert (yield).name == "backup_write"
-                group_mnemonics.append(n1w1_handle_write(debug).decode())
+                group_mnemonics.append(k1n1_handle_write(debug).decode())
             else:
                 raise RuntimeError
         mnemonics.append(group_mnemonics)
 
-    br = yield
-    assert br.code == B.Success
-    assert br.name == "success_backup"
+    yield from swipe_if_necessary(debug, B.Success, "success_backup")
     debug.press_yes()
 
     return mnemonics
@@ -2259,7 +2372,7 @@ class InputFlowSlip39BasicBackup(InputFlowBase):
     def input_flow_eckhart(self) -> BRGeneratorType:
         assert self.method in (
             messages.BackupMethod.Display,
-            messages.BackupMethod.N1W1,
+            messages.BackupMethod.K1N1,
         )
         if self.repeated:
             # intro confirmation screen
@@ -2367,7 +2480,7 @@ class InputFlowSlip39BasicResetRecovery(InputFlowBase):
     def input_flow_eckhart(self) -> BRGeneratorType:
         num_screens = {
             messages.BackupMethod.Display: 10,
-            messages.BackupMethod.N1W1: 8,
+            messages.BackupMethod.K1N1: 8,
         }[self.method]
         # 1. Confirm Reset
         # 2. Wallet Created
@@ -2471,7 +2584,7 @@ class InputFlowSlip39CustomBackup(InputFlowBase):
 
             yield  # Confirm show seeds
             self.debug.press_yes()
-        elif self.backup_method is messages.BackupMethod.N1W1:
+        elif self.backup_method is messages.BackupMethod.K1N1:
             if self.share_count > 1:
                 assert (yield).name == "warning_shamir_backup"
                 self.debug.press_yes()
@@ -2516,7 +2629,7 @@ class InputFlowSlip39AdvancedCustomBackup(InputFlowBase):
             # 3. Never make digital copies
             yield
             self.debug.press_yes()
-        elif self.backup_method is not messages.BackupMethod.N1W1:
+        elif self.backup_method is not messages.BackupMethod.K1N1:
             raise RuntimeError
 
         # Mnemonic phrases
@@ -2528,7 +2641,7 @@ class InputFlowSlip39AdvancedCustomBackup(InputFlowBase):
 def load_5_groups_5_shares(
     debug: DebugLink,
     backup_method: messages.BackupMethod = messages.BackupMethod.Display,
-) -> Generator[None, "messages.ButtonRequest", list[str]]:
+) -> Generator[None, messages.ButtonRequest, list[str]]:
     mnemonics: list[str] = []
 
     for _g in range(5):
@@ -2537,9 +2650,9 @@ def load_5_groups_5_shares(
                 # Phrase screen
                 mnemonic = yield from read_and_confirm_mnemonic(debug)
                 assert mnemonic is not None
-            elif backup_method is messages.BackupMethod.N1W1:
+            elif backup_method is messages.BackupMethod.K1N1:
                 assert (yield).name == "backup_write"
-                mnemonic = n1w1_handle_write(debug).decode()
+                mnemonic = k1n1_handle_write(debug).decode()
             else:
                 raise RuntimeError
             mnemonics.append(mnemonic)
@@ -2733,7 +2846,7 @@ class InputFlowSlip39BasicBackupBackNavigation(InputFlowBase):
     def input_flow_bolt(self) -> BRGeneratorType:
         assert self.method in (
             messages.BackupMethod.Display,
-            messages.BackupMethod.N1W1,
+            messages.BackupMethod.K1N1,
         )
         if self.method is messages.BackupMethod.Display:
             assert (yield).name == "backup_intro"
@@ -2865,7 +2978,7 @@ class InputFlowSlip39BasicBackupBackNavigation(InputFlowBase):
     def input_flow_delizia(self) -> BRGeneratorType:
         assert self.method in (
             messages.BackupMethod.Display,
-            messages.BackupMethod.N1W1,
+            messages.BackupMethod.K1N1,
         )
         if self.method is messages.BackupMethod.Display:
             assert (yield).name == "backup_intro"
@@ -2950,7 +3063,7 @@ class InputFlowSlip39BasicBackupBackNavigation(InputFlowBase):
     def input_flow_eckhart(self) -> BRGeneratorType:
         assert self.method in (
             messages.BackupMethod.Display,
-            messages.BackupMethod.N1W1,
+            messages.BackupMethod.K1N1,
         )
         if self.method is messages.BackupMethod.Display:
             assert (yield).name == "backup_intro"
@@ -3028,7 +3141,7 @@ class InputFlowSlip39AdvancedBackupBackNavigation(InputFlowBase):
     def input_flow_bolt(self) -> BRGeneratorType:
         assert self.method in (
             messages.BackupMethod.Display,
-            messages.BackupMethod.N1W1,
+            messages.BackupMethod.K1N1,
         )
         if self.method is messages.BackupMethod.Display:
             assert (yield).name == "backup_intro"
@@ -3226,7 +3339,7 @@ class InputFlowSlip39AdvancedBackupBackNavigation(InputFlowBase):
     def input_flow_delizia(self) -> BRGeneratorType:
         assert self.method in (
             messages.BackupMethod.Display,
-            messages.BackupMethod.N1W1,
+            messages.BackupMethod.K1N1,
         )
         if self.method is messages.BackupMethod.Display:
             assert (yield).name == "backup_intro"
@@ -3337,7 +3450,7 @@ class InputFlowSlip39AdvancedBackupBackNavigation(InputFlowBase):
     def input_flow_eckhart(self) -> BRGeneratorType:
         assert self.method in (
             messages.BackupMethod.Display,
-            messages.BackupMethod.N1W1,
+            messages.BackupMethod.K1N1,
         )
         if self.method is messages.BackupMethod.Display:
             assert (yield).name == "backup_intro"
@@ -3536,7 +3649,7 @@ class InputFlowSlip39AdvancedResetRecovery(InputFlowBase):
         # 20. Confirm show seeds (only for BackupMethod.Display)
         screens = {
             messages.BackupMethod.Display: 20,
-            messages.BackupMethod.N1W1: 18,
+            messages.BackupMethod.K1N1: 18,
         }[self.method]
         yield from click_through(self.debug, screens=screens, code=B.ResetDevice)
 
@@ -4016,8 +4129,19 @@ class InputFlowResetSkipBackup(InputFlowBase):
         yield from self.BAK.confirm_new_wallet()
         yield  # Skip Backup
         assert TR.backup__new_wallet_created in self.text_content()
+        assert self.debug.read_layout().title() == TR.words__title_success
+        # second page and back with "Shift"
         self.debug.press_right()
-        self.debug.press_no()
+        layout = self.debug.read_layout()
+        assert layout.title() == TR.reset__recovery_wallet_backup_title
+        assert TR.backup__recover_anytime in layout.text_content()
+        self.debug.press_right_with_shift()
+        layout = self.debug.read_layout()
+        assert layout.title() == TR.words__title_success
+        assert TR.backup__new_wallet_created in layout.text_content()
+        # skip from the menu
+        self.debug.press_left()
+        self.debug.button_actions.navigate_to_menu_item(0)
         yield  # Confirm skip backup
         assert TR.backup__want_to_skip in self.text_content()
         self.debug.press_no()
@@ -4051,7 +4175,7 @@ class InputFlowConfirmAllWarnings(InputFlowBase):
     def __init__(
         self,
         client: Client | DebugSession,
-        on_page: Callable[["LayoutContent"], None] | None = None,
+        on_page: Callable[[LayoutContent], None] | None = None,
     ) -> None:
         super().__init__(client)
         self.on_page = on_page

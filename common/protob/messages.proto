@@ -149,10 +149,10 @@ enum MessageType {
     MessageType_DebugLinkGetPairingInfo = 9011 [(bitcoin_only) = true, (wire_debug_in) = true];
     MessageType_DebugLinkPairingInfo = 9012 [(bitcoin_only) = true, (wire_debug_out) = true];
     MessageType_DebugLinkSetLogFilter = 9013 [(bitcoin_only) = true, (wire_debug_in) = true];
-    MessageType_DebugLinkN1W1Connected = 9014 [(bitcoin_only) = true, (wire_debug_in) = true];
-    MessageType_DebugLinkN1W1Write = 9015 [(bitcoin_only) = true, (wire_debug_out) = true];
-    MessageType_DebugLinkN1W1Read = 9016 [(bitcoin_only) = true, (wire_debug_out) = true];
-    MessageType_DebugLinkN1W1Response = 9017 [(bitcoin_only) = true, (wire_debug_in) = true];
+    MessageType_DebugLinkK1N1Connected = 9014 [(bitcoin_only) = true, (wire_debug_in) = true];
+    MessageType_DebugLinkK1N1Write = 9015 [(bitcoin_only) = true, (wire_debug_out) = true];
+    MessageType_DebugLinkK1N1Read = 9016 [(bitcoin_only) = true, (wire_debug_out) = true];
+    MessageType_DebugLinkK1N1Response = 9017 [(bitcoin_only) = true, (wire_debug_in) = true];
     MessageType_DebugLinkSetBatteryState = 9018 [(bitcoin_only) = true, (wire_debug_in) = true];
 
     // Ethereum
@@ -179,12 +179,16 @@ enum MessageType {
     reserved 473 to 474;
 
     // NEM
+    /*
     MessageType_NEMGetAddress = 67 [(wire_in) = true];
     MessageType_NEMAddress = 68 [(wire_out) = true];
     MessageType_NEMSignTx = 69 [(wire_in) = true];
     MessageType_NEMSignedTx = 70 [(wire_out) = true];
     MessageType_NEMDecryptMessage = 75 [(wire_in) = true];
     MessageType_NEMDecryptedMessage = 76 [(wire_out) = true];
+    */
+    reserved 67 to 70;
+    reserved 75 to 76;
 
     // Lisk
     /*
@@ -202,12 +206,15 @@ enum MessageType {
     reserved 123 to 149;  // reserved for internal use
 
     // Tezos
+    /*
     MessageType_TezosGetAddress = 150 [(wire_in) = true];
     MessageType_TezosAddress = 151 [(wire_out) = true];
     MessageType_TezosSignTx = 152 [(wire_in) = true];
     MessageType_TezosSignedTx = 153 [(wire_out) = true];
     MessageType_TezosGetPublicKey = 154 [(wire_in) = true];
     MessageType_TezosPublicKey = 155 [(wire_out) = true];
+    */
+    reserved 150 to 155;
 
     // Stellar
     MessageType_StellarSignTx = 202 [(wire_in) = true];
@@ -331,12 +338,15 @@ enum MessageType {
     MessageType_MoneroLiveRefreshFinalAck = 557 [(wire_out) = true];
 
     // EOS
+    /*
     MessageType_EosGetPublicKey = 600 [(wire_in) = true];
     MessageType_EosPublicKey = 601 [(wire_out) = true];
     MessageType_EosSignTx = 602 [(wire_in) = true];
     MessageType_EosTxActionRequest = 603 [(wire_out) = true];
     MessageType_EosTxActionAck = 604 [(wire_in) = true];
     MessageType_EosSignedTx = 605 [(wire_out) = true];
+    */
+    reserved 600 to 605;
 
     // BNB Beacon Chain (deprecated)
     reserved 700 to 709;

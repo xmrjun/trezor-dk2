@@ -21,7 +21,7 @@ panel = "io/touch_panel_kd028vgfid080"
 
 [power_manager]
 pmic = "io/pmic_npm1300"
-driver = "io/power_manager_npm1300"
+fuel_gauge = "io/fuel_gauge_zs303450t"
 
 [ble]
 

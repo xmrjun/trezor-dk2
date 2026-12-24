@@ -31,6 +31,9 @@ async def get_public_key(
     ignore_xpub_magic = msg.ignore_xpub_magic  # local_cache_attribute
     xpub_magic = coin.xpub_magic  # local_cache_attribute
 
+    if msg.show_display and curve_name != coin.curve_name:
+        raise wire.DataError("Mismatched curve")
+
     if address_n and address_n[0] == paths.SLIP25_PURPOSE:
         # UnlockPath is required to access SLIP25 paths.
         if not UnlockPath.is_type_of(auth_msg):
@@ -42,6 +45,8 @@ async def get_public_key(
 
     if not keychain:
         keychain = await get_keychain(curve_name, [paths.AlwaysMatchingSchema])
+
+    await paths.validate_xpub_export(address_n)
 
     node = keychain.derive(address_n)
 

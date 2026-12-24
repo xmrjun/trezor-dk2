@@ -10,7 +10,6 @@ from ..common import (
     interact,
     interact_simple,
     raise_if_not_confirmed,
-    with_info,
 )
 
 if TYPE_CHECKING:
@@ -47,7 +46,7 @@ async def confirm_action(
     verb: str | None = None,
     verb_cancel: str | None = None,
     hold: bool = False,
-    hold_danger: bool = False,
+    danger: bool = False,
     reverse: bool = False,
     exc: ExceptionType = ActionCancelled,
     br_code: ButtonRequestType = BR_CODE_OTHER,
@@ -62,7 +61,7 @@ async def confirm_action(
         verb=verb,
         cancel=False,
         hold=hold,
-        hold_danger=hold_danger,
+        danger=danger,
         reverse=reverse,
         prompt_screen=prompt_screen,
         prompt_title=prompt_title or title,
@@ -137,6 +136,17 @@ def confirm_path_warning(
         value=path,
         title=TR.words__important,
         menu_title=TR.words__receive,
+        verb_cancel=TR.buttons__cancel_and_exit,
+        br_code=ButtonRequestType.UnknownDerivationPath,
+    )
+
+
+def confirm_xpub_export_warning(path: str) -> Awaitable[None]:
+    return show_danger(
+        "warning_xpub_export",
+        TR.address__xpub_export_warning,
+        value=path,
+        title=TR.words__important,
         verb_cancel=TR.buttons__cancel_and_exit,
         br_code=ButtonRequestType.UnknownDerivationPath,
     )
@@ -735,35 +745,49 @@ async def confirm_blob(
 ) -> None:
 
     if ask_pagination:
-        main_ctx = trezorui_api.confirm_value_intro(
+        from trezor.ui.layouts.menu import (
+            Menu,
+            MenuResult,
+            cancel_leaf,
+            interact_with_menu,
+            leaf_from_layout,
+        )
+
+        def view_all_layout() -> trezorui_api.LayoutContext[trezorui_api.UiResult]:
+            return trezorui_api.confirm_value(
+                title=subtitle or title,
+                description=None,
+                value=data,
+                info=False,
+                hold=hold,
+                chunkify=chunkify,
+                page_counter=True,
+                cancel=True,
+            )
+
+        menu = Menu(
+            [
+                # all the data can be confirmed at its end, too
+                leaf_from_layout(
+                    TR.buttons__view_all_data, view_all_layout, return_result=True
+                ),
+                cancel_leaf(verb_cancel or TR.buttons__cancel),
+            ]
+        )
+        with trezorui_api.confirm_value_intro(
             title=title,
             value=data,
             subtitle=description,
             verb=verb_skip_pagination or verb,
-            verb_cancel=verb_cancel,
             hold=hold,
             chunkify=chunkify,
-        )
-        info_ctx = trezorui_api.confirm_value(
-            title=subtitle or title,
-            description=None,
-            value=data,
-            info=False,
-            hold=hold,
-            chunkify=chunkify,
-            page_counter=True,
-            cancel=True,
-        )
-
-        with main_ctx as main_layout, info_ctx as info_layout:
-            return await with_info(
-                main_layout,
-                info_layout,
-                br_name,
-                br_code,
-                repeat_button_request=True,
-                info_layout_can_confirm=True,
-            )
+            external_menu=True,
+        ) as layout:
+            result = await interact_with_menu(layout, menu, br_name, br_code)
+        if isinstance(result, MenuResult):
+            result = result.value
+        if result is not CONFIRMED:
+            raise RuntimeError  # unexpected result
     else:
         return await confirm_value(
             br_name=br_name,
@@ -1079,6 +1103,79 @@ if not utils.BITCOIN_ONLY:
             verb_cancel=TR.buttons__cancel_sign,
         )
 
+    async def confirm_solana_blind_signing() -> bool:
+        """Warn about blind signing.
+
+        Return True if the user chooses to sign without reviewing the details,
+        False to review them. Raises ActionCancelled if the user cancels.
+        """
+        from trezor.ui.layouts.menu import (
+            Menu,
+            MenuLeaf,
+            MenuResult,
+            cancel_leaf,
+            interact_with_menu,
+        )
+
+        async def chosen() -> bool:
+            return True  # any value leaves the menu
+
+        with trezorui_api.confirm_action(
+            title=TR.solana__title_blind_signing,
+            action=TR.solana__transaction_contains_unknown_instructions,
+            description=None,
+            subtitle=TR.solana__skip_details_hint,
+            verb=TR.buttons__continue,
+            danger=True,
+            external_menu=True,
+        ) as layout:
+            result = await interact_with_menu(
+                layout,
+                Menu(
+                    [
+                        MenuLeaf(
+                            TR.solana__skip_details,
+                            chosen,
+                            intent=trezorui_api.MenuItemIntent.DANGER,
+                        ),
+                        cancel_leaf(TR.buttons__cancel),
+                    ]
+                ),
+                "warning_blind_signing",
+                ButtonRequestType.Warning,
+            )
+        if result is CONFIRMED:
+            return False  # review the details
+        if not isinstance(result, MenuResult):
+            raise RuntimeError  # unexpected result
+
+        with trezorui_api.confirm_action(
+            title=TR.solana__title_blind_signing,
+            action=TR.solana__details_not_reviewed,
+            description=None,
+            subtitle=TR.solana__view_details_in_menu,
+            verb=TR.instructions__hold_to_sign,
+            hold=True,
+            danger=True,
+            external_menu=True,
+        ) as layout:
+            result = await interact_with_menu(
+                layout,
+                Menu(
+                    [
+                        MenuLeaf(TR.buttons__show_details, chosen),
+                        cancel_leaf(TR.buttons__cancel),
+                    ]
+                ),
+                "confirm_blind_signing",
+                ButtonRequestType.SignTx,
+            )
+        if result is CONFIRMED:
+            return True  # sign without the review
+        if not isinstance(result, MenuResult):
+            raise RuntimeError  # unexpected result
+        return False  # back to the details
+
     async def confirm_ethereum_tx(
         recipient: str | None,
         total_amount: str,
@@ -1213,7 +1310,30 @@ if not utils.BITCOIN_ONLY:
                 verb=TR.buttons__continue,
             )
         else:
-            main_ctx = trezorui_api.confirm_with_info(
+            from trezor.ui.layouts.menu import (
+                Menu,
+                cancel_leaf,
+                confirm_with_menu,
+                leaf_from_layout,
+            )
+
+            def contract_address_layout() -> trezorui_api.LayoutContext:
+                # chunkified when requested, unlike `create_info_menu_leaf()`
+                return trezorui_api.show_info_with_cancel(
+                    title=title,
+                    items=[("", recipient_addr, True)],
+                    chunkify=chunkify,
+                )
+
+            menu = Menu(
+                [
+                    leaf_from_layout(
+                        TR.ethereum__contract_address, contract_address_layout
+                    ),
+                    cancel_leaf(TR.buttons__cancel),
+                ]
+            )
+            with trezorui_api.confirm_with_info(
                 title=title,
                 subtitle=(
                     TR.ethereum__approve_revoke_from
@@ -1222,15 +1342,9 @@ if not utils.BITCOIN_ONLY:
                 ),
                 items=[(recipient_str, True)],
                 verb=TR.buttons__continue,
-                verb_info=TR.ethereum__contract_address,
-            )
-            info_ctx = trezorui_api.show_info_with_cancel(
-                title=title,
-                items=[("", recipient_addr, True)],
-                chunkify=chunkify,
-            )
-            with main_ctx as main_layout, info_ctx as info_layout:
-                await with_info(main_layout, info_layout, br_name, br_code)
+                external_menu=True,
+            ) as layout:
+                await confirm_with_menu(layout, menu, br_name, br_code)
 
         if isinstance(total_amount, AboveThreshold):
             await show_warning(
@@ -2394,23 +2508,27 @@ async def confirm_modify_fee(
     total_fee_new: str,
     fee_rate_amount: str | None = None,
 ) -> None:
-    fee_ctx = trezorui_api.confirm_modify_fee(
+    from trezor.ui.layouts.menu import Menu, cancel_leaf, confirm_with_menu
+
+    menu_items: list[MenuLeaf[None]] = []
+    if fee_rate_amount:
+        menu_items.append(
+            create_info_menu_leaf(
+                TR.confirm_total__title_fee,
+                [(TR.bitcoin__new_fee_rate, fee_rate_amount, None)],
+            )
+        )
+    menu_items.append(cancel_leaf(TR.buttons__cancel))
+
+    with trezorui_api.confirm_modify_fee(
         title=title,
         sign=sign,
         user_fee_change=user_fee_change,
         total_fee_new=total_fee_new,
         fee_rate_amount=fee_rate_amount,
-    )
-    items: list[StrPropertyType] = []
-    if fee_rate_amount:
-        items.append((TR.bitcoin__new_fee_rate, fee_rate_amount, True))
-    info_ctx = trezorui_api.show_info_with_cancel(
-        title=TR.confirm_total__title_fee,
-        items=items,
-    )
-    with fee_ctx as fee_layout, info_ctx as info_layout:
-        return await with_info(
-            fee_layout, info_layout, "modify_fee", ButtonRequestType.SignTx
+    ) as layout:
+        await confirm_with_menu(
+            layout, Menu(menu_items), "modify_fee", ButtonRequestType.SignTx
         )
 
 
@@ -2697,14 +2815,26 @@ async def success_pin_change(curpin: str | None, newpin: str | None) -> None:
 
 
 async def confirm_firmware_update(description: str, fingerprint: str) -> None:
-    with trezorui_api.confirm_firmware_update(
-        description=description, fingerprint=fingerprint
+    from trezor.ui.layouts.menu import Menu, cancel_leaf, confirm_with_menu
+
+    menu = Menu(
+        [
+            create_info_menu_leaf(
+                TR.firmware_update__title_fingerprint,
+                [(TR.firmware_update__title_fingerprint, fingerprint, False)],
+            ),
+            cancel_leaf(TR.buttons__cancel),
+        ]
+    )
+    with trezorui_api.confirm_action(
+        title=TR.firmware_update__title,
+        action=None,
+        description=description,
+        subtitle=TR.firmware_update__restart,
+        cancel=False,
+        external_menu=True,
     ) as layout:
-        return await raise_if_not_confirmed(
-            layout,
-            "firmware_update",
-            BR_CODE_OTHER,
-        )
+        await confirm_with_menu(layout, menu, "firmware_update", BR_CODE_OTHER)
 
 
 async def set_brightness(current: int | None = None) -> None:

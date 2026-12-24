@@ -192,6 +192,7 @@
             "nonce_authority"
           ],
           "references_required": 3,
+          "allow_alt_sysvars": true,
           "ui_properties": [
             {
               "account": "nonce_account",
@@ -223,6 +224,7 @@
             "nonce_authority"
           ],
           "references_required": 5,
+          "allow_alt_sysvars": true,
           "ui_properties": [
             {
               "parameter": "lamports",
@@ -260,6 +262,7 @@
             "rent_sysvar"
           ],
           "references_required": 3,
+          "allow_alt_sysvars": true,
           "ui_properties": [
             {
               "account": "nonce_account",
@@ -323,8 +326,7 @@
           "ui_properties": [
             {
               "account": "new_account",
-              "display_name": "Allocate account",
-              "default_value_to_hide": "signer"
+              "display_name": "Allocate data for account"
             },
             {
               "parameter": "space",
@@ -516,6 +518,7 @@
             "rent_sysvar"
           ],
           "references_required": 2,
+          "allow_alt_sysvars": false,
           "ui_properties": [
             {
               "account": "uninitialized_stake_account",
@@ -571,6 +574,7 @@
             "lockup_authority"
           ],
           "references_required": 3,
+          "allow_alt_sysvars": false,
           "ui_properties": [
             {
               "account": "stake_account",
@@ -610,6 +614,7 @@
             "stake_authority"
           ],
           "references_required": 6,
+          "allow_alt_sysvars": false,
           "ui_properties": [
             {
               "account": "initialized_stake_account",
@@ -683,6 +688,7 @@
             "lockup_authority"
           ],
           "references_required": 5,
+          "allow_alt_sysvars": false,
           "ui_properties": [
             {
               "parameter": "lamports",
@@ -714,6 +720,7 @@
             "stake_authority"
           ],
           "references_required": 3,
+          "allow_alt_sysvars": false,
           "ui_properties": [
             {
               "account": "delegated_stake_account",
@@ -792,6 +799,7 @@
             "stake_authority"
           ],
           "references_required": 5,
+          "allow_alt_sysvars": false,
           "ui_properties": [
             {
               "account": "source_stake_account",
@@ -841,6 +849,7 @@
             "lockup_authority"
           ],
           "references_required": 3,
+          "allow_alt_sysvars": false,
           "ui_properties": [
             {
               "account": "stake_account",
@@ -878,6 +887,7 @@
             "withdrawal_authority"
           ],
           "references_required": 4,
+          "allow_alt_sysvars": false,
           "ui_properties": [
             {
               "account": "uninitialized_stake_account",
@@ -913,6 +923,7 @@
             "lockup_authority"
           ],
           "references_required": 4,
+          "allow_alt_sysvars": false,
           "ui_properties": [
             {
               "account": "stake_account",
@@ -968,6 +979,7 @@
             "lockup_authority"
           ],
           "references_required": 4,
+          "allow_alt_sysvars": false,
           "ui_properties": [
             {
               "account": "stake_account",
@@ -1131,6 +1143,7 @@
             "rent_sysvar"
           ],
           "references_required": 4,
+          "allow_alt_sysvars": true,
           "ui_properties": [
             {
               "account": "account_to_initialize",
@@ -1162,6 +1175,7 @@
             "rent_sysvar"
           ],
           "references_required": 2,
+          "allow_alt_sysvars": true,
           "ui_properties": [
             {
               "account": "multisig_account",
@@ -1681,6 +1695,7 @@
             "rent_sysvar"
           ],
           "references_required": 3,
+          "allow_alt_sysvars": true,
           "ui_properties": [
             {
               "account": "account_to_initialize",
@@ -1778,6 +1793,7 @@
             "rent_sysvar"
           ],
           "references_required": 4,
+          "allow_alt_sysvars": true,
           "ui_properties": [
             {
               "account": "account_to_initialize",
@@ -1809,6 +1825,7 @@
             "rent_sysvar"
           ],
           "references_required": 2,
+          "allow_alt_sysvars": true,
           "ui_properties": [
             {
               "account": "multisig_account",
@@ -2329,6 +2346,7 @@
             "rent_sysvar"
           ],
           "references_required": 3,
+          "allow_alt_sysvars": true,
           "ui_properties": [
             {
               "account": "account_to_initialize",
@@ -2429,6 +2447,7 @@
             "rent_sysvar"
           ],
           "references_required": 6,
+          "allow_alt_sysvars": true,
           "ui_properties": [
             {
               "account": "associated_token_account",
@@ -2586,6 +2605,12 @@
       ]
     }
   ],
+  "sysvars": {
+    "clock_sysvar": "SysvarC1ock11111111111111111111111111111111",
+    "rent_sysvar": "SysvarRent111111111111111111111111111111111",
+    "stake_history_sysvar": "SysvarStakeHistory1111111111111111111111111",
+    "recent_blockhashes_sysvar": "SysvarRecentB1ockHashes11111111111111111111"
+  },
   "types": {
     "u8": {
       "parse": "parse_byte",
@@ -2600,7 +2625,7 @@
       "format": "format_int"
     },
     "unix_timestamp": {
-      "parse": "read_uint64_le",
+      "parse": "read_int64_le",
       "format": "format_unix_timestamp"
     },
     "lamports": {
