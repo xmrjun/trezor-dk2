@@ -28,6 +28,7 @@
 #include <sec/optiga_transport.h>
 #include <sec/secret_keys.h>
 #include <sys/systick.h>
+#include <sys/bootutils.h>
 
 #include "memzero.h"
 
@@ -45,18 +46,67 @@ void optiga_close_channel() { optiga_transport_close_channel(); }
 
 void optiga_power_down() { optiga_transport_power_down(); }
 
+#if defined(OPTIGA_SELF_CHECK) && !defined(OPTIGA_EXPRESS_UNPAIRED)
+static optiga_binding_status last_binding = OPTIGA_BINDING_UNTESTED;
+
+optiga_binding_status optiga_last_binding_status(void) { return last_binding; }
+#endif
+
 void optiga_init_and_configure(void) {
+#if defined(XW1_SHIELDED) && defined(SECMON)
+  optiga_transport_clear_session();
+  last_binding = OPTIGA_BINDING_UNTESTED;
+  if (optiga_init() != OPTIGA_SUCCESS) {
+    reboot_to_bootloader();
+  }
+#ifdef XW1_PAIRING_BUILD
+  // Only the exact initial, 64-byte layout may enter legacy PIN unlock.
+  // A completed or ambiguous migration always requires the device key.
+  static bool bound = false;
+  if (!bound) {
+    if (optiga_open_application() == OPTIGA_SUCCESS && xw1_factory_binding()) {
+      return;
+    }
+    if (optiga_soft_reset() != OPTIGA_SUCCESS) {
+      reboot_to_bootloader();
+    }
+    optiga_transport_clear_session();
+    bound = true;
+    xw1_require_channel();
+  }
+#endif
+  uint8_t key[OPTIGA_PAIRING_SECRET_SIZE] = {0};
+  bool ok = secret_key_optiga_pairing(key) == sectrue &&
+            optiga_sec_chan_handshake(key, sizeof(key)) == OPTIGA_SUCCESS;
+  memzero(key, sizeof(key));
+  uint8_t sec = 0;
+  if (!ok || !optiga_transport_is_shielded() ||
+      optiga_open_application() != OPTIGA_SUCCESS || !optiga_read_sec(&sec) ||
+      !optiga_transport_is_shielded()) {
+    optiga_transport_clear_session();
+    reboot_to_bootloader();
+  }
+  last_binding = OPTIGA_BINDING_VERIFIED;
+#else
   optiga_init();
 
 #ifndef OPTIGA_EXPRESS_UNPAIRED
   uint8_t secret[OPTIGA_PAIRING_SECRET_SIZE] = {0};
   secbool secret_ok = secret_key_optiga_pairing(secret);
+#ifdef OPTIGA_SELF_CHECK
+  last_binding = OPTIGA_BINDING_NO_KEY;
+#endif
 
   if (sectrue == secret_ok) {
     // If the shielded connection cannot be established, reset Optiga and
     // continue without it. In this case, OID_KEY_FIDO and OID_KEY_DEV cannot be
     // used, which means device and FIDO attestation will not work.
-    if (optiga_sec_chan_handshake(secret, sizeof(secret)) != OPTIGA_SUCCESS) {
+    optiga_result handshake = optiga_sec_chan_handshake(secret, sizeof(secret));
+#ifdef OPTIGA_SELF_CHECK
+    last_binding = handshake == OPTIGA_SUCCESS ? OPTIGA_BINDING_VERIFIED
+                                               : OPTIGA_BINDING_FAILED;
+#endif
+    if (handshake != OPTIGA_SUCCESS) {
       optiga_soft_reset();
     }
   }
@@ -68,6 +118,7 @@ void optiga_init_and_configure(void) {
 #endif
   ensure(sectrue * (optiga_open_application() == OPTIGA_SUCCESS),
          "Cannot initialize optiga.");
+#endif
 }
 
 #endif  // SECURE_MODE

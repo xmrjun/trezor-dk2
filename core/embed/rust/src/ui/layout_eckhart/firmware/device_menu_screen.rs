@@ -92,6 +92,7 @@ impl DeviceMenuScreen {
             DeviceMenuMsg::RecoverWallet => DeviceMenuId::Root,
             DeviceMenuMsg::TogglePassphrase => DeviceMenuId::Security,
             DeviceMenuMsg::ManageFido => DeviceMenuId::Security,
+            DeviceMenuMsg::CheckOptiga => DeviceMenuId::Security,
         }
     }
 
@@ -301,6 +302,7 @@ impl DeviceMenuScreen {
             wallet_setup,
             passphrase_enabled,
             fido_credentials,
+            optiga_title,
             device_name,
             brightness,
             tap_to_wake_enabled,
@@ -327,6 +329,7 @@ impl DeviceMenuScreen {
             || backup_check_allowed
             || passphrase_enabled.is_some()
             || fido_credentials
+            || optiga_title.is_some()
         {
             screen.register_security_menu(
                 pin_enabled,
@@ -335,6 +338,7 @@ impl DeviceMenuScreen {
                 backup_check_allowed,
                 passphrase_enabled,
                 fido_credentials,
+                optiga_title,
             );
         }
         screen.register_device_menu(
@@ -601,6 +605,7 @@ impl DeviceMenuScreen {
         check_backup: bool,
         passphrase: Option<bool>,
         fido_credentials: bool,
+        optiga_title: Option<TString<'static>>,
     ) {
         let mut items: Vec<MenuItem, MEDIUM_MENU_ITEMS> = Vec::new();
 
@@ -674,6 +679,10 @@ impl DeviceMenuScreen {
                 TR::fido__title_list_credentials.into(),
                 DeviceMenuMsg::ManageFido,
             ));
+        }
+
+        if let Some(title) = optiga_title {
+            items.add(MenuItem::return_msg(title, DeviceMenuMsg::CheckOptiga));
         }
 
         self.register_submenu(DeviceMenuId::Security, Submenu::new(items));

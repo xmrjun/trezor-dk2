@@ -511,6 +511,12 @@ bool optiga_read_cert(uint8_t index, uint8_t *cert, size_t max_cert_size,
                                (uint32_t)cert_size, SYSCALL_OPTIGA_READ_CERT);
 }
 
+#ifdef OPTIGA_SELF_CHECK
+uint32_t optiga_self_check(uint32_t request) {
+  return syscall_invoke1(request, SYSCALL_OPTIGA_SELF_CHECK);
+}
+#endif
+
 bool optiga_read_sec(uint8_t *sec) {
   return (bool)syscall_invoke1((uint32_t)sec, SYSCALL_OPTIGA_READ_SEC);
 }

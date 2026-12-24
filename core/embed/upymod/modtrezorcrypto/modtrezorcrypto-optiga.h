@@ -21,6 +21,7 @@
 
 #include "py/objstr.h"
 
+#include <trezor_bsp.h>
 #include <sec/optiga.h>
 #include <sec/optiga_commands.h>
 
@@ -109,6 +110,40 @@ static mp_obj_t mod_trezorcrypto_optiga_sign(mp_obj_t key_index,
 static MP_DEFINE_CONST_FUN_OBJ_2(mod_trezorcrypto_optiga_sign_obj,
                                  mod_trezorcrypto_optiga_sign);
 
+#ifdef OPTIGA_SELF_CHECK
+#ifdef XW1_PAIRING_BUILD
+/// def bind_device() -> bool:
+///     """XW1 migration only. Takes no host data."""
+static mp_obj_t mod_trezorcrypto_optiga_bind_device(void) {
+  return mp_obj_new_bool(optiga_self_check(OPTIGA_CHECK_BIND) == 1);
+}
+static MP_DEFINE_CONST_FUN_OBJ_0(mod_trezorcrypto_optiga_bind_device_obj,
+                                 mod_trezorcrypto_optiga_bind_device);
+#endif
+
+/// def self_check(verify_pairing: bool) -> tuple[int, int, int, bytes]:
+///     """Return DK2 or xw1 diagnostic flags. Never returns object data."""
+static mp_obj_t mod_trezorcrypto_optiga_self_check(mp_obj_t verify) {
+  uint32_t status = optiga_self_check(
+      verify == mp_const_true ? OPTIGA_CHECK_PROBE : OPTIGA_CHECK_STATUS);
+  uint32_t rules[OPTIGA_CHECK_RULE_WORDS] = {0};
+  if (status != 0) {
+    for (size_t i = 0; i < MP_ARRAY_SIZE(rules); ++i) {
+      rules[i] = optiga_self_check(OPTIGA_CHECK_RULES + i);
+    }
+  }
+  mp_obj_t fields[] = {
+      mp_obj_new_int_from_uint(status),
+      mp_obj_new_int_from_uint(optiga_self_check(OPTIGA_CHECK_METADATA)),
+      mp_obj_new_int_from_uint(optiga_self_check(OPTIGA_CHECK_RESULTS)),
+      mp_obj_new_bytes((const uint8_t *)rules, sizeof(rules)),
+  };
+  return mp_obj_new_tuple(MP_ARRAY_SIZE(fields), fields);
+}
+static MP_DEFINE_CONST_FUN_OBJ_1(mod_trezorcrypto_optiga_self_check_obj,
+                                 mod_trezorcrypto_optiga_self_check);
+#endif
+
 /// def get_sec() -> int | None:
 ///     """
 ///     Returns the value of Optiga's security event counter.
@@ -144,6 +179,14 @@ static const mp_rom_map_elem_t mod_trezorcrypto_optiga_globals_table[] = {
     {MP_ROM_QSTR(MP_QSTR_get_certificate),
      MP_ROM_PTR(&mod_trezorcrypto_optiga_get_certificate_obj)},
     {MP_ROM_QSTR(MP_QSTR_sign), MP_ROM_PTR(&mod_trezorcrypto_optiga_sign_obj)},
+#ifdef OPTIGA_SELF_CHECK
+#ifdef XW1_PAIRING_BUILD
+    {MP_ROM_QSTR(MP_QSTR_bind_device),
+     MP_ROM_PTR(&mod_trezorcrypto_optiga_bind_device_obj)},
+#endif
+    {MP_ROM_QSTR(MP_QSTR_self_check),
+     MP_ROM_PTR(&mod_trezorcrypto_optiga_self_check_obj)},
+#endif
     {MP_ROM_QSTR(MP_QSTR_get_sec),
      MP_ROM_PTR(&mod_trezorcrypto_optiga_get_sec_obj)},
 #if USE_OPTIGA_TESTING

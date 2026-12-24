@@ -24,6 +24,8 @@
 #include <trezor_rtl.h>
 
 #include <sec/optiga.h>
+#include <sec/option_bytes.h>
+#include <sys/bootutils.h>
 #include <sec/optiga_commands.h>
 #include <sec/optiga_transport.h>
 #include <sec/rng_strong.h>
@@ -39,7 +41,7 @@
 
 // Counter-protected PIN secret and reset key for OID_STRETCHED_PIN_CTR (OID
 // 0xF1D0).
-#ifdef OPTIGA_EXPRESS_UNPAIRED
+#if defined(XW1_PIN_F1DB) || defined(OPTIGA_EXPRESS_UNPAIRED)
 // dk2: 0xF1D0 is locked on Trust M Express, use the last free data object.
 #define OID_PIN_SECRET (OPTIGA_OID_DATA + 11)
 #else
@@ -301,6 +303,375 @@ static bool read_metadata(uint16_t oid, optiga_metadata *metadata) {
 
   return optiga_parse_metadata(serialized, size, metadata) == OPTIGA_SUCCESS;
 }
+
+#ifdef OPTIGA_SELF_CHECK
+// A fixed set of metadata reads, never a generic object/key read API.
+// Low 20 bits: five LcsO nibbles, pairing object first. Zero = unknown.
+// Bits 20..21: successful plain (1) or shielded (2) read.
+// Bits 22..24: DK2 startup handshake or optional xw1 test.
+// Bit 25: E140 explicitly denies data changes. LcsO alone does not imply this.
+// Bit 26: only the xw1 compatibility build offers an optional pairing test.
+enum {
+  CHECK_PLAIN = 1u << 20,
+  CHECK_SHIELDED = 2u << 20,
+  CHECK_VERIFIED = 1u << 22,
+  CHECK_FAILED = 2u << 22,
+  CHECK_NO_KEY = 3u << 22,
+  CHECK_RESTART = 4u << 22,
+  CHECK_CHANGE_NEVER = 1u << 25,
+  CHECK_CAN_PROBE = 1u << 26,
+};
+
+#if defined(OPTIGA_EXPRESS_UNPAIRED) || defined(XW1_SHIELDED)
+// Filtered metadata snapshot for display. No object contents or addresses
+// supplied by callers. Reset on each read, including a failed read.
+static uint32_t rules[OPTIGA_CHECK_RULE_WORDS];
+
+static void capture_rules(const optiga_metadata *meta) {
+  const optiga_metadata_item fields[] = {meta->change, meta->read, meta->execute,
+                                         meta->meta_update};
+  uint8_t *out = (uint8_t *)rules;
+  size_t pos = 2;
+  for (size_t i = 0; i < 4; i++) {
+    size_t len = fields[i].len;
+    if (len + 1 > sizeof(rules) - pos) {
+      memzero(rules, sizeof(rules));
+      return;
+    }
+    out[pos++] = (uint8_t)len;
+    if (len) {
+      memcpy(out + pos, fields[i].ptr, len);
+      pos += len;
+    }
+  }
+  out[0] = option_bytes_rdp_level();
+  out[1] = meta->lcso.len == 1 ? meta->lcso.ptr[0] : 0;
+}
+
+// Diagnostic fields only. Zero means absent. Lengths use value + 1.
+static uint32_t diagnostic_size(optiga_metadata_item item) {
+  if (item.len == 1) {
+    return 1u + item.ptr[0];
+  }
+  if (item.len == 2 && item.ptr[0] == 0) {
+    return 1u + item.ptr[1];
+  }
+  return 0;
+}
+
+static uint32_t binding_details(const optiga_metadata *meta) {
+  uint32_t type = meta->data_type.len == 1 ? 256u + meta->data_type.ptr[0] : 0;
+  uint32_t access = 0;
+  optiga_metadata_item change = meta->change;
+  if (change.len == 1 && change.ptr[0] == OPTIGA_ACCESS_COND_ALW) {
+    access = 1;
+  } else if (change.len == 1 && change.ptr[0] == OPTIGA_ACCESS_COND_NEV) {
+    access = 2;
+  } else if (change.len == 3 && change.ptr[0] == OPTIGA_ACCESS_COND_CONF &&
+             change.ptr[1] == (OPTIGA_OID_PTFBIND_SECRET >> 8) &&
+             change.ptr[2] == (OPTIGA_OID_PTFBIND_SECRET & 255)) {
+    access = 3;
+  } else if (change.len != 0) {
+    access = 4;
+  }
+  uint32_t used = diagnostic_size(meta->used_size);
+  uint32_t capacity = diagnostic_size(meta->max_size);
+  // A missing C5 indicates a full object. Malformed lengths stay unknown.
+  if (meta->used_size.ptr == NULL) {
+    used = capacity;
+  }
+  return type | (used << 9) | (capacity << 18) | (access << 27);
+}
+
+#endif
+
+#if defined(OPTIGA_EXPRESS_UNPAIRED) || defined(XW1_PAIRING_BUILD)
+// One byte per attempt. The low byte is the device-derived binding test.
+// Only transport status codes, never key bytes or raw bus replies.
+enum {
+  TEST_OK = 1,
+  TEST_NO_KEY = 2,
+  TEST_RESET = 3,
+  TEST_CHANNEL = 4,
+  TEST_OPEN = 5,
+  TEST_READ = 6,
+  TEST_FINISHED = 7,
+  TEST_IO_BASE = 16,
+};
+
+static bool reset_for_check(void) {
+  optiga_result result = optiga_soft_reset();
+  optiga_transport_clear_session();
+  return result == OPTIGA_SUCCESS;
+}
+
+static uint8_t test_session(const uint8_t *key, size_t size) {
+  // Match normal boot order: reset, handshake, protected OpenApplication,
+  // then a protected counter read. Never send a wallet command in this session.
+  if (!reset_for_check()) {
+    return TEST_RESET;
+  }
+  bool reply = false;
+  optiga_result ret = optiga_handshake_diagnostic(key, size, &reply);
+  if (ret != OPTIGA_SUCCESS) {
+    if (reply && ret == OPTIGA_ERR_UNEXPECTED) {
+      return TEST_FINISHED;
+    }
+    return TEST_IO_BASE + ret;
+  }
+  if (!optiga_transport_is_shielded()) {
+    return TEST_CHANNEL;
+  }
+  if (optiga_open_application() != OPTIGA_SUCCESS) {
+    return TEST_OPEN;
+  }
+  uint8_t sec = 0;
+  if (!optiga_transport_is_shielded() || !optiga_read_sec(&sec) ||
+      !optiga_transport_is_shielded()) {
+    return TEST_READ;
+  }
+  return TEST_OK;
+}
+
+#endif
+
+#ifdef XW1_PAIRING_BUILD
+#if !defined(SECMON) || !defined(XW1_SHIELDED) || !defined(XW1_PIN_F1DB) || PRODUCTION
+#error "XW1 migration requires the original development wallet layout"
+#endif
+_Static_assert(OPTIGA_PAIRING_SECRET_SIZE == 32, "Unexpected binding size");
+
+static bool matches(optiga_metadata_item field, const uint8_t *bytes, size_t len) {
+  return field.ptr && field.len == len && memcmp(field.ptr, bytes, len) == 0;
+}
+
+enum { BIND_INVALID, BIND_FACTORY, BIND_PRIVATE };
+
+static int binding_policy(uint32_t expected_size) {
+  static const uint8_t initial[] = {0xe1, 0xfc, 7, 0xfe, 0x20, 0xe1, 0x40};
+  optiga_metadata m = {0};
+  if (option_bytes_rdp_level() != 0xbb ||
+      !read_metadata(OPTIGA_OID_PTFBIND_SECRET, &m) ||
+      m.lcso.len != 1 || m.lcso.ptr[0] != OPTIGA_LCS_CR ||
+      m.data_type.len != 1 || m.data_type.ptr[0] != OPTIGA_DATA_TYPE_PTFBIND ||
+      m.execute.len != 1 || m.execute.ptr[0] != OPTIGA_ACCESS_COND_ALW ||
+      m.meta_update.ptr || diagnostic_size(m.max_size) != 65 ||
+      (m.used_size.ptr ? diagnostic_size(m.used_size) != expected_size + 1
+                       : expected_size != 64)) {
+    return BIND_INVALID;
+  }
+  if (matches(m.change, initial, sizeof(initial)) &&
+      matches(m.read, initial, 3)) {
+    return BIND_FACTORY;
+  }
+  // D1 omitted denotes its default (Never) on this chip.
+  if (matches(m.change, initial + 4, 3) &&
+      (!m.read.ptr || (m.read.len == 1 && m.read.ptr[0] == OPTIGA_ACCESS_COND_NEV))) {
+    return BIND_PRIVATE;
+  }
+  return BIND_INVALID;
+}
+
+bool xw1_factory_binding(void) { return binding_policy(64) != BIND_INVALID; }
+
+static bool pair_allowed(void) {
+  uint8_t sec = 0;
+  return storage_is_unlocked() == sectrue && storage_has_pin() == sectrue &&
+         option_bytes_rdp_level() == 0xbb && optiga_read_sec(&sec) && sec < 20;
+}
+
+static bool bind_once(void) {
+  // Partial metadata update: change through Conf(E140), read Never.
+  // Do not send C0 (life cycle), D3, D8, type or any other object.
+  static const uint8_t acl[] = {0x20, 8, 0xd0, 3, 0x20, 0xe1, 0x40, 0xd1, 1, 0xff};
+  uint8_t key[OPTIGA_PAIRING_SECRET_SIZE] = {0};
+  uint8_t example[64] = {0};
+  bool ok = false;
+  if (optiga_transport_is_shielded() || !pair_allowed() ||
+      !xw1_factory_binding() || secret_key_optiga_pairing(key) != sectrue) {
+    goto done;
+  }
+  xw1_require_channel();
+  // Never overwrite an existing binding or continue on an I/O failure.
+  uint8_t host = test_session(key, sizeof(key));
+  if (host != TEST_FINISHED) {
+    goto done;
+  }
+  for (size_t i = 0; i < sizeof(example); i++) {
+    example[i] = (uint8_t)(i + 1);
+  }
+  if (test_session(example, sizeof(example)) != TEST_OK || !pair_allowed()) {
+    goto done;
+  }
+  int policy = binding_policy(64);
+  if (policy == BIND_FACTORY && optiga_transport_is_shielded()) {
+    if (optiga_set_data_object(OPTIGA_OID_PTFBIND_SECRET, true, acl,
+                               sizeof(acl)) != OPTIGA_SUCCESS) {
+      goto done;
+    }
+  } else if (policy != BIND_PRIVATE) {
+    goto done;
+  }
+  if (binding_policy(64) != BIND_PRIVATE || !pair_allowed() ||
+      !optiga_transport_is_shielded()) {
+    goto done;
+  }
+  // Never retry a write, even if the reply is lost. Verify from a new session.
+  optiga_result written = optiga_set_data_object(
+      OPTIGA_OID_PTFBIND_SECRET, false, key, sizeof(key));
+  ok = test_session(key, sizeof(key)) == TEST_OK &&
+       binding_policy(sizeof(key)) == BIND_PRIVATE &&
+       optiga_transport_is_shielded() && written == OPTIGA_SUCCESS;
+done:
+  memzero(key, sizeof(key));
+  memzero(example, sizeof(example));
+  if (!ok) {
+    optiga_transport_clear_session();
+    reboot_to_bootloader();
+  }
+  return ok;
+}
+#endif
+
+#ifdef OPTIGA_EXPRESS_UNPAIRED
+static uint32_t check_binding(uint32_t details, uint32_t *results) {
+  uint8_t secret[OPTIGA_PAIRING_SECRET_SIZE] = {0};
+  if (secret_key_optiga_pairing(secret) != sectrue) {
+    memzero(secret, sizeof(secret));
+    *results |= TEST_NO_KEY;
+    return CHECK_NO_KEY;
+  }
+  uint8_t host = test_session(secret, sizeof(secret));
+  memzero(secret, sizeof(secret));
+  *results |= host;
+
+  // The public example in prodtest is a diagnostic candidate ONLY.
+  // A bad Finished reply does not by itself prove a key mismatch.
+  // Skip on missing/inconsistent metadata, transport or protected-read errors.
+  uint32_t used = (details >> 9) & 511;
+  uint32_t capacity = (details >> 18) & 511;
+  if (host == TEST_FINISHED &&
+      (details & 511) == 256 + OPTIGA_DATA_TYPE_PTFBIND &&
+      capacity >= 65 && used == 65) {
+    uint8_t example[64];
+    for (size_t i = 0; i < sizeof(example); i++) {
+      example[i] = (uint8_t)(i + 1);
+    }
+    *results |= (uint32_t)test_session(example, sizeof(example)) << 8;
+    memzero(example, sizeof(example));
+  }
+  uint8_t sec = 0;
+  if (!reset_for_check() || optiga_open_application() != OPTIGA_SUCCESS ||
+      !optiga_read_sec(&sec) || optiga_transport_is_shielded()) {
+    return CHECK_RESTART;
+  }
+  *results = (*results & 0xffffu) | ((uint32_t)sec << 16) | (1u << 24);
+  return host == TEST_OK ? CHECK_VERIFIED : CHECK_FAILED;
+}
+#endif
+
+uint32_t optiga_self_check(uint32_t request) {
+  if (storage_is_unlocked() != sectrue) {
+    return 0;
+  }
+#ifdef OPTIGA_EXPRESS_UNPAIRED
+  static uint32_t probe = 0;
+#endif
+#ifdef XW1_PAIRING_BUILD
+  if (request == OPTIGA_CHECK_BIND) {
+    return !optiga_transport_is_shielded() && bind_once();
+  }
+#endif
+#if defined(OPTIGA_EXPRESS_UNPAIRED) || defined(XW1_SHIELDED)
+  static uint32_t details = 0;
+  static uint32_t results = 0;
+  if (request >= OPTIGA_CHECK_RULES &&
+      request < OPTIGA_CHECK_RULES + OPTIGA_CHECK_RULE_WORDS) {
+    return rules[request - OPTIGA_CHECK_RULES];
+  }
+  if (request == OPTIGA_CHECK_METADATA) {
+    return details;
+  }
+  if (request == OPTIGA_CHECK_RESULTS) {
+    return results;
+  }
+  details = 0;
+  memzero(rules, sizeof(rules));
+#endif
+  if (request != OPTIGA_CHECK_STATUS && request != OPTIGA_CHECK_PROBE) {
+    return 0;
+  }
+#ifdef OPTIGA_EXPRESS_UNPAIRED
+  if (probe == CHECK_RESTART) {
+    return probe;
+  }
+#endif
+  uint8_t sec = 0;
+  bool shielded = optiga_transport_is_shielded();
+  if (!optiga_read_sec(&sec) || shielded != optiga_transport_is_shielded()) {
+    return 0;
+  }
+  uint32_t status = shielded ? CHECK_SHIELDED : CHECK_PLAIN;
+  // Same object set as prodtest get_optiga_locked_status(). Missing, empty
+  // or unrecognized LcsO must not be silently interpreted as operational.
+  static const uint16_t objects[] = {
+      OPTIGA_OID_PTFBIND_SECRET, OPTIGA_OID_CERT + 1, OPTIGA_OID_CERT + 2,
+      OPTIGA_OID_ECC_KEY, OPTIGA_OID_ECC_KEY + 2};
+  for (size_t i = 0; i < sizeof(objects) / sizeof(objects[0]); ++i) {
+    optiga_metadata meta = {0};
+    if (!read_metadata(objects[i], &meta)) {
+      continue;
+    }
+#if defined(OPTIGA_EXPRESS_UNPAIRED) || defined(XW1_SHIELDED)
+    if (i == 0) {
+      details = binding_details(&meta);
+      capture_rules(&meta);
+    }
+#endif
+    if (i == 0 && meta.change.len == 1 &&
+        meta.change.ptr[0] == OPTIGA_ACCESS_COND_NEV) {
+      status |= CHECK_CHANGE_NEVER;
+    }
+    if (meta.lcso.len == 1) {
+      switch (meta.lcso.ptr[0]) {
+        case OPTIGA_LCS_CR:
+        case OPTIGA_LCS_IN:
+        case OPTIGA_LCS_OP:
+        case OPTIGA_LCS_TE:
+          status |= (uint32_t)meta.lcso.ptr[0] << (4 * i);
+          break;
+      }
+    }
+  }
+  if (shielded != optiga_transport_is_shielded()) {
+    return 0;
+  }
+#ifdef XW1_PAIRING_BUILD
+  if (!shielded && sec < 20 && storage_has_pin() == sectrue &&
+      xw1_factory_binding()) {
+    status |= 1u << 27;
+  }
+#endif
+  if (shielded) {
+    return status | CHECK_VERIFIED;
+  }
+#ifdef OPTIGA_EXPRESS_UNPAIRED
+  results = (results & 0xffffu) | ((uint32_t)sec << 16) | (1u << 24);
+  uint32_t life = status & 0xf;
+  // Avoid testing a chip already reporting elevated event counts.
+  bool ready = life != 0 && life != OPTIGA_LCS_TE && sec < 20;
+  if (ready && request == OPTIGA_CHECK_PROBE && probe == 0) {
+    probe = check_binding(details, &results);
+    if (probe == CHECK_RESTART) {
+      return probe;
+    }
+  }
+  return status | probe | (ready && probe == 0 ? CHECK_CAN_PROBE : 0);
+#else
+  return status | ((uint32_t)optiga_last_binding_status() << 22);
+#endif
+}
+#endif  // OPTIGA_SELF_CHECK
 
 static bool write_metadata(uint16_t oid, const optiga_metadata *metadata) {
   uint8_t serialized[OPTIGA_MAX_METADATA_SIZE] = {0};

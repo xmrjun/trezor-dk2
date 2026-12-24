@@ -25,6 +25,7 @@
 
 #ifdef SECURE_MODE
 
+#include <trezor_bsp.h>
 #include <trezor_rtl.h>
 
 #include <sec/optiga_commands.h>
@@ -252,6 +253,17 @@ void optiga_get_data_object_time(bool is_metadata, uint32_t *time_ms) {
  */
 optiga_result optiga_set_data_object(uint16_t oid, bool set_metadata,
                                      const uint8_t *data, size_t data_size) {
+#if defined(XW1_SHIELDED) && defined(SECMON)
+  if (oid == OPTIGA_OID_PTFBIND_SECRET) {
+#ifdef XW1_PAIRING_BUILD
+    if (!optiga_transport_is_shielded()) {
+      return OPTIGA_ERR_PROCESS;
+    }
+#else
+    return OPTIGA_ERR_PROCESS;
+#endif
+  }
+#endif
   tx_size = data_size + 8;
   if (tx_size > sizeof(tx_buffer)) {
     return OPTIGA_ERR_PARAM;
@@ -269,7 +281,9 @@ optiga_result optiga_set_data_object(uint16_t oid, bool set_metadata,
     memcpy(ptr, data, data_size);
   }
 
-  LOG_HEXDUMP_DBG(__func__, tx_buffer, tx_size);
+  if (oid != OPTIGA_OID_PTFBIND_SECRET) {
+    LOG_HEXDUMP_DBG(__func__, tx_buffer, tx_size);
+  }
   optiga_result ret = optiga_execute_command(tx_buffer, tx_size, tx_buffer,
                                              sizeof(tx_buffer), &tx_size);
   if (ret != OPTIGA_SUCCESS) {

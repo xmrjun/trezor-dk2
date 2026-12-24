@@ -190,6 +190,12 @@ bool optiga_read_cert(uint8_t index, uint8_t *cert, size_t max_cert_size,
                               (uint32_t)cert_size, SMCALL_OPTIGA_READ_CERT);
 }
 
+#ifdef OPTIGA_SELF_CHECK
+uint32_t optiga_self_check(uint32_t request) {
+  return smcall_invoke1(request, SMCALL_OPTIGA_SELF_CHECK);
+}
+#endif
+
 bool optiga_read_sec(uint8_t *sec) {
   return (bool)smcall_invoke1((uint32_t)sec, SMCALL_OPTIGA_READ_SEC);
 }

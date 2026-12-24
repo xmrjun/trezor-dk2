@@ -31,11 +31,19 @@
 
 optiga_result optiga_transport_open_channel(void);
 void optiga_transport_close_channel(void);
+bool optiga_transport_is_shielded(void);
+void optiga_transport_clear_session(void);
+#ifdef XW1_PAIRING_BUILD
+void xw1_require_channel(void);
+#endif
 void optiga_transport_power_up(void);
 void optiga_transport_power_down(void);
 
 optiga_result optiga_sec_chan_handshake(const uint8_t *secret,
                                         size_t secret_size);
+// True only if a Finished response arrived, before its validation.
+optiga_result optiga_handshake_diagnostic(const uint8_t *secret, size_t size,
+                                          bool *finished_reply);
 optiga_result optiga_execute_command(const uint8_t *command_data,
                                      size_t command_size,
                                      uint8_t *response_data,

@@ -33,6 +33,16 @@ def sign(
 
 
 # upymod/modtrezorcrypto/modtrezorcrypto-optiga.h
+def bind_device() -> bool:
+    """XW1 migration only. Takes no host data."""
+
+
+# upymod/modtrezorcrypto/modtrezorcrypto-optiga.h
+def self_check(verify_pairing: bool) -> tuple[int, int, int, bytes]:
+    """Return DK2 or xw1 diagnostic flags. Never returns object data."""
+
+
+# upymod/modtrezorcrypto/modtrezorcrypto-optiga.h
 def get_sec() -> int | None:
     """
     Returns the value of Optiga's security event counter.

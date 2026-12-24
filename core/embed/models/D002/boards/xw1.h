@@ -241,12 +241,9 @@
 #define NRF_UART_CTS_PIN GPIO_PIN_5
 #define NRF_UART_CTS_CLK_EN __HAL_RCC_GPIOA_CLK_ENABLE
 
-// The v0.1 prototype boards were assembled with OPTIGA Trust M Express
-// (SLS32AIA010MK...XTMA3): 0xE140 and 0xF1D0 are locked at the factory,
-// so no shielded connection and the PIN secret lives in 0xF1DB (same as
-// the DK2 shield). Remove once U5 is a standard Trust M V3 (MK...XTMB2),
-// then run prodtest optiga-pair.
-#define OPTIGA_EXPRESS_UNPAIRED 1
+// Preserve the original wallet PIN object independently of the B2 channel.
+#define XW1_PIN_F1DB 1
+#define XW1_SHIELDED 1
 
 // Reversible hardening of the development build (no PRODUCTION here: that
 // would lock RDP Level 2). Turns on: storage salt must come from the secret

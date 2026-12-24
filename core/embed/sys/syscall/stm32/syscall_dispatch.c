@@ -548,6 +548,11 @@ __attribute((no_stack_protector)) void syscall_handler(uint32_t *args,
           optiga_read_cert__verified(index, cert, max_cert_size, cert_size);
     } break;
 
+#ifdef OPTIGA_SELF_CHECK
+    case SYSCALL_OPTIGA_SELF_CHECK: {
+      args[0] = optiga_self_check(args[0]);
+    } break;
+#endif
     case SYSCALL_OPTIGA_READ_SEC: {
       uint8_t *sec = (uint8_t *)args[0];
       args[0] = optiga_read_sec__verified(sec);

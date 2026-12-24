@@ -666,6 +666,7 @@ class DeviceMenuParams(TypedDict):
     wallet_setup: bool
     passphrase_enabled: bool | None
     fido_credentials: bool
+    optiga_title: str | None
     device_name: str | None
     brightness: str | None
     tap_to_wake_enabled: bool | None
@@ -953,6 +954,7 @@ class DeviceMenuResult:
     RecoverWallet: ClassVar[str]
     TogglePassphrase: ClassVar[str]
     ManageFido: ClassVar[str]
+    CheckOptiga: ClassVar[str]
     Reboot: ClassVar[str]
     RebootToBootloader: ClassVar[str]
     TurnOff: ClassVar[str]

@@ -208,7 +208,13 @@ optiga_result optiga_transport_open_channel(void) {
 void optiga_transport_close_channel(void) {
   i2c_bus_close(i2c_bus);
   i2c_bus = NULL;
+  optiga_transport_clear_session();
+}
 
+bool optiga_transport_is_shielded(void) { return sec_chan_established; }
+
+void optiga_transport_clear_session(void) {
+  frame_size = 0;
   frame_num_out = 0xff;
   frame_num_in = 0xff;
   memzero(frame_buffer, sizeof(frame_buffer));
@@ -670,14 +676,31 @@ static void increment_seq(uint8_t seq[SEC_CHAN_SEQ_SIZE]) {
   memzero(sec_chan_decr_nonce, sizeof(sec_chan_decr_nonce));
 }
 
+#ifdef XW1_PAIRING_BUILD
+// One way latch. Never released by soft reset, suspend or an I2C error.
+static bool require_channel = false;
+void xw1_require_channel(void) { require_channel = true; }
+#endif
+
 optiga_result optiga_execute_command(const uint8_t *command_data,
                                      size_t command_size,
                                      uint8_t *response_data,
                                      size_t max_response_size,
                                      size_t *response_size) {
   if (!sec_chan_established) {
+#if defined(XW1_SHIELDED) && defined(SECMON)
+#ifdef XW1_PAIRING_BUILD
+    if (!require_channel) {
+      return optiga_transceive(false, command_data, command_size, response_data,
+                               max_response_size, response_size);
+    }
+#endif
+    *response_size = 0;
+    return OPTIGA_ERR_PROCESS;
+#else
     return optiga_transceive(false, command_data, command_size, response_data,
                              max_response_size, response_size);
+#endif
   }
   sec_chan_size = command_size + SEC_CHAN_OVERHEAD_SIZE;
   if (sec_chan_size > sizeof(sec_chan_buffer)) {
@@ -685,6 +708,9 @@ optiga_result optiga_execute_command(const uint8_t *command_data,
   }
 
   increment_seq(sec_chan_mseq);
+  if (!sec_chan_established) {
+    return OPTIGA_ERR_PROCESS;
+  }
 
   // Encrypt command.
   sec_chan_buffer[0] = SCTR_PROTECTED;
@@ -713,6 +739,9 @@ optiga_result optiga_execute_command(const uint8_t *command_data,
   }
 
   increment_seq(sec_chan_sseq);
+  if (!sec_chan_established) {
+    return OPTIGA_ERR_PROCESS;
+  }
 
   if (sec_chan_size < SEC_CHAN_OVERHEAD_SIZE ||
       sec_chan_buffer[0] != SCTR_PROTECTED ||
@@ -746,6 +775,15 @@ optiga_result optiga_execute_command(const uint8_t *command_data,
 
 optiga_result optiga_sec_chan_handshake(const uint8_t *secret,
                                         size_t secret_size) {
+  return optiga_handshake_diagnostic(secret, secret_size, NULL);
+}
+
+optiga_result optiga_handshake_diagnostic(const uint8_t *secret,
+                                          size_t secret_size,
+                                          bool *finished_reply) {
+  if (finished_reply != NULL) {
+    *finished_reply = false;
+  }
   static const uint8_t HANDSHAKE_HELLO[] = {SCTR_HELLO, SEC_CHAN_PROTOCOL};
 
   // Send Handshake Hello.
@@ -804,6 +842,9 @@ optiga_result optiga_sec_chan_handshake(const uint8_t *secret,
     return ret;
   }
 
+  if (finished_reply != NULL) {
+    *finished_reply = true;
+  }
   // Process response (sctr[1], mseq[4], ciphertext[44]).
   if (sec_chan_size != SEC_CHAN_HANDSHAKE_SIZE + SEC_CHAN_OVERHEAD_SIZE ||
       sec_chan_buffer[0] != SCTR_FINISHED) {

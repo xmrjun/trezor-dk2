@@ -84,6 +84,18 @@ def ble_enable(enable: bool) -> None:
     storage_device.set_ble(enable)
 
 
+def _optiga_title() -> str | None:
+    if utils.USE_OPTIGA and not utils.EMULATOR and config.is_unlocked():
+        from trezor import translations
+        from trezor.crypto import optiga
+
+        if hasattr(optiga, "self_check"):
+            if translations.get_language().startswith("zh"):
+                return "安全芯片自检"
+            return "Security chip check"
+    return None
+
+
 def _menu_params(
     init_submenu_idx: int | None = None,
     init_submenu_offset: int = 0,
@@ -178,6 +190,7 @@ def _menu_params(
             storage_device.is_passphrase_enabled() if is_initialized else None
         ),
         "fido_credentials": is_initialized and not utils.BITCOIN_ONLY,
+        "optiga_title": _optiga_title() if is_initialized else None,
         "device_name": (
             (storage_device.get_label() or utils.MODEL_FULL_NAME)
             if is_initialized
@@ -543,6 +556,14 @@ async def handle_TogglePassphrase() -> None:
     await apply_settings(ApplySettings(use_passphrase=enable))
 
 
+async def handle_CheckOptiga() -> None:
+    title = _optiga_title()
+    if title is not None and storage_device.is_initialized():
+        from .optiga_check import show_check
+
+        await show_check(title)
+
+
 async def handle_ManageFido() -> None:
     """List the FIDO2 resident credentials (passkeys), remove one on request."""
     import storage.resident_credentials
@@ -654,6 +675,7 @@ _MENU_HANDLERS = {
     DeviceMenuResult.RecoverWallet: handle_RecoverWallet,
     DeviceMenuResult.TogglePassphrase: handle_TogglePassphrase,
     DeviceMenuResult.ManageFido: handle_ManageFido,
+    DeviceMenuResult.CheckOptiga: handle_CheckOptiga,
     DeviceMenuResult.TurnOff: handle_TurnOff,
     DeviceMenuResult.Reboot: handle_Reboot,
     DeviceMenuResult.RebootToBootloader: handle_RebootToBootloader,

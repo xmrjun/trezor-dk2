@@ -57,6 +57,39 @@ bool __wur optiga_read_cert(uint8_t index, uint8_t *cert, size_t max_cert_size,
 
 bool __wur optiga_read_sec(uint8_t *sec);
 
+// Physical D002 boards with an OPTIGA (DK2 shield and xw1).
+#if defined(TREZOR_MODEL_D002) && defined(USE_OPTIGA) && \
+    !defined(TREZOR_EMULATOR)
+#define OPTIGA_SELF_CHECK 1
+// STATUS reads live state. METADATA, RESULTS and RULES only read cached
+// non-secret fields. BIND exists only in the temporary XW1 migration build.
+enum {
+  OPTIGA_CHECK_STATUS = 0,
+  OPTIGA_CHECK_PROBE = 1,
+  OPTIGA_CHECK_METADATA = 2,
+  OPTIGA_CHECK_RESULTS = 3,
+  OPTIGA_CHECK_RULES = 4,
+  OPTIGA_CHECK_RULE_WORDS = 12,
+#ifdef XW1_PAIRING_BUILD
+  OPTIGA_CHECK_BIND = 0x584231,
+#endif
+};
+uint32_t __wur optiga_self_check(uint32_t request);
+#ifdef SECURE_MODE
+// Internal only. Cache the outcome of normal initialization, never the key.
+typedef enum {
+  OPTIGA_BINDING_UNTESTED = 0,
+  OPTIGA_BINDING_VERIFIED = 1,
+  OPTIGA_BINDING_FAILED = 2,
+  OPTIGA_BINDING_NO_KEY = 3,
+} optiga_binding_status;
+optiga_binding_status optiga_last_binding_status(void);
+#ifdef XW1_PAIRING_BUILD
+bool xw1_factory_binding(void);
+#endif
+#endif
+#endif
+
 void optiga_set_sec_max(void);
 
 bool __wur optiga_random_buffer(uint8_t *dest, size_t size);

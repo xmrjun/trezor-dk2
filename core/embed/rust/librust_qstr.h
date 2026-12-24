@@ -26,6 +26,7 @@ static void _librust_qstrs(void) {
   MP_QSTR_CANCELLED;
   MP_QSTR_CONFIRMED;
   MP_QSTR_CheckBackup;
+  MP_QSTR_CheckOptiga;
   MP_QSTR_Close;
   MP_QSTR_CreateWallet;
   MP_QSTR_DANGER;
@@ -539,6 +540,7 @@ static void _librust_qstrs(void) {
   MP_QSTR_needs_params_refresh;
   MP_QSTR_next_timeout;
   MP_QSTR_notification;
+  MP_QSTR_optiga_title;
   MP_QSTR_packet_in;
   MP_QSTR_packet_in_channel;
   MP_QSTR_packet_out;
