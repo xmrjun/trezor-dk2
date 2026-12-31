@@ -80,6 +80,9 @@ pub struct Glyph<'a> {
     /// Top-side vertical bearing
     pub bearing_y: i16,
     data: &'a [u8],
+    /// Set if the pixels are compressed. `data` is empty then, see `unpack`.
+    #[cfg(feature = "cjk_font")]
+    packed: Option<super::cjk::PackedGlyph>,
 }
 
 impl<'a> Glyph<'a> {
@@ -107,6 +110,40 @@ impl<'a> Glyph<'a> {
             bearing_x: i16::from(data[3]),
             bearing_y: i16::from(data[4]),
             data: &data[5..],
+            #[cfg(feature = "cjk_font")]
+            packed: None,
+        }
+    }
+
+    /// Creates a `Glyph` with metrics only, its pixels are still compressed.
+    #[cfg(feature = "cjk_font")]
+    fn load_packed(packed: super::cjk::PackedGlyph) -> Self {
+        let header = packed.header;
+        Glyph {
+            width: i16::from(header[0]),
+            height: i16::from(header[1]),
+            adv: i16::from(header[2]),
+            bearing_x: i16::from(header[3]),
+            bearing_y: i16::from(header[4]),
+            data: &[],
+            packed: Some(packed),
+        }
+    }
+
+    /// Returns the glyph with its pixels ready for `bitmap`. They are
+    /// decompressed to `buffer` if needed.
+    #[cfg(feature = "cjk_font")]
+    pub fn unpack<'b>(&self, buffer: &'b mut [u8; super::cjk::MAX_BITMAP]) -> Glyph<'b>
+    where
+        'a: 'b,
+    {
+        Glyph {
+            data: match &self.packed {
+                Some(packed) => packed.unpack(buffer),
+                None => self.data,
+            },
+            packed: None,
+            ..*self
         }
     }
 
@@ -204,7 +241,17 @@ impl GlyphData {
             '\u{00a0}' => '\u{0020}',
             c => c,
         };
-        match self.get_glyph_data(ch) {
+        let gl_data = self.get_glyph_data(ch);
+        #[cfg(feature = "cjk_font")]
+        if gl_data.is_none() {
+            let packed = u16::try_from(ch)
+                .ok()
+                .and_then(|codepoint| super::cjk::glyph(codepoint, self.font.height));
+            if let Some(packed) = packed {
+                return CharRepr::Glyph(Glyph::load_packed(packed));
+            }
+        }
+        match gl_data {
             Some(gl_data) => CharRepr::Glyph(Glyph::load(gl_data)),
             #[cfg(feature = "bootloader")]
             None => CharRepr::Glyph(Glyph::load(self.font.glyph_nonprintable)),
@@ -240,10 +287,6 @@ impl GlyphData {
                         return Some(glyph);
                     }
                 }
-            }
-            #[cfg(feature = "cjk_font")]
-            if let Some(glyph) = super::cjk::glyph(codepoint, self.font.height) {
-                return Some(glyph);
             }
             None
         }

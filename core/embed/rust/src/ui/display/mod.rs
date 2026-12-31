@@ -1,5 +1,5 @@
 #[cfg(feature = "cjk_font")]
-mod cjk;
+pub(crate) mod cjk;
 pub mod color;
 pub mod font;
 pub mod image;

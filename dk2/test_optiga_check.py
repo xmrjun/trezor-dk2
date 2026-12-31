@@ -176,8 +176,10 @@ class TestOptigaCheck(unittest.TestCase):
         self.assertTrue(fonts)
         for font in fonts:
             data = font.read_bytes()
+            self.assertEqual(data[:4], b"CJK2")
             size = struct.unpack_from("<H", data, 4)[0]
-            present = {struct.unpack_from("<H", data, i * 8 + 8)[0] for i in range(size)}
+            # after the header and the code table, see cjk.rs
+            present = set(struct.unpack_from(f"<{size}H", data, 8 + 2048))
             self.assertFalse(needed - present, font.name)
 
 

@@ -89,7 +89,7 @@ XW_KEYS=~/keys/dk2/keys.json python zh_tool.py blob   # 生成语言包（用自
 trezorctl set language translation-D002-zh-CN-2.13.1.bin   # 在设备上确认
 ```
 
-仓库里已经带了生成好的 `cjk/*.bin`（589 个字，三种字号约 610 KB）。仓库里的语言包是用作者的密钥签的，**你的固件只认你自己签的语言包**，所以先跑一遍 `zh_tool.py blob`。汉字点阵编进固件而不是放在语言包里，是因为语言包的字库区只有 16 位偏移、语言包空间只有 128 KB，放不下。
+仓库里已经带了生成好的 `cjk/*.bin`（596 个字，三种字号，无损压缩后约 257 KB，画字时才解压）。仓库里的语言包是用作者的密钥签的，**你的固件只认你自己签的语言包**，所以先跑一遍 `zh_tool.py blob`。汉字点阵编进固件而不是放在语言包里，是因为语言包的字库区只有 16 位偏移、语言包空间只有 128 KB，放不下。
 
 ## 壁纸
 
@@ -97,8 +97,8 @@ trezorctl set language translation-D002-zh-CN-2.13.1.bin   # 在设备上确认
 
 - 存储里只写 4 字节标记（`XWP` + 编号），图片在固件里。电脑端不能写这个标记，没有壁纸的固件遇到它会显示默认主屏幕。Suite 上传的图片仍然可用。
 - 用壁纸时左上角的状态栏不显示。点一下上半屏，右上角出现电池图标 3 秒，连接电脑或手机时电量为绿色。连接状态变化时也会显示 3 秒，电量低于 20% 且未充电时一直显示。
-- 图片要求：380×520、基线 JPEG、4:2:0。10 张共约 330 KB。
-- 重新生成图片：`python dk2/wallpapers/gen/build.py`（需要 Chrome，字体用 macOS 自带的）。改菜单名要同时改 `wallpaper.py` 并重新运行 `gen_cjk_font.py`。
+- 图片要求：380×520、基线 JPEG、4:2:0。10 张共约 550 KB。固件转成屏幕的 RGB565 时会做抖动，图片不用另加颗粒防色带。
+- 01、03、05、06、07、08、09 是现成的图片，用 `python dk2/wallpapers/gen/photo.py 图片 05.jpg` 裁剪；其余 3 张由 `python dk2/wallpapers/gen/build.py` 画出（需要 Chrome，字体用 macOS 自带的）。改菜单名要同时改 `wallpaper.py` 并重新运行 `gen_cjk_font.py`。
 - 加入壁纸之前的版本没有启用 JPEG 解码，主屏幕设成图片会触发 `Invalid syscall`。
 
 ## 使用

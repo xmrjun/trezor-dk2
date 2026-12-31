@@ -121,6 +121,25 @@ void gfx_rgb565_copy_rgb565(const gfx_bitblt_t* bb) {
   }
 }
 
+// Adds an ordered dither pattern to a color, so that the bits lost in RGB565
+// don't show as bands in smooth areas. Colors RGB565 can represent, black and
+// white included, are not changed by it.
+static inline gfx_color32_t dither_rgb565(gfx_color32_t color, int x, int y) {
+  static const uint8_t bayer[8][8] = {
+      {0, 32, 8, 40, 2, 34, 10, 42},   {48, 16, 56, 24, 50, 18, 58, 26},
+      {12, 44, 4, 36, 14, 46, 6, 38},  {60, 28, 52, 20, 62, 30, 54, 22},
+      {3, 35, 11, 43, 1, 33, 9, 41},   {51, 19, 59, 27, 49, 17, 57, 25},
+      {15, 47, 7, 39, 13, 45, 5, 37},  {63, 31, 55, 23, 61, 29, 53, 21},
+  };
+  uint32_t t = bayer[y & 7][x & 7];
+  // 0..7 for the 5-bit channels, 0..3 for green
+  uint32_t add = ((t >> 3) * 0x00010001) | ((t >> 4) << 8);
+  // Add all channels at once, saturate those that overflowed
+  uint32_t sum = ((color & 0x7F7F7F7F) + add) ^ (color & 0x80808080);
+  uint32_t overflow = (color & ~sum & 0x80808080) >> 7;
+  return sum | (overflow * 0xFF);
+}
+
 void gfx_rgb565_copy_rgba8888(const gfx_bitblt_t* bb) {
   // Done by the CPU. The source may still be written by DMA2D (a slice from
   // the hardware JPEG decoder) and so may be the destination.
@@ -129,11 +148,16 @@ void gfx_rgb565_copy_rgba8888(const gfx_bitblt_t* bb) {
   uint16_t* dst_ptr = (uint16_t*)bb->dst_row + bb->dst_x;
   const uint32_t* src_ptr = (const uint32_t*)bb->src_row + bb->src_x;
   uint16_t height = bb->height;
+  // The row in the frame buffer (plus a constant), so that the pattern
+  // continues from slice to slice and in partial redraws
+  int y = bb->dst_stride ? (uintptr_t)bb->dst_row / bb->dst_stride : 0;
 
   while (height-- > 0) {
     for (int x = 0; x < bb->width; x++) {
-      dst_ptr[x] = gfx_color32_to_color16(src_ptr[x << bb->src_downscale]);
+      dst_ptr[x] = gfx_color32_to_color16(dither_rgb565(
+          src_ptr[x << bb->src_downscale], bb->dst_x + x, y));
     }
+    y++;
     dst_ptr += bb->dst_stride / sizeof(*dst_ptr);
     src_ptr += (bb->src_stride / sizeof(*src_ptr)) << bb->src_downscale;
   }

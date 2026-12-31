@@ -17,15 +17,15 @@ _PAGE = const(5)
 # (Chinese, English), same order as WALLPAPERS in wallpaper.rs. Characters must
 # be in the glyph tables, see dk2/zh/gen_cjk_font.py.
 _NAMES = (
-    ("新年快乐", "Happy New Year"),
+    ("雪竹独行", "Snowy Bamboo"),
     ("越来越有钱", "Getting Richer"),
-    ("登月", "To the Moon"),
+    ("孤侠望月", "Lone Swordsman"),
     ("招财猫", "Lucky Cat"),
-    ("锦鲤", "Lucky Koi"),
-    ("创世块", "Genesis Block"),
-    ("金山日出", "Gold Sunrise"),
-    ("像素金库", "Pixel Vault"),
-    ("金浪巨鲸", "Golden Whale"),
+    ("黑金神龙", "Golden Dragon"),
+    ("熔金石刻", "Molten Gold"),
+    ("武财神", "God of Wealth"),
+    ("墨玉貔貅", "Jade Pixiu"),
+    ("剑望天城", "City of Gold"),
     ("梁", "Liang"),
 )
 

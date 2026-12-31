@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Regenerate all wallpapers:  .venv/bin/python dk2/wallpapers/gen/build.py [workdir]
+"""Regenerate the drawn wallpapers (01, 03 and 05-09 are pictures, see photo.py):
+    .venv/bin/python dk2/wallpapers/gen/build.py [workdir]
 
 Needs Pillow, Google Chrome and the macOS fonts Songti SC, PingFang SC, Menlo.
 Chrome runs headless with a throwaway profile inside workdir. If the
 shell itself is sandboxed Chrome cannot nest its own; then set CHROME_ARGS=--no-sandbox."""
 import io
-import json
 import os
 import subprocess
 import sys
@@ -16,16 +16,12 @@ from PIL import Image, ImageDraw
 HERE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(HERE))
-import pixel  # noqa: E402
 from lib import H, W  # noqa: E402
 from scenes import SCENES  # noqa: E402
 
 OUT = HERE.parent
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-MAX_ONE, MAX_ALL, SS = 40_000, 335_000, 3
-NAMES = [("新年快乐", "Happy New Year"), ("越来越有钱", "Getting Richer"), ("登月", "To the Moon"),
-         ("招财猫", "Lucky Cat"), ("锦鲤", "Lucky Koi"), ("创世块", "Genesis Block"), ("金山日出", "Gold Sunrise"),
-         ("像素金库", "Pixel Vault"), ("金浪巨鲸", "Golden Whale"), ("梁", "Liang")]
+MAX_ONE, SS = 39_500, 3
 
 
 def render(work):
@@ -47,7 +43,6 @@ def render(work):
     for n in SCENES:
         x, y = ((n - 1) % 5) * W * SS, ((n - 1) // 5) * H * SS
         pics[n] = big.crop((x, y, x + W * SS, y + H * SS)).resize((W, H), Image.LANCZOS)
-    pics[8] = pixel.draw()
     return pics
 
 
@@ -74,10 +69,13 @@ def main():
     total = 0
     sheet, mock = (Image.new("RGB", (W * 5, H * 2)) for _ in range(2))
     for n in range(1, 11):
-        data, q = encode(pics[n], min(MAX_ONE, 39_500))
-        (OUT / f"{n:02d}.jpg").write_bytes(data)
-        total += len(data)
-        im = Image.open(OUT / f"{n:02d}.jpg").convert("RGB")
+        file = OUT / f"{n:02d}.jpg"
+        if n in pics:
+            data, q = encode(pics[n], MAX_ONE)
+            file.write_bytes(data)
+            print(f"{file.name} q={q} {len(data)}")
+        total += file.stat().st_size
+        im = Image.open(file).convert("RGB")
         at = (((n - 1) % 5) * W, ((n - 1) // 5) * H)
         sheet.paste(im, at)
         im = rgb565(im)
@@ -85,13 +83,9 @@ def main():
         d.rounded_rectangle((14, 28, 120, 68), 20, (0, 0, 0, 150))
         d.rounded_rectangle((140, 454, 240, 496), 21, (0, 0, 0, 150))
         mock.paste(im, at)
-        print(f"{n:02d}.jpg q={q} {len(data)}")
     print("total", total)
-    assert total <= MAX_ALL
     sheet.save(work / "sheet.png")
     mock.save(work / "mock.png")
-    (OUT / "names.json").write_text(json.dumps(
-        [{"file": f"{i:02d}.jpg", "zh": z, "en": e} for i, (z, e) in enumerate(NAMES, 1)], ensure_ascii=False, indent=2) + "\n")
 
 
 if __name__ == "__main__":

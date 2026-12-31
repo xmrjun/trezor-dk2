@@ -92,6 +92,12 @@ impl<'a> Text<'a> {
         glyph: &Glyph,
         color: Color,
     ) {
+        // Declared before the bitmap, which waits for DMA when dropped
+        #[cfg(feature = "cjk_font")]
+        let mut buffer = [0; crate::ui::display::cjk::MAX_BITMAP];
+        #[cfg(feature = "cjk_font")]
+        let glyph = &glyph.unpack(&mut buffer);
+
         let glyph_bitmap = glyph.bitmap();
         let glyph_view = BitmapView::new(&glyph_bitmap)
             .with_alpha(self.alpha)
