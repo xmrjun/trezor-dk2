@@ -2,7 +2,8 @@
 """Generates the built-in CJK glyph tables (rust/src/ui/display/cjk/*.bin) for
 the D002 (STM32U5G9J-DK2) port with the eckhart layout.
 
-All non-ASCII characters used in the Chinese translation are rendered with
+All non-ASCII characters used in the Chinese translation, and in the screens
+listed in SOURCES that carry their own Chinese strings, are rendered with
 Noto Sans SC in three pixel sizes, in the same 4 bpp glyph format as the
 firmware fonts (see core/tools/codegen/gen_font.py). Table layout is described
 in rust/src/ui/display/cjk.rs.
@@ -29,10 +30,21 @@ TABLES = [
     ("cjk_34", "NotoSansSC-Regular.otf", 34),
 ]
 
+# Screens with built-in Chinese strings that are not part of the translation.
+APPS = Path(__file__).resolve().parents[2] / "core/src/apps"
+SOURCES = [
+    APPS / "homescreen/device_menu.py",
+    APPS / "homescreen/optiga_check.py",
+    APPS / "homescreen/wallpaper.py",
+]
+
+# Characters used by earlier builds; kept so that the tables only ever grow.
+EXTRA_CHARS = "烘案捷焙便"
+
 
 def collect_chars(zh_json: Path) -> list[str]:
     data = json.loads(zh_json.read_text(encoding="utf-8"))
-    chars: set[str] = set()
+    chars: set[str] = set(EXTRA_CHARS)
 
     def visit(value):
         if isinstance(value, str):
@@ -42,6 +54,8 @@ def collect_chars(zh_json: Path) -> list[str]:
                 visit(v)
 
     visit(data["translations"])
+    for source in SOURCES:
+        visit(source.read_text(encoding="utf-8"))
     # glyphs are looked up by u16 codepoint
     return sorted(c for c in chars if ord(c) <= 0xFFFF)
 

@@ -64,6 +64,7 @@ pub struct DeviceMenuParams {
     pub passphrase_enabled: Option<bool>,
     pub fido_credentials: bool,
     pub optiga_title: Option<TString<'static>>,
+    pub wallpaper_title: Option<TString<'static>>,
     pub device_name: Option<TString<'static>>,
     pub brightness: Option<TString<'static>>,
     pub tap_to_wake_enabled: Option<bool>,
@@ -124,6 +125,9 @@ impl TryFrom<Obj> for DeviceMenuParams {
                 .try_into_option()?,
             fido_credentials: kwargs.get(Qstr::MP_QSTR_fido_credentials)?.try_into()?,
             optiga_title: kwargs.get(Qstr::MP_QSTR_optiga_title)?.try_into_option()?,
+            wallpaper_title: kwargs
+                .get(Qstr::MP_QSTR_wallpaper_title)?
+                .try_into_option()?,
             device_name: kwargs.get(Qstr::MP_QSTR_device_name)?.try_into_option()?,
             brightness: kwargs.get(Qstr::MP_QSTR_brightness)?.try_into_option()?,
             tap_to_wake_enabled: kwargs

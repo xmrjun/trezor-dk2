@@ -31,6 +31,8 @@ Trezor 官方的 D002 配置是给 **STM32U5G9J-DK1**（DSI 屏 + Sitronix 触�
 | 设备菜单不再写死只给 T3W1 | `core/src/apps/homescreen/*.py`、`core/embed/upymod/build.rs` |
 | 内置中文字库 + 中文断行 | `rust/src/ui/display/cjk.rs`、`cjk/*.bin`、`rust/src/ui/component/text/layout.rs` |
 | 中文翻译和工具 | `dk2/zh/` |
+| 内置壁纸：设备上选择，悬浮菜单按钮，平时隐藏的电量图标 | `dk2/wallpapers/`、`core/src/apps/homescreen/wallpaper.py`、`rust/src/ui/layout_eckhart/firmware/homescreen/wallpaper*.rs` |
+| 在 RGB565 屏上启用硬件 JPEG 解码 | `core/embed/models/D002/model.toml`、`core/embed/io/gfx/bitblt/gfx_bitblt_rgb565.c` |
 | 自己的签名密钥（替换全部开发密钥）、生成/签名/校验工具 | `dk2/keys/`、`sec/image/`、`rust/src/{translations,definitions}/`、`trezorlib/_internal/firmware_headers.py` |
 | 可逆的 RDP Level 1：boardloader 不改 RDP、关 SWD 防拆、bootloader 菜单 Factory reset 自动降级 | `sec/option_bytes/stm32u5/option_bytes.c`、`sec/tamper/stm32u5/tamper.c`、`projects/bootloader/workflow/wf_bootloader.c` |
 
@@ -87,7 +89,17 @@ XW_KEYS=~/keys/dk2/keys.json python zh_tool.py blob   # 生成语言包（用自
 trezorctl set language translation-D002-zh-CN-2.13.1.bin   # 在设备上确认
 ```
 
-仓库里已经带了生成好的 `cjk/*.bin`（570 个字，三种字号约 600 KB）。仓库里的语言包是用作者的密钥签的，**你的固件只认你自己签的语言包**，所以先跑一遍 `zh_tool.py blob`。汉字点阵编进固件而不是放在语言包里，是因为语言包的字库区只有 16 位偏移、语言包空间只有 128 KB，放不下。
+仓库里已经带了生成好的 `cjk/*.bin`（589 个字，三种字号约 610 KB）。仓库里的语言包是用作者的密钥签的，**你的固件只认你自己签的语言包**，所以先跑一遍 `zh_tool.py blob`。汉字点阵编进固件而不是放在语言包里，是因为语言包的字库区只有 16 位偏移、语言包空间只有 128 KB，放不下。
+
+## 壁纸
+
+固件内置 10 张壁纸，在设备上选：**设置 → 设备 → 壁纸**，全屏预览后确认，最后一页可以恢复默认。
+
+- 存储里只写 4 字节标记（`XWP` + 编号），图片在固件里。电脑端不能写这个标记，没有壁纸的固件遇到它会显示默认主屏幕。Suite 上传的图片仍然可用。
+- 用壁纸时左上角的状态栏不显示。点一下上半屏，右上角出现电池图标 3 秒，连接电脑或手机时电量为绿色。连接状态变化时也会显示 3 秒，电量低于 20% 且未充电时一直显示。
+- 图片要求：380×520、基线 JPEG、4:2:0。10 张共约 330 KB。
+- 重新生成图片：`python dk2/wallpapers/gen/build.py`（需要 Chrome，字体用 macOS 自带的）。改菜单名要同时改 `wallpaper.py` 并重新运行 `gen_cjk_font.py`。
+- 加入壁纸之前的版本没有启用 JPEG 解码，主屏幕设成图片会触发 `Invalid syscall`。
 
 ## 使用
 

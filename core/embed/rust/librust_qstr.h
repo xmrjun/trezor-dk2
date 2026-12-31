@@ -81,6 +81,7 @@ static void _librust_qstrs(void) {
   MP_QSTR_SetDeviceName;
   MP_QSTR_SetOrChangePin;
   MP_QSTR_SetOrChangeWipeCode;
+  MP_QSTR_SetWallpaper;
   MP_QSTR_TR;
   MP_QSTR_TRANSITIONING;
   MP_QSTR_TX_PACKET_LEN;
@@ -1017,6 +1018,7 @@ static void _librust_qstrs(void) {
   MP_QSTR_version_matches_firmware;
   MP_QSTR_wait_ble_host_confirmation;
   MP_QSTR_wallet_setup;
+  MP_QSTR_wallpaper_title;
   MP_QSTR_warning;
   MP_QSTR_wipe__info;
   MP_QSTR_wipe__start_again;

@@ -19,6 +19,8 @@ pub fn check_homescreen_format(image: BinaryData) -> bool {
 
 pub(super) fn get_homescreen_image() -> Option<BinaryData<'static>> {
     if let Ok(image) = get_user_custom_image() {
+        #[cfg(feature = "cjk_font")]
+        let image = super::resolve_wallpaper(image);
         if check_homescreen_format(image) {
             return Some(image);
         }

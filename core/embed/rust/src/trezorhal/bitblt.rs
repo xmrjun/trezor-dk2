@@ -311,6 +311,7 @@ impl<'a> BitBltCopy<'a> {
             match self.src.format() {
                 BitmapFormat::MONO4 => ffi::gfx_rgb565_copy_mono4(&bitblt),
                 BitmapFormat::RGB565 => ffi::gfx_rgb565_copy_rgb565(&bitblt),
+                BitmapFormat::RGBA8888 => ffi::gfx_rgb565_copy_rgba8888(&bitblt),
                 _ => unimplemented!(),
             }
         }

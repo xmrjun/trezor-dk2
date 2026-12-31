@@ -121,6 +121,24 @@ void gfx_rgb565_copy_rgb565(const gfx_bitblt_t* bb) {
   }
 }
 
+void gfx_rgb565_copy_rgba8888(const gfx_bitblt_t* bb) {
+  // Done by the CPU. The source may still be written by DMA2D (a slice from
+  // the hardware JPEG decoder) and so may be the destination.
+  gfx_bitblt_wait();
+
+  uint16_t* dst_ptr = (uint16_t*)bb->dst_row + bb->dst_x;
+  const uint32_t* src_ptr = (const uint32_t*)bb->src_row + bb->src_x;
+  uint16_t height = bb->height;
+
+  while (height-- > 0) {
+    for (int x = 0; x < bb->width; x++) {
+      dst_ptr[x] = gfx_color32_to_color16(src_ptr[x << bb->src_downscale]);
+    }
+    dst_ptr += bb->dst_stride / sizeof(*dst_ptr);
+    src_ptr += (bb->src_stride / sizeof(*src_ptr)) << bb->src_downscale;
+  }
+}
+
 void gfx_rgb565_blend_mono4(const gfx_bitblt_t* bb) {
 #if defined(USE_DMA2D) && !defined(TREZOR_EMULATOR)
   if (!dma2d_rgb565_blend_mono4(bb))

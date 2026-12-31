@@ -27,6 +27,9 @@ pub enum ButtonMsg {
 enum RadiusOrGradient {
     Radius(u8),
     Gradient(Gradient),
+    /// Translucent pill behind the home bar content, over a wallpaper
+    #[cfg(feature = "cjk_font")]
+    Pill,
     None,
 }
 
@@ -293,7 +296,31 @@ impl Button {
     }
 
     pub fn has_gradient(&self) -> bool {
+        #[cfg(feature = "cjk_font")]
+        if matches!(self.radius_or_gradient, RadiusOrGradient::Pill) {
+            return true;
+        }
         matches!(self.radius_or_gradient, RadiusOrGradient::Gradient(_))
+    }
+
+    #[cfg(feature = "cjk_font")]
+    pub fn with_pill(mut self) -> Self {
+        self.radius_or_gradient = RadiusOrGradient::Pill;
+        self
+    }
+
+    #[cfg(feature = "cjk_font")]
+    fn pill_area(&self, font: Font) -> Rect {
+        const SIDE: i16 = 32;
+        let size = match &self.content {
+            #[cfg(feature = "micropython")]
+            ButtonContent::HomeBar(Some(text)) => {
+                let width = text.map(|t| font.text_width(t)) + 2 * SIDE;
+                Offset::new(width.min(self.area.width() - SIDE), 70)
+            }
+            _ => Offset::new(90, 40),
+        };
+        Rect::snap(self.area.center(), size, Alignment2D::CENTER)
     }
 
     #[cfg(feature = "ui_debug")]
@@ -496,6 +523,16 @@ impl Button {
             // Gradient bar is rendered only in `normal` state, not `active` or `disabled`
             RadiusOrGradient::Gradient(gradient) if self.state.is_normal() => {
                 gradient.render(target, self.area, 1);
+            }
+            #[cfg(feature = "cjk_font")]
+            RadiusOrGradient::Pill => {
+                let area = self.pill_area(style.font);
+                let pill_alpha: u8 = if self.state.is_normal() { 178 } else { 230 };
+                shape::Bar::new(area)
+                    .with_bg(theme::BLACK)
+                    .with_radius(area.height() / 2)
+                    .with_alpha(pill_alpha.min(alpha))
+                    .render(target);
             }
             _ => {
                 shape::Bar::new(self.area)

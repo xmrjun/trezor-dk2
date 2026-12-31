@@ -6,6 +6,8 @@ use super::super::super::component::{ConnectionIndicator, FuelGauge};
 use super::super::constant::SCREEN;
 use super::super::theme;
 use super::helpers::{render_pill_shaped_background, SHADOW_HEIGHT};
+#[cfg(feature = "cjk_font")]
+use super::wallpaper_status::WallpaperStatus;
 use crate::strutil::TString;
 use crate::time::Stopwatch;
 use crate::ui::component::{Component, Event, EventCtx, Label, Never, Timer};
@@ -42,6 +44,9 @@ pub(super) struct HomescreenHeader {
     label_area: Rect,
     /// Cached pill-shaped background area
     label_shadow_area: Rect,
+    /// Replaces the whole status row when a wallpaper is used
+    #[cfg(feature = "cjk_font")]
+    wallpaper_status: Option<WallpaperStatus>,
 }
 
 impl HomescreenHeader {
@@ -67,6 +72,8 @@ impl HomescreenHeader {
             label_anim,
             label_area: Rect::zero(),
             label_shadow_area: Rect::zero(),
+            #[cfg(feature = "cjk_font")]
+            wallpaper_status: (background_image && show_info).then(WallpaperStatus::new),
         }
     }
 }
@@ -124,6 +131,11 @@ impl Component for HomescreenHeader {
     }
 
     fn event(&mut self, ctx: &mut EventCtx, event: Event) -> Option<Self::Msg> {
+        #[cfg(feature = "cjk_font")]
+        if let Some(status) = &mut self.wallpaper_status {
+            return status.event(ctx, event);
+        }
+
         if self.show_indicators {
             self.fuel_gauge.event(ctx, event);
             let connection_event = self.connection_indicator.event(ctx, event);
@@ -142,6 +154,12 @@ impl Component for HomescreenHeader {
     }
 
     fn render<'s>(&'s self, target: &mut impl Renderer<'s>) {
+        #[cfg(feature = "cjk_font")]
+        if let Some(status) = &self.wallpaper_status {
+            status.render(target);
+            return;
+        }
+
         if self.show_indicators {
             if let Some(animation) = &self.label_anim {
                 let x_offset = animation.eval_offset();

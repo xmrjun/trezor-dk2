@@ -121,6 +121,8 @@ void gfx_rgb565_copy_mono1p(const gfx_bitblt_t* bb);
 void gfx_rgb565_copy_mono4(const gfx_bitblt_t* bb);
 // Copies an RGB565 bitmap
 void gfx_rgb565_copy_rgb565(const gfx_bitblt_t* bb);
+// Copies an RGBA8888 bitmap (alpha is ignored)
+void gfx_rgb565_copy_rgba8888(const gfx_bitblt_t* bb);
 // Blends a mono bitmap (with 4-bit alpha channel)
 // with the destination bitmap
 void gfx_rgb565_blend_mono4(const gfx_bitblt_t* bb);

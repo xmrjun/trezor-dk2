@@ -1,11 +1,17 @@
 mod header;
 mod helpers;
 mod notification_center;
+#[cfg(feature = "cjk_font")]
+mod wallpaper;
+#[cfg(feature = "cjk_font")]
+mod wallpaper_status;
 
 use header::HomescreenHeader;
 pub use helpers::check_homescreen_format;
 use helpers::get_homescreen_image;
 use notification_center::HomescreenNotificationCenter;
+#[cfg(feature = "cjk_font")]
+pub use wallpaper::resolve_wallpaper;
 
 use super::super::component::{Button, ButtonContent};
 use super::constant::SCREEN;
@@ -69,6 +75,13 @@ impl Homescreen {
 
         // Build the default homebar (as if no notification)
         let default_btn = Self::make_default_homebar(bootscreen, locked);
+        // Keep the bottom of a wallpaper visible
+        #[cfg(feature = "cjk_font")]
+        let default_btn = if image_used {
+            default_btn.with_pill()
+        } else {
+            default_btn
+        };
         // Build the notification homebar if there's an actionable notification
         let notification_btn = if notification_center.actionable_notification {
             Some(notification_center.homebar_button(bootscreen, locked))

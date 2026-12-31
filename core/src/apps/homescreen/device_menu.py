@@ -96,6 +96,15 @@ def _optiga_title() -> str | None:
     return None
 
 
+def _wallpaper_title() -> str | None:
+    # only the DIY boards carry the built-in wallpapers (rust feature cjk_font)
+    if utils.INTERNAL_MODEL == "D002":
+        from .wallpaper import menu_title
+
+        return menu_title()
+    return None
+
+
 def _menu_params(
     init_submenu_idx: int | None = None,
     init_submenu_offset: int = 0,
@@ -191,6 +200,7 @@ def _menu_params(
         ),
         "fido_credentials": is_initialized and not utils.BITCOIN_ONLY,
         "optiga_title": _optiga_title() if is_initialized else None,
+        "wallpaper_title": _wallpaper_title() if is_initialized else None,
         "device_name": (
             (storage_device.get_label() or utils.MODEL_FULL_NAME)
             if is_initialized
@@ -564,6 +574,13 @@ async def handle_CheckOptiga() -> None:
         await show_check(title)
 
 
+async def handle_SetWallpaper() -> None:
+    from .wallpaper import choose_wallpaper
+
+    if storage_device.is_initialized() and await choose_wallpaper():
+        raise ExitDeviceMenu  # show the new wallpaper on the homescreen
+
+
 async def handle_ManageFido() -> None:
     """List the FIDO2 resident credentials (passkeys), remove one on request."""
     import storage.resident_credentials
@@ -676,6 +693,7 @@ _MENU_HANDLERS = {
     DeviceMenuResult.TogglePassphrase: handle_TogglePassphrase,
     DeviceMenuResult.ManageFido: handle_ManageFido,
     DeviceMenuResult.CheckOptiga: handle_CheckOptiga,
+    DeviceMenuResult.SetWallpaper: handle_SetWallpaper,
     DeviceMenuResult.TurnOff: handle_TurnOff,
     DeviceMenuResult.Reboot: handle_Reboot,
     DeviceMenuResult.RebootToBootloader: handle_RebootToBootloader,

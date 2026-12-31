@@ -93,6 +93,7 @@ impl DeviceMenuScreen {
             DeviceMenuMsg::TogglePassphrase => DeviceMenuId::Security,
             DeviceMenuMsg::ManageFido => DeviceMenuId::Security,
             DeviceMenuMsg::CheckOptiga => DeviceMenuId::Security,
+            DeviceMenuMsg::SetWallpaper => DeviceMenuId::Device,
         }
     }
 
@@ -303,6 +304,7 @@ impl DeviceMenuScreen {
             passphrase_enabled,
             fido_credentials,
             optiga_title,
+            wallpaper_title,
             device_name,
             brightness,
             tap_to_wake_enabled,
@@ -347,6 +349,7 @@ impl DeviceMenuScreen {
             tap_to_wake_enabled,
             haptics_enabled,
             led_enabled,
+            wallpaper_title,
         );
         screen.register_settings_menu(ble_enabled);
         screen.register_power_menu();
@@ -695,6 +698,7 @@ impl DeviceMenuScreen {
         tap_to_wake_enabled: Option<bool>,
         haptics_enabled: Option<bool>,
         led_enabled: Option<bool>,
+        wallpaper_title: Option<TString<'static>>,
     ) {
         let mut items: Vec<MenuItem, MEDIUM_MENU_ITEMS> = Vec::new();
         if let Some(device_name) = device_name {
@@ -708,6 +712,10 @@ impl DeviceMenuScreen {
         if let Some(brightness) = brightness {
             let brightness_item = MenuItem::return_msg(brightness, DeviceMenuMsg::SetBrightness);
             items.add(brightness_item);
+        }
+
+        if let Some(title) = wallpaper_title {
+            items.add(MenuItem::return_msg(title, DeviceMenuMsg::SetWallpaper));
         }
 
         if let Some(tap_to_wake_enabled) = tap_to_wake_enabled {

@@ -29,6 +29,8 @@ pub use fido::{FidoAccountName, FidoCredential};
 pub use header::{Header, HeaderMsg};
 pub use hint::Hint;
 pub use hold_to_confirm::{HoldToConfirmAnim, HoldToConfirmMsg};
+#[cfg(feature = "cjk_font")]
+pub use homescreen::resolve_wallpaper;
 pub use homescreen::{check_homescreen_format, Homescreen, HomescreenMsg};
 pub use keyboard::bip39::Bip39Input;
 pub use keyboard::label::LabelInput;

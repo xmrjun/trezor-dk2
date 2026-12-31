@@ -144,6 +144,9 @@ impl FirmwareUI for UIEckhart {
         title: TString<'static>,
         image: BinaryData<'static>,
     ) -> Result<impl LayoutMaybeTrace, Error> {
+        // Built-in wallpapers are passed as a marker, see wallpaper.rs
+        #[cfg(feature = "cjk_font")]
+        let image = super::firmware::resolve_wallpaper(image);
         let screen = ConfirmHomescreen::new(title, image)?;
         let layout = RootComponent::new(screen);
         Ok(layout)

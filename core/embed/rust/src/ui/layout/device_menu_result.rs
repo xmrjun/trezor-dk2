@@ -46,6 +46,7 @@ pub enum DeviceMenuMsg {
     TogglePassphrase,
     ManageFido,
     CheckOptiga,
+    SetWallpaper,
 }
 
 impl DeviceMenuMsg {
@@ -79,6 +80,7 @@ impl DeviceMenuMsg {
             Self::TogglePassphrase => Qstr::MP_QSTR_TogglePassphrase,
             Self::ManageFido => Qstr::MP_QSTR_ManageFido,
             Self::CheckOptiga => Qstr::MP_QSTR_CheckOptiga,
+            Self::SetWallpaper => Qstr::MP_QSTR_SetWallpaper,
         }
         .to_obj()
     }
@@ -123,6 +125,7 @@ static DEVICE_MENU_RESULT_TYPE: FullType = obj_type! {
         Qstr::MP_QSTR_TogglePassphrase => Qstr::MP_QSTR_TogglePassphrase.to_obj(),
         Qstr::MP_QSTR_ManageFido => Qstr::MP_QSTR_ManageFido.to_obj(),
         Qstr::MP_QSTR_CheckOptiga => Qstr::MP_QSTR_CheckOptiga.to_obj(),
+        Qstr::MP_QSTR_SetWallpaper => Qstr::MP_QSTR_SetWallpaper.to_obj(),
     }),
 };
 
